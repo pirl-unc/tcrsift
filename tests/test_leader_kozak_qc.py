@@ -321,7 +321,9 @@ class TestFromContigIntegration:
         assert r["alpha_leader_source"] == "contig"
 
     def test_unfixable_overcapture_flagged_too_long(self, tmp_path):
-        r = self._assemble(tmp_path, [("c3", self.OVERCAPTURE_UNFIXABLE)])
+        r = self._assemble(
+            tmp_path, [("c3", self.OVERCAPTURE_UNFIXABLE)], leader_fallback="keep"
+        )
         assert r["alpha_leader_qc"] == "too_long"
         assert r["alpha_leader_source"] == "contig"
 

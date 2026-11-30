@@ -346,15 +346,23 @@ def _add_constant_regions(
             else None
         )
 
+        # Donor's native canonical constant region (differs from canonical_aa
+        # when murinizing / chimerizing with constant_species != vdj_species).
+        donor_c_aa = CONSTANT_REGIONS_AA_BY_SPECIES.get(
+            vdj_species, HUMAN_CONSTANT_REGIONS_AA
+        ).get(canonical_name, "" if is_chimeric else canonical_aa)
+
         # Older Cell Ranger JSON annotations (e.g. TRAJ37 in Cell Ranger 3)
         # occasionally include the J→C junction residue (D) at the 3' end of
         # VDJ_alpha_aa so `contig_nt_past_vdj` starts directly with bare TRAC
         # (`ATCCAGAAC...` = `IQNP...`). Shift that 1-aa/3-nt junction codon from
         # VDJ onto the front of `contig_nt_past_vdj` so the junction residue is
-        # neither duplicated nor misread as `I` (`IIQNPDPAV`).
+        # neither duplicated nor misread as `I` (`IIQNPDPAV`). Applies to both
+        # native and chimeric (murinized) constructs using the donor's native C
+        # region (`donor_c_aa`).
         if (
             chain == "alpha"
-            and not is_chimeric
+            and donor_c_aa
             and contig_nt_past_vdj
             and len(contig_nt_past_vdj) >= 3
         ):
@@ -369,19 +377,19 @@ def _add_constant_regions(
                 and vdj_aa_cur.endswith(expected_j)
                 and isinstance(vdj_nt_cur, str)
                 and len(vdj_nt_cur) == 3 * len(vdj_aa_cur)
-                and first_aa == canonical_aa[0]
+                and first_aa == donor_c_aa[0]
                 and first_aa not in valid_j_set
             ):
                 n_cod_check = min(len(contig_nt_past_vdj) // 3, 5)
                 c_aa_check, _ = translate_dna(contig_nt_past_vdj[: 3 * n_cod_check])
                 rem_nt = contig_nt_past_vdj[3 * n_cod_check :]
                 partial_ok = True
-                if n_cod_check == 1 and rem_nt and len(canonical_aa) > 1:
+                if n_cod_check == 1 and rem_nt and len(donor_c_aa) > 1:
                     partial_ok = any(
-                        aa == canonical_aa[1] and cdn.startswith(rem_nt)
+                        aa == donor_c_aa[1] and cdn.startswith(rem_nt)
                         for cdn, aa in CODON_TABLE.items()
                     )
-                if c_aa_check == canonical_aa[:n_cod_check] and partial_ok:
+                if c_aa_check == donor_c_aa[:n_cod_check] and partial_ok:
                     result["vdj_alpha_aa"] = vdj_aa_cur[:-1]
                     result["vdj_alpha_nt"] = vdj_nt_cur[:-3]
                     contig_nt_past_vdj = vdj_nt_cur[-3:].upper() + contig_nt_past_vdj
@@ -467,6 +475,8 @@ def _add_constant_regions(
                 )
             elif best_score <= 0:
                 allele_called_reason = ALLELE_REASON_DIVERGENT_CONTIG
+                contig_nt_past_vdj = None
+                contig_aa_past_junction = ""
                 result.setdefault("qc_warnings", []).append(
                     f"{chain}: allele not called — contig disagrees with "
                     f"every packaged allele at every compared position."
@@ -478,6 +488,7 @@ def _add_constant_regions(
                 ):
                     allele_called_reason = ALLELE_REASON_FRAME_ERROR
                     contig_nt_past_vdj = None
+                    contig_aa_past_junction = ""
                     result.setdefault("qc_warnings", []).append(
                         f"{chain}: allele picker selected "
                         f"{canonical_name}*{best_allele} (AA score "
@@ -534,12 +545,8 @@ def _add_constant_regions(
         fallback_source = "canonical_fallback"
         fallback_reason: str | None = None
         if contig_nt_past_vdj and len(contig_nt_past_vdj) >= 3:
-            donor_c_aa = CONSTANT_REGIONS_AA_BY_SPECIES.get(
-                vdj_species, HUMAN_CONSTANT_REGIONS_AA
-            ).get(canonical_name, "")
             if (
-                is_chimeric
-                and len(contig_post_junction_nt) >= 3
+                len(contig_post_junction_nt) >= 3
                 and donor_c_aa
                 and not _verify_first_codon_frame(contig_post_junction_nt, donor_c_aa)
             ):
@@ -548,6 +555,13 @@ def _add_constant_regions(
                     f"{vdj_species} {canonical_name} reading frame"
                 )
                 contig_nt_past_vdj = None
+                contig_aa_past_junction = ""
+                if allele_called_reason in (
+                    None,
+                    ALLELE_REASON_SPARSE_CONTIG,
+                    ALLELE_REASON_NO_ALLELE_POOL,
+                ):
+                    allele_called_reason = ALLELE_REASON_FRAME_ERROR
             else:
                 junction_codon = contig_nt_past_vdj[:3]
                 translated = CODON_TABLE.get(junction_codon, "X")
@@ -569,8 +583,18 @@ def _add_constant_regions(
                         f"{translated!r}"
                     )
                     contig_nt_past_vdj = None
+                    contig_aa_past_junction = ""
+                    if allele_called_reason == ALLELE_REASON_AUTO_DETECTED:
+                        allele_called = None
+                        allele_score = None
+                        allele_called_reason = ALLELE_REASON_FRAME_ERROR
         elif sample_contigs:
-            fallback_reason = "no contig C-region coverage past VDJ"
+            fallback_reason = (
+                "contig C-region disagreed with donor reading frame or constant alleles"
+                if allele_called_reason
+                in (ALLELE_REASON_DIVERGENT_CONTIG, ALLELE_REASON_FRAME_ERROR)
+                else "no contig C-region coverage past VDJ"
+            )
         if junction_residue is None:
             junction_residue, fallback_source = _fallback_junction_residue(
                 chain, result.get(f"{chain}_j_gene"), species=vdj_species

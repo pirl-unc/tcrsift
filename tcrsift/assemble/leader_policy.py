@@ -28,6 +28,7 @@ from .codons import (
     find_longest_orf,
     optimize_codons,
     optimize_or_recode_prefix,
+    translate_dna,
 )
 from .constants import (
     DEFAULT_LEADERS,
@@ -237,19 +238,31 @@ def _resolve_named_leader(
 ) -> tuple[str, str | None, str] | None:
     """Resolve a leader directive → ``(aa, nt, source_tag)`` for ``chain``."""
     if name == "germline":
-        g_aa = row.get(f"{chain}_germline_leader_aa")
-        g_allele = row.get(f"{chain}_germline_allele")
-        if isinstance(g_aa, str) and g_aa and isinstance(g_allele, str) and g_allele:
-            gene, _, allele = g_allele.partition("*")
-            return (
-                g_aa,
-                germline_leader_nt(gene, allele, species=species, data_dir=data_dir),
-                "germline_reference_leader",
-            )
+        # Only reuse the cached germline comparison allele when it was matched
+        # against the donor's own native contig leader; comparisons against a
+        # curated leader (e.g. CD8A/CD28) can pick a minor allele by accidental
+        # residue overlap (#420).
+        if row.get(f"{chain}_leader_source") in _FROM_CONTIG_SOURCES:
+            g_aa = row.get(f"{chain}_germline_leader_aa")
+            g_allele = row.get(f"{chain}_germline_allele")
+            if isinstance(g_aa, str) and g_aa and isinstance(g_allele, str) and g_allele:
+                gene, _, allele = g_allele.partition("*")
+                return (
+                    g_aa,
+                    germline_leader_nt(gene, allele, species=species, data_dir=data_dir),
+                    "germline_reference_leader",
+                )
         v_gene = row.get(f"{chain}_v_gene")
         cands = germline_vgene_leaders(v_gene, species=species, data_dir=data_dir)
         if cands:
-            allele, _func, cand_aa = cands[0]
+            chosen = cands[0]
+            if isinstance(v_gene, str) and "*" in v_gene:
+                req_allele = v_gene.split("*", 1)[1].strip()
+                for cand in cands:
+                    if cand[0] == req_allele:
+                        chosen = cand
+                        break
+            allele, _func, cand_aa = chosen
             gene_norm = normalize_vgene(v_gene) or str(v_gene)
             return (
                 cand_aa,
@@ -345,7 +358,22 @@ def _substitute_chain_leader(
     if isinstance(fn_blend, str) and donor_nt and fn_blend.upper().startswith(donor_nt.upper()):
         target[f"full_{chain}_nt"] = (eff_new_nt + fn_blend[len(donor_nt) :]) if eff_new_nt else None
     elif isinstance(fn_blend, str) and not donor_nt:
-        target[f"full_{chain}_nt"] = (eff_new_nt + fn_blend) if eff_new_nt else None
+        # When an AA-only leader was back-translated into full_{chain}_nt during
+        # _build_full_sequences (leader_nt=None), strip that 3*len(donor_aa)
+        # prefix before prepending the replacement leader (#416).
+        if donor_aa:
+            prefix_len = 3 * len(donor_aa)
+            if (
+                len(fn_blend) >= prefix_len
+                and translate_dna(fn_blend[:prefix_len])[0] == donor_aa
+            ):
+                target[f"full_{chain}_nt"] = (
+                    (eff_new_nt + fn_blend[prefix_len:]) if eff_new_nt else None
+                )
+            else:
+                target[f"full_{chain}_nt"] = (eff_new_nt + fn_blend) if eff_new_nt else None
+        else:
+            target[f"full_{chain}_nt"] = (eff_new_nt + fn_blend) if eff_new_nt else None
 
     fn_contig = orig.get(f"full_{chain}_nt_contig")
     if isinstance(fn_contig, str) and donor_nt and fn_contig.upper().startswith(donor_nt.upper()):
@@ -608,6 +636,21 @@ def apply_leader_policy(
             res = _resolve_named_leader(
                 leader_fallback, work, chain, species=species, data_dir=data_dir
             )
+            if res is None:
+                curated_fb = (
+                    ("mCD28" if chain == "alpha" else "mCD8B")
+                    if species == "mouse"
+                    else ("CD28" if chain == "alpha" else "CD8A")
+                )
+                res = _resolve_named_leader(
+                    curated_fb, work, chain, species=species, data_dir=data_dir
+                )
+                if res is not None:
+                    logger.warning(
+                        "  %s leader rejected and %r fallback unavailable for %s "
+                        "(species=%s) → falling back to curated %s",
+                        chain, leader_fallback, gene, species, curated_fb,
+                    )
             if res is None:
                 continue
             new_aa, new_nt, src = res

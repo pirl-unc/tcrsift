@@ -8,6 +8,34 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.4
+
+Wave 1A assembly sequence safety fixes (#414, #415, #416, #420):
+
+- **Contig J→C reading-frame verification (`tcrsift.assemble.contigs`)**:
+  Verify the first post-junction codon against the donor's native constant
+  region unconditionally (not only for chimeric or auto-detected high-scoring
+  contigs), reject 0%-identity (`divergent_contig`) contigs as J→C junction
+  sources, and clear `contig_aa_past_junction` whenever a contig is rejected
+  so frameshifted translations never pollute `observed_constant_aa_start` or
+  `detect_novel_alleles` (#414).
+- **Murinized Cell Ranger 3 α J→C seam (`tcrsift.assemble.contigs`)**:
+  Apply the trailing J→C junction-residue shift against the donor's native
+  constant region (`donor_c_aa`) even when `is_chimeric=True`, preventing
+  silent 1-aa `...DD...` duplication when murinizing Cell Ranger 3 α contigs
+  (#415).
+- **AA-only leader substitution (`tcrsift.assemble.leader_policy`)**:
+  Strip the back-translated `3 * len(donor_aa)` leader prefix from
+  `full_{chain}_nt` when replacing a leader with `leader_nt=None`, preventing
+  in-frame double signal-peptide concatenation (#416).
+- **Mouse/unmapped-V leader fallback & germline allele selection
+  (`tcrsift.assemble.leader_policy`)**:
+  Fall back to species-appropriate curated leaders (`mCD28`/`mCD8B` or
+  `CD28`/`CD8A`) when a rejected `from_contig` leader has no germline
+  reference, and only reuse cached germline comparison alleles when they came
+  from a native contig leader (honoring explicit `*allele` suffixes on
+  `v_gene`) (#420).
+
 ## 3.44.1
 
 Documentation and repository housekeeping (#410):
