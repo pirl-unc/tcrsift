@@ -420,6 +420,12 @@ def _attribute_single_pool(
         )
         long_table = long_table[long_table["weight"] > 0].reset_index(drop=True)
 
+    for orig, canon in merge_map.items():
+        if canon in merge_stats:
+            merge_stats[canon].setdefault("merged_alpha_partners", set()).add(
+                orig.split("_", 1)[0]
+            )
+
     return long_table, merge_map, merge_stats
 
 
@@ -459,7 +465,10 @@ def attribute_cells(
                         merged_all[mkey] = mcanon
                 for mkey, mval in sub_ms.items():
                     if mkey not in stats_all:
-                        stats_all[mkey] = dict(mval)
+                        entry = dict(mval)
+                        if "merged_alpha_partners" in entry:
+                            entry["merged_alpha_partners"] = set(entry["merged_alpha_partners"])
+                        stats_all[mkey] = entry
                     else:
                         prev = stats_all[mkey]
                         prev_n = int(prev.get("dual_alpha_n_dual_cells", 0))
@@ -469,6 +478,10 @@ def attribute_cells(
                             int(prev.get("dual_alpha_beta_partners", 0)),
                             int(mval.get("dual_alpha_beta_partners", 0)),
                         )
+                        if "merged_alpha_partners" in mval:
+                            prev.setdefault("merged_alpha_partners", set()).update(
+                                mval["merged_alpha_partners"]
+                            )
                         p_cof = prev.get("dual_alpha_cofraction")
                         n_cof = mval.get("dual_alpha_cofraction")
                         if p_cof is not None and n_cof is not None and (prev_n + new_n) > 0:

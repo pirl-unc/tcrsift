@@ -8,6 +8,29 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.9
+
+Wave 3B cell-annotation, in-silico filter, embedding, and attribution fixes (#432, #433, #434, #437):
+
+- **Ignore `NaN` T-cell states (`tcrsift.annotate_cells`)**:
+  Break out of T-cell state ranking on `pd.isna(ranked[scol])` in
+  `annotate_clusters` so clusters without expressed state genes fall back to
+  `"(unspecified)"` instead of picking a `NaN` subtype (#432).
+- **Constant-score guard under `rank_method="min"` (`tcrsift.insilico_filter`)**:
+  Replace `±inf` with `NaN` before counting distinct values (avoiding `_v`
+  group-column collisions) and reject constant score groups when
+  `percentile < 1.0` under `rank_method="min"` (#433).
+- **Object/nullable boolean mask handling (`tcrsift.embed`)**:
+  Detect pandas boolean/nullable-boolean and object-of-bool masks (including
+  `None`/`pd.NA`) in `refine_cluster` before falling through to positional
+  integer indexing, preventing silent selection of cells `[0, 1]` (#434).
+- **Multi-patient attribution & fractional clone rounding (`tcrsift.attribution`, `clonotype`)**:
+  Track `merged_alpha_partners` per canonical key inside `merge_stats` across
+  multi-patient pools, derive `sample_meta` in `build_clone_sample_long` from
+  full `obs` so attribution-only samples retain `donor`/`method`/`timepoint`,
+  and avoid banker's-rounding positive fractional clones (`<= 0.5`) to `0` in
+  `get_clonotype_summary` and `export_clonotypes_airr` (#437).
+
 ## 3.44.8
 
 Wave 3A TCRdist, database annotation, and Pgen/seqprob accuracy fixes (#430, #431, #435, #436):

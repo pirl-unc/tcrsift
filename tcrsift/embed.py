@@ -397,22 +397,40 @@ def refine_cluster(
 
     # --- resolve the compartment mask -------------------------------------
     if callable(mask):
-        sel = np.asarray(mask(adata))
+        raw_mask = mask(adata)
     elif isinstance(mask, str):
         if label_col not in adata.obs.columns:
             raise ValueError(
                 f"refine_cluster: label_col {label_col!r} not in adata.obs; "
                 "cannot match a string mask"
             )
-        sel = (adata.obs[label_col].astype(object) == mask).to_numpy()
+        raw_mask = (adata.obs[label_col].astype(object) == mask).to_numpy()
     else:
-        sel = np.asarray(mask)
-    if sel.size == 0:
-        sel = np.zeros(adata.n_obs, dtype=bool)
-    elif sel.dtype != bool:  # a positional-index list
-        idx = np.zeros(adata.n_obs, dtype=bool)
-        idx[sel.astype(int)] = True
-        sel = idx
+        raw_mask = mask
+
+    # Detect boolean / nullable-boolean / object-of-bool masks (which may carry
+    # None / pd.NA after h5ad round-trip or str.contains) BEFORE treating
+    # non-bool arrays as integer positional indices (#434).
+    if pd.api.types.is_bool_dtype(raw_mask):
+        sel = pd.Series(raw_mask).fillna(False).to_numpy(dtype=bool)
+        if sel.size == 0:
+            sel = np.zeros(adata.n_obs, dtype=bool)
+    else:
+        sel = np.asarray(raw_mask)
+        if sel.size == 0:
+            sel = np.zeros(adata.n_obs, dtype=bool)
+        elif sel.dtype == bool:
+            pass
+        elif sel.dtype == object and all(
+            isinstance(x, (bool, np.bool_)) or pd.isna(x) for x in sel
+        ):
+            sel = np.array(
+                [bool(x) if not pd.isna(x) else False for x in sel], dtype=bool
+            )
+        else:  # a positional-index list
+            idx = np.zeros(adata.n_obs, dtype=bool)
+            idx[sel.astype(int)] = True
+            sel = idx
     if sel.shape[0] != adata.n_obs:
         raise ValueError(
             f"refine_cluster: mask length {sel.shape[0]} != n_obs {adata.n_obs}"

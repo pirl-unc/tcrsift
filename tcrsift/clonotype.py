@@ -385,12 +385,18 @@ def _aggregate_with_attribution(
     # (dual_alpha_cofraction), how many distinct alphas the beta pairs with
     # (dual_alpha_beta_partners), and the dual-cell count. None for non-merged
     # clones, so a quick `dual_alpha_cofraction >= 0.5` check audits the picks.
-    if merge_map:
+    if merge_map or merge_stats:
         partners: dict[str, set] = {}
         for orig, canon in merge_map.items():
             partners.setdefault(canon, set()).add(orig.split("_", 1)[0])
         clonotypes["merged_alpha_partners"] = clonotypes["CDR3ab"].map(
-            lambda k: ";".join(sorted(partners.get(k, set()))) or None
+            lambda k: ";".join(
+                sorted(
+                    merge_stats.get(k, {}).get("merged_alpha_partners")
+                    or partners.get(k, set())
+                )
+            )
+            or None
         )
         for col in ("dual_alpha_cofraction", "dual_alpha_beta_partners",
                     "dual_alpha_n_dual_cells"):
@@ -1135,16 +1141,17 @@ def build_clone_sample_long(adata: ad.AnnData, attribution=None, *, min_umi: int
             axis=1,
         )
 
-    # Propagate per-sample axis metadata (one value per sample).
+    # Propagate per-sample axis metadata (one value per sample) from full obs
+    # so attribution-only samples (0 rows in `valid`) keep donor/method/etc. (#437).
     axis_to_short = {
         "patient_id": "donor",
         "enrichment_method": "method",
         "timepoint": "timepoint",
         "apc_type": "apc",
     }
-    sample_meta_cols = [c for c in axis_to_short if c in valid.columns]
+    sample_meta_cols = [c for c in axis_to_short if c in obs.columns]
     if sample_meta_cols:
-        sample_meta = valid.groupby("sample", observed=True)[sample_meta_cols].first()
+        sample_meta = obs.groupby("sample", observed=True)[sample_meta_cols].first()
         for col in sample_meta_cols:
             out[axis_to_short[col]] = out["sample"].map(sample_meta[col])
 
@@ -1596,16 +1603,16 @@ def get_clonotype_summary(clonotypes: pd.DataFrame) -> dict:
         Summary statistics
     """
     # cell_count is float under attribution (#176); round for the singleton /
-    # expanded split so the labels stay meaningful (a clone with weight ~1.0 is
-    # a singleton). Integer counts round to themselves, so OFF output is
-    # unchanged.
-    rounded = clonotypes["cell_count"].round()
+    # expanded split while keeping positive fractional clones (<= 0.5) in
+    # n_singletons instead of banker's-rounding them to 0 (#437).
+    counts = pd.to_numeric(clonotypes["cell_count"], errors="coerce").fillna(0.0)
+    rounded = counts.round()
     return {
         "n_clonotypes": len(clonotypes),
         "n_cells": clonotypes["cell_count"].sum(),
         "median_clone_size": clonotypes["cell_count"].median(),
         "max_clone_size": clonotypes["cell_count"].max(),
-        "n_singletons": (rounded == 1).sum(),
+        "n_singletons": ((counts > 0) & (rounded <= 1)).sum(),
         "n_expanded": (rounded > 1).sum(),
         "n_multi_sample": (clonotypes["n_samples"] > 1).sum()
         if "n_samples" in clonotypes.columns
@@ -1655,14 +1662,13 @@ def export_clonotypes_airr(clonotypes: pd.DataFrame, output_path: str):
             )
 
     # AIRR clone_count is an integer; round the (possibly fractional under
-    # attribution, #176) weighted cell_count at export only.
+    # attribution, #176) weighted cell_count at export only, clamping positive
+    # weights to >= 1 so 0.5-weight clones aren't exported as 0 (#437).
     if "clone_count" in airr_df.columns:
-        airr_df["clone_count"] = (
-            pd.to_numeric(airr_df["clone_count"], errors="coerce")
-            .fillna(0)
-            .round()
-            .astype(int)
-        )
+        vals = pd.to_numeric(airr_df["clone_count"], errors="coerce").fillna(0.0)
+        airr_df["clone_count"] = np.where(
+            vals > 0, np.maximum(1, np.floor(vals + 0.5)), 0
+        ).astype(int)
 
     # Add required AIRR fields with defaults
     if "sequence_id" not in airr_df.columns:

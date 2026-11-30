@@ -659,8 +659,8 @@ def annotate_clusters(
                 gate = gates.state_defining_genes.get(cand)
                 if gate and gate_means.get(gate[0], {}).get(cl, 0.0) < gate[1]:
                     continue  # gated subset without its defining effector gene
-                if ranked[scol] <= 0:
-                    break  # no positively-supported state remains
+                if pd.isna(ranked[scol]) or ranked[scol] <= 0:
+                    break  # no positively-supported state remains (#432)
                 state = cand
                 break
             if state is None:  # confounded / unpolarized → honest catch-all
