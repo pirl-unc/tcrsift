@@ -8,6 +8,13 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.14
+
+The [illustrated whitepaper](whitepaper.md) combines the selection guide, methods
+and archived benchmark results in web, Word and PDF editions. The
+[Methods page](methods-section.md) filters its text by cell source, assay, species
+and selected features and exports the selection as Markdown.
+
 ## 3.44.13
 
 Wave 6 CLI, reporting, plotting, and mnemonic polish fixes (#449, #450, #451):
