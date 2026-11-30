@@ -193,17 +193,8 @@ def _make_pronounceable(seq: str) -> str:
             i += 1
             continue
 
-        # Q needs a vowel after it - use 'o' if not followed by a/e/i/o
-        if c == "q":
-            result.append(c)
-            next_char = seq[i + 1] if i + 1 < len(seq) else ""
-            if next_char not in "aeio":
-                result.append("o")
-                insert_count += 1
-            i += 1
-            continue
-
-        # Current char is a consonant
+        # Current char is a consonant (including 'q', which still needs cluster
+        # separation from preceding consonants before its trailing vowel check, #451).
         # Count trailing consonants in result
         trail = 0
         for x in reversed(result):
@@ -227,11 +218,10 @@ def _make_pronounceable(seq: str) -> str:
             if pair not in clusters:
                 need_insert = True
         elif trail >= 2:
-            # Two+ consonants trailing, check if adding another is valid
+            # Two+ consonants trailing: require the full triple to be a valid cluster
             triple = "".join(result[-2:]) + c
-            pair = result[-1] + c
             clusters = _START_CLUSTERS if at_start else _MID_CLUSTERS
-            if triple not in clusters and pair not in clusters:
+            if triple not in clusters:
                 need_insert = True
 
         if need_insert:
@@ -242,6 +232,14 @@ def _make_pronounceable(seq: str) -> str:
             insert_count += 1
 
         result.append(c)
+
+        # Q needs a vowel after it - use 'o' if at end of string or not followed by a/e/i/o
+        if c == "q":
+            next_char = seq[i + 1] if i + 1 < len(seq) else ""
+            if not next_char or next_char not in "aeio":
+                result.append("o")
+                insert_count += 1
+
         i += 1
 
     return "".join(result)

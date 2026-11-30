@@ -36,6 +36,9 @@ def setup_logging(verbose: bool = False) -> None:
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
+    # basicConfig is a no-op once handlers exist (e.g. second call after YAML
+    # config sets verbose: true); explicitly update root logger level (#449).
+    logging.getLogger().setLevel(level)
 
 
 def _format_size(n: int) -> str:

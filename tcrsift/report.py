@@ -147,7 +147,7 @@ def _find_plots_dir(run_dir: Path) -> Path:
 
 # Output dir names that don't identify a donor — skip up to the grandparent.
 _GENERIC_DIR_NAMES = frozenset({"data", "plots", "output", "out", "results", "."})
-_DONOR_COLUMNS = ("donor", "patient_id", "patient", "subject")
+_DONOR_COLUMNS = ("donor", "donors", "patient_id", "patient", "subject")
 
 
 def resolve_report_name(
@@ -170,9 +170,14 @@ def resolve_report_name(
     if clones_df is not None and len(getattr(clones_df, "columns", [])):
         for col in _DONOR_COLUMNS:
             if col in clones_df.columns:
-                vals = clones_df[col].dropna().astype(str).unique()
-                if len(vals) == 1 and vals[0].strip():
-                    return vals[0].strip()
+                tokens = {
+                    tok.strip()
+                    for v in clones_df[col].dropna().astype(str)
+                    for tok in v.split(";")
+                    if tok.strip()
+                }
+                if len(tokens) == 1:
+                    return next(iter(tokens))
     p = Path(output_dir).resolve()
     for cand in (p, p.parent):
         if cand.name and cand.name not in _GENERIC_DIR_NAMES:

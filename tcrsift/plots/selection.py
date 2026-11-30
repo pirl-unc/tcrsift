@@ -224,6 +224,10 @@ def plot_method_overlap(
     For ``similarity == 'count'`` cell labels show integer intersection
     counts; for ``jaccard`` / ``dice`` they show two-decimal floats.
     """
+    if matrix is None or matrix.empty:
+        logger.warning("plot_method_overlap: empty matrix; skipping.")
+        return
+
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -435,8 +439,10 @@ def plot_prism_components(
     flat = axes.flatten()
     for i, term in enumerate(present):
         ax = flat[i]
-        all_vals = scores[term].dropna()
-        sel_vals = scores.loc[is_selected, term].dropna()
+        all_num = pd.to_numeric(scores[term], errors="coerce")
+        all_vals = all_num[np.isfinite(all_num)]
+        sel_num = pd.to_numeric(scores.loc[is_selected, term], errors="coerce")
+        sel_vals = sel_num[np.isfinite(sel_num)]
         if len(all_vals):
             # Shared bin edges (from the full candidate range) so the selected
             # overlay is bin-aligned with the background — the comparison this
@@ -918,11 +924,13 @@ def plot_method_recovery(
         )
         # Annotate "recovered/total" above each bar.
         for j, (_, row) in enumerate(sub.iterrows()):
-            if pd.isna(row.get("total")):
+            if pd.isna(row.get("total")) or pd.isna(row.get("recovered")):
                 continue
+            frac = row.get("fraction")
+            y_pos = (0.0 if pd.isna(frac) else float(frac)) + 0.02
             ax.text(
                 x[j] + offsets,
-                (row.get("fraction") or 0) + 0.02,
+                y_pos,
                 f"{int(row['recovered'])}/{int(row['total'])}",
                 ha="center",
                 va="bottom",
@@ -955,7 +963,7 @@ def plot_assembly(clonotypes: pd.DataFrame, output_dir: str | Path):
     for chain in ["alpha", "beta"]:
         col = f"full_{chain}_aa"
         if col in clonotypes.columns:
-            lengths = clonotypes[col].dropna().str.len()
+            lengths = clonotypes[col].dropna().astype(str).str.len()
             if len(lengths) > 0:
                 fig, ax = plt.subplots(figsize=(10, 6))
                 ax.hist(lengths, bins=30, edgecolor="black")
@@ -975,7 +983,7 @@ def plot_assembly(clonotypes: pd.DataFrame, output_dir: str | Path):
     for chain in ["alpha", "beta"]:
         col = f"CDR3_{chain}"
         if col in clonotypes.columns:
-            lengths = clonotypes[col].dropna().str.len()
+            lengths = clonotypes[col].dropna().astype(str).str.len()
             if len(lengths) > 0:
                 fig, ax = plt.subplots(figsize=(10, 6))
                 ax.hist(lengths, bins=range(5, 30), edgecolor="black")

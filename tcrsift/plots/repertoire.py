@@ -75,9 +75,10 @@ def plot_pgen_distribution(
             f"plot_pgen_distribution: {pgen_col!r} not in frame; skipping."
         )
         return None
-    values = df[pgen_col].dropna()
+    num = pd.to_numeric(df[pgen_col], errors="coerce")
+    values = num[np.isfinite(num)]
     if values.empty:
-        logger.info("plot_pgen_distribution: no non-NaN Pgen values; skipping.")
+        logger.info("plot_pgen_distribution: no finite Pgen values; skipping.")
         return None
 
     fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -85,8 +86,12 @@ def plot_pgen_distribution(
     if group_col and group_col in df.columns:
         palette = sns.color_palette("Set2", n_colors=df[group_col].nunique())
         for color, (g, sub) in zip(palette, df.groupby(group_col, observed=True)):
+            sub_num = pd.to_numeric(sub[pgen_col], errors="coerce")
+            sub_vals = sub_num[np.isfinite(sub_num)]
+            if sub_vals.empty:
+                continue
             ax.hist(
-                sub[pgen_col].dropna(), bins=bins, alpha=0.55,
+                sub_vals, bins=bins, alpha=0.55,
                 label=str(g), color=color, edgecolor="white",
             )
         ax.legend(title=group_col, frameon=False, fontsize=9)
@@ -755,8 +760,12 @@ def plot_filter(clonotypes: pd.DataFrame, output_dir: str | Path):
 
         for tier in tiers:
             tier_data = clonotypes[clonotypes["tier"] == tier]
-            cd8_counts.append(tier_data["Tcell_type_consensus"].str.contains("CD8", na=False).sum())
-            cd4_counts.append(tier_data["Tcell_type_consensus"].str.contains("CD4", na=False).sum())
+            cd8_counts.append(
+                tier_data["Tcell_type_consensus"].dropna().astype(str).str.contains("CD8", na=False).sum()
+            )
+            cd4_counts.append(
+                tier_data["Tcell_type_consensus"].dropna().astype(str).str.contains("CD4", na=False).sum()
+            )
 
         x = np.arange(len(tiers))
         width = 0.35
