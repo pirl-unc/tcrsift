@@ -356,7 +356,7 @@ def filter_cells(adata, args):
     if args.min_cd3 > 0:
         if "CD3" not in obs:
             raise ValueError("CD3 expression is required for --min-cd3; set it to 0 to disable")
-        masks["cd3"] = pd.to_numeric(obs.CD3, errors="coerce").ge(args.min_cd3)
+        masks["cd3"] = pd.to_numeric(obs.CD3, errors="coerce").ge(args.min_cd3).fillna(False)
     for chain in ("alpha", "beta"):
         col = f"CDR3_{chain}"
         if col not in obs:
@@ -369,7 +369,7 @@ def filter_cells(adata, args):
             col = f"{chain}_1_{metric}"
             if col not in obs:
                 raise ValueError(f"Missing {col}, required for --min-vdj-{metric}")
-            masks[col] = pd.to_numeric(obs[col], errors="coerce").ge(threshold)
+            masks[col] = pd.to_numeric(obs[col], errors="coerce").ge(threshold).fillna(False)
     limits = [("min", *item) for item in parse_expression_limits(args.min_expression)]
     limits += [("max", *item) for item in parse_expression_limits(args.max_expression)]
     if limits:
@@ -387,7 +387,7 @@ def filter_cells(adata, args):
     counts = []
     for label, mask in masks.items():
         before = int(keep.sum())
-        keep &= np.asarray(mask, dtype=bool)
+        keep &= pd.Series(mask).fillna(False).to_numpy(dtype=bool)
         counts.append({"filter": label, "before": before, "after": int(keep.sum())})
         # Lineage selection is expected to remove many cells; any other single
         # gate taking more than half usually means a threshold does not suit

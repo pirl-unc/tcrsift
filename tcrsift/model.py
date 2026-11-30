@@ -114,7 +114,7 @@ def analytical_logistic_threshold(
     threshold exceeds ``max_frequency`` (so unreachable FDR tiers never clamp
     onto the largest observed clone).
     """
-    if weight <= 0 or not np.isfinite(weight) or fdr <= 0:
+    if weight <= 0 or not np.isfinite(weight) or fdr <= 0 or not np.isfinite(fdr):
         return float("inf")
     if fdr >= 1.0:
         return float(min_value)

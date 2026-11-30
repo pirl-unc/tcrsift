@@ -212,8 +212,15 @@ def compute_signature_picks_per_method(
             if col not in msub.columns:
                 picks[method][sig] = []
                 continue
-            ranked = msub.dropna(subset=[col]).sort_values(
-                col, ascending=False, kind="stable"
+            scores = pd.to_numeric(msub[col], errors="coerce")
+            finite_mask = np.isfinite(scores)
+            if not finite_mask.any():
+                picks[method][sig] = []
+                continue
+            ranked = (
+                msub.loc[finite_mask]
+                .assign(_sig_num=scores.loc[finite_mask])
+                .sort_values("_sig_num", ascending=False, kind="stable")
             )
             picks[method][sig] = list(ranked[clone_col].head(top_n))
     return picks

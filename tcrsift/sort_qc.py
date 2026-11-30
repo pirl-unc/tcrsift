@@ -267,11 +267,14 @@ def sort_signature_consistency_from_adata(
         is_int_like = len(sample_vals) == 0 or bool(
             np.allclose(sample_vals, np.round(sample_vals), atol=1e-4)
         )
-        if x_min >= 0 and (x_max > 25 or is_int_like):
+        if x_min < 0:
+            # Already scaled / z-scored; log1p of negative values produces NaN (#444)
+            apply_log1p = False
+        elif x_max > 25 or is_int_like:
             raw_sums = np.asarray(x_mat.sum(axis=1)).ravel().astype(float)
             if np.nanmax(raw_sums) > 50:
                 raw_lib_sizes = np.where(raw_sums > 0, raw_sums, np.nan)
-        elif x_min >= 0 and x_max <= 25 and not is_int_like:
+        else:
             # Already continuous log-normalized expression without adata.uns["log1p"]
             apply_log1p = False
 

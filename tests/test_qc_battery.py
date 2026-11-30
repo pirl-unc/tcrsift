@@ -145,7 +145,11 @@ def test_source_fails_on_gene_mismatch():
 
 def test_source_dual_alpha_secondary_not_keyed_is_ok():
     d = _good_df()
-    ct = d[["CDR3ab", "beta_v_gene", "cell_count"]].iloc[0:0]  # empty index
+    ct = d[["CDR3ab", "beta_v_gene", "cell_count"]].copy()
+    # Mark the row as a dual-alpha secondary whose parent selected_clone is in ct
+    d["selected_clone"] = d["CDR3ab"]
+    d["dual_alpha_variant"] = "alpha2"
+    d.loc[0, "CDR3ab"] = "CALALT_CASSLG"
     res = check_source(d, ct)
     assert res.status == "PASS"
     assert "dual-alpha secondaries" in res.detail
