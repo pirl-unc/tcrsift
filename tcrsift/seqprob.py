@@ -622,6 +622,7 @@ def score_log_prob(
     species: str = "human",
 ) -> pd.Series:
     """Per-clone natural-log probability under a background model."""
+    chain = chain.lower()
     cdr3_col = cdr3_col or f"CDR3_{chain}"
     if cdr3_col not in df.columns:
         raise ValueError(f"score_log_prob: missing {cdr3_col!r} column")

@@ -257,6 +257,10 @@ def v_gene_distance(
     return row.get(g2)
 
 
+def _is_nonempty_str(val: object) -> bool:
+    return isinstance(val, str) and bool(val.strip())
+
+
 def tcr_distance(
     *,
     cdr3_a1: str | None = None,
@@ -280,13 +284,15 @@ def tcr_distance(
         ("alpha", cdr3_a1, v_a1, cdr3_a2, v_a2),
         ("beta", cdr3_b1, v_b1, cdr3_b2, v_b2),
     ):
-        if c1 and c2:
+        if _is_nonempty_str(c1) and _is_nonempty_str(c2):
             total += cdr3_distance(c1, c2)
-        if v1 and v2:
-            vd = v_gene_distance(v1, v2, chain, species=species)
+        g1 = canonicalize_gene(v1) if _is_nonempty_str(v1) else None
+        g2 = canonicalize_gene(v2) if _is_nonempty_str(v2) else None
+        if g1 and g2:
+            vd = v_gene_distance(g1, g2, chain, species=species)
             if vd is not None:
                 total += vd
-            elif canonicalize_gene(v1) != canonicalize_gene(v2):
+            elif g1 != g2:
                 total += 30
     return total
 
@@ -407,46 +413,61 @@ class TCRDistIndex:
     ) -> tuple[list[tuple[int, str, str, bool, bool]], bool]:
         """Resolve admissible ``(v_dist, va_k, vb_k, exact_a_only, exact_b_only)`` buckets.
 
-        Returns ``(buckets, needs_exact_fallback)`` where ``needs_exact_fallback`` is
-        True if a V-annotated chain has a missing/unmapped query V gene (in which
-        case exact trimmed-CDR3 lookup preserves exact hits without fuzzy false
-        positives).
+        Missing or unmapped query V genes are resolved **per chain** (#430):
+        a missing query V on one chain requires exact trimmed-CDR3 matching on
+        that chain (`d_v = 0, exact = True`) while still evaluating V-gene
+        distances on the other chain; a non-empty unmapped query V gene adds
+        the 30-point mismatch penalty against differing mapped DB V genes
+        (consistent with :func:`tcr_distance`).
         """
+        if radius < 0:
+            return [], False
+
         if self.has_v_alpha:
-            qva = canonicalize_gene(v_alpha)
+            qva = canonicalize_gene(v_alpha) if _is_nonempty_str(v_alpha) else None
             va_row = self._v_pw_a.get(qva) if qva else None
-            if va_row is None:
-                return [], True
             va_cands: list[tuple[str, int, bool]] = []
-            for va_k in self._va_keys:
-                if va_k == "":
-                    va_cands.append(("", 0, True))
-                else:
-                    d_va = va_row.get(va_k)
-                    if d_va is not None and d_va <= radius:
-                        va_cands.append((va_k, d_va, False))
+            if va_row is not None:
+                for va_k in self._va_keys:
+                    if va_k == "":
+                        va_cands.append(("", 0, True))
+                    else:
+                        d_va = va_row.get(va_k)
+                        if d_va is not None and d_va <= radius:
+                            va_cands.append((va_k, d_va, False))
+            else:
+                for va_k in self._va_keys:
+                    if va_k == "" or qva is None or va_k == qva:
+                        va_cands.append((va_k, 0, True))
+                    elif 30 <= radius:
+                        va_cands.append((va_k, 30, True))
         else:
             va_cands = [("", 0, False)] if "" in self._v_keys_by_a else []
 
         if self.has_v_beta:
-            qvb = canonicalize_gene(v_beta)
+            qvb = canonicalize_gene(v_beta) if _is_nonempty_str(v_beta) else None
             vb_row = self._v_pw_b.get(qvb) if qvb else None
-            if vb_row is None:
-                return [], True
         else:
+            qvb = None
             vb_row = None
 
         bucket_cands: list[tuple[int, str, str, bool, bool]] = []
         for va_k, dva, exact_a in va_cands:
             for vb_k in self._v_keys_by_a[va_k]:
-                if vb_row is not None:
-                    if vb_k == "":
-                        dvb, exact_b = 0, True
+                if self.has_v_beta:
+                    if vb_row is not None:
+                        if vb_k == "":
+                            dvb, exact_b = 0, True
+                        else:
+                            d_vb = vb_row.get(vb_k)
+                            if d_vb is None:
+                                continue
+                            dvb, exact_b = d_vb, False
                     else:
-                        d_vb = vb_row.get(vb_k)
-                        if d_vb is None:
-                            continue
-                        dvb, exact_b = d_vb, False
+                        if vb_k == "" or qvb is None or vb_k == qvb:
+                            dvb, exact_b = 0, True
+                        else:
+                            dvb, exact_b = 30, True
                 else:
                     dvb, exact_b = 0, False
                 vd = dva + dvb
@@ -469,13 +490,15 @@ class TCRDistIndex:
         Returns ``(best_distance, np.ndarray_of_db_positions)`` or ``None`` if no
         reference entry lies within ``max_distance``.
         """
-        if not cdr3_beta or (self.paired and not cdr3_alpha):
+        if not _is_nonempty_str(cdr3_beta) or (self.paired and not _is_nonempty_str(cdr3_alpha)):
             return None
         radius = (
             (DEFAULT_PAIRED_RADIUS if self.paired else DEFAULT_BETA_RADIUS)
             if max_distance is None
             else int(max_distance)
         )
+        if radius < 0:
+            return None
         tb = trim_cdr3(cdr3_beta)
         qb = _encode_seq(tb)
         lqb = len(qb)
