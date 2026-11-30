@@ -183,15 +183,23 @@ def insilico_mask(
         pr = _grouped_percentile_rank(df, pred, group_col)
         # Check whether each row's score group has >1 distinct finite value;
         # a constant score column has no top-ranked clones and must not pass
-        # 100% of rows via the best-tie rescue when percentile < 1.0.
-        vals = pd.to_numeric(df[pred.score], errors="coerce")
+        # 100% of rows when percentile < 1.0 (for either average or min rank, #433).
+        vals = pd.to_numeric(df[pred.score], errors="coerce").replace([np.inf, -np.inf], np.nan)
         if group_col is not None and group_col in df.columns:
-            n_uniq = df.assign(_v=vals).groupby(group_col, observed=True)["_v"].transform("nunique")
-            has_variation = n_uniq > 1
+            grp_key = df[group_col]
+            n_uniq = vals.groupby(grp_key, observed=True).transform("nunique")
+            n_valid = vals.groupby(grp_key, observed=True).transform("count")
         else:
-            has_variation = pd.Series(vals.nunique(dropna=True) > 1, index=df.index)
+            n_uniq = pd.Series(vals.nunique(dropna=True), index=df.index)
+            n_valid = pd.Series(int(vals.notna().sum()), index=df.index)
+        has_variation = n_uniq > 1
+        is_constant_group = (n_valid > 1) & (n_uniq <= 1)
         if pred.rank_method == "min":
             best_tie = (pr == 0.0) & has_variation
+            pct_pass = pr <= pred.percentile
+            if pred.percentile < 1.0:
+                pct_pass = pct_pass & ~is_constant_group
+            mask &= pct_pass | best_tie
         else:
             min_pred = FilterPredicate(
                 score=pred.score,
@@ -200,7 +208,7 @@ def insilico_mask(
                 rank_method="min",
             )
             best_tie = (_grouped_percentile_rank(df, min_pred, group_col) == 0.0) & has_variation
-        mask &= (pr <= pred.percentile) | best_tie
+            mask &= (pr <= pred.percentile) | best_tie
     mask = mask.fillna(False)
     return mask
 
