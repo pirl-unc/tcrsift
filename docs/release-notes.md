@@ -8,6 +8,30 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.5
+
+Wave 1B assembly germline/codon safety and consensus sequence fixes (#417, #418, #419, #421):
+
+- **Germline VDJ & IMGT V-region safety (`tcrsift.assemble.germline`, `vregion`)**:
+  Do not overwrite non-productive (premature-stop-bearing) donor VDJ contigs
+  with fabricated germline V+J reconstructions; enforce `GERMLINE_MIN_IDENTITY`
+  for 1–2 aa partial suffixes and right-align partials extending upstream of
+  FR1; exclude 5'-partial / non-frame-1 IMGT V-REGION alleles (such as
+  `TRBV30*04`) from germline references (#417).
+- **Restriction-site scrubbing across strands and seams (`tcrsift.assemble.codons`, `contigs`)**:
+  Expand `avoid_enzymes` with reverse-complement motifs in constant-region and
+  full-ORF codon optimization (`CodonOptimization.forbidden_restriction_motifs`),
+  scrub `SYNTHESIS_RESTRICTION_SITES` in 2A linkers and VDJ→C seams under
+  `codon_optimization="full"`, and add `left_context` support to `recode_codons`
+  for the β→2A seam (#418).
+- **Case-insensitive stop-codon stripping (`tcrsift.assemble.codons`, `qc`)**:
+  Strip lowercase trailing stop codons (`taa`/`tag`/`tga`) in
+  `strip_stop_codon_dna` and `_nt_translates_to` (#419).
+- **Eliminate chimeric consensus TCRs (`tcrsift.til_select`)**:
+  Use `drop_duplicates(..., keep="first")` instead of `groupby(...).first()`
+  in `_extract_paired_cdr3_from_consensus_df` so missing segment/gene fields on
+  the primary contig are never backfilled from a secondary chain (#421).
+
 ## 3.44.4
 
 Wave 1A assembly sequence safety fixes (#414, #415, #416, #420):

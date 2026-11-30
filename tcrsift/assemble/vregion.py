@@ -171,6 +171,12 @@ def _parse_vregion_fasta_with_nt(
         gene_raw, _, allele = fields[1].partition("*")
         gene = gene_raw.strip().upper()
         functionality = fields[3].strip()
+        # Exclude 5'-partial alleles (e.g. TRBV30*04, missing N-terminal FR1
+        # residues at the signal-peptide cleavage site) and non-frame-1 partials (#417).
+        if len(fields) > 13 and "partial in 5'" in fields[13].lower():
+            return
+        if len(fields) > 7 and fields[7].strip() in ("2", "3"):
+            return
         # Strip ONLY whitespace and IMGT alignment gaps; preserve IUPAC codes
         # so ambiguous bases trigger 'X' rejection instead of frameshifting.
         nt_raw = re.sub(r"[\s.\-]", "", "".join(chunks)).upper().replace("U", "T")

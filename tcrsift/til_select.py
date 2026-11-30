@@ -566,10 +566,13 @@ def _extract_paired_cdr3_from_consensus_df(
         sort_cols.append(reads_col)
         ascending.append(False)
 
-    work = work.sort_values(sort_cols, ascending=ascending)
-    work = work.groupby(
-        ["clonotype_id_norm", "chain_simple"], as_index=False, observed=True,
-    ).first()
+    work = work.sort_values(sort_cols, ascending=ascending, kind="mergesort")
+    # Drop duplicates per (clonotype, chain) rather than groupby().first() so
+    # missing segment/gene fields on the primary contig are NEVER backfilled
+    # from a secondary chain's consensus row (prevents chimeric TCRs, #421).
+    work = work.drop_duplicates(
+        subset=["clonotype_id_norm", "chain_simple"], keep="first"
+    ).reset_index(drop=True)
     work["chain_full_aa"] = _concat_segment_fields(work, list(TCR_SEGMENTS_AA))
     work["chain_full_nt"] = _concat_segment_fields(work, list(TCR_SEGMENTS_NT))
 
