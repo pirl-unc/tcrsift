@@ -139,7 +139,10 @@ def _to_clean_object_series(s: pd.Series) -> pd.Series:
     """
     if len(s) > 0 and not s.notna().any():
         return pd.Series(np.nan, index=s.index, dtype=float)
-    arr = s.astype(object)
+    # Coerce non-null values (e.g. numeric timepoint/pool IDs) to str so
+    # AnnData write_h5ad never fails with "Can't implicitly convert non-string
+    # objects to strings" (#422).
+    arr = s.astype("string").astype(object)
     return arr.where(pd.notna(arr), None)
 
 

@@ -445,6 +445,25 @@ def load_sample_sheet(path: str | Path) -> SampleSheet:
         )
 
 
+_STRING_METADATA_FIELDS: tuple[str, ...] = (
+    "sample",
+    "patient_id",
+    "control_sample",
+    "timepoint",
+    "enrichment_method",
+    "apc_type",
+    "tissue",
+    "antigen_name",
+    "antigen_description",
+    "antigen_sequence",
+    "epitope_sequence",
+    "mhc_allele",
+    "experiment",
+    "pre_sorted",
+    "source",
+)
+
+
 def _build_sample(data: dict) -> Sample:
     """Construct a Sample from a row/record, rejecting unknown columns.
 
@@ -464,7 +483,11 @@ def _build_sample(data: dict) -> Sample:
     # A blank cell means "not given": let the field's default apply instead of
     # passing None over it (a blank ``source`` was rejected as invalid).
     data = {key: value for key, value in data.items() if value is not None}
-    for key in ("sample", "patient_id", "control_sample"):  # YAML reads a bare 12 as an integer
+    if not data.get("sample") or not str(data["sample"]).strip():
+        raise ValueError("Sample sheet entry is missing a non-empty 'sample' name")
+    # Coerce all string metadata fields (including numeric timepoints / pool IDs)
+    # to str so CSV and YAML loaders stay consistent and h5ad serialization succeeds (#422).
+    for key in _STRING_METADATA_FIELDS:
         if key in data:
             data[key] = str(data[key])
     return Sample(**data)
@@ -558,7 +581,7 @@ def _load_csv_sample_sheet(path: Path, sep: str = ",") -> SampleSheet:
     df = pd.read_csv(
         path,
         sep=sep,
-        dtype={"sample": str, "patient_id": str, "control_sample": str},
+        dtype={col: str for col in _STRING_METADATA_FIELDS},
     )
 
     # Required column

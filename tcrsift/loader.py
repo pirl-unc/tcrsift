@@ -1272,6 +1272,7 @@ def load_samples(
             if verbose:
                 logger.info(f"Loading sample: {sample.sample}")
 
+            explicit_sp = species if (species and species != "auto") else None
             try:
                 adata = load_sample(
                     sample,
@@ -1281,7 +1282,7 @@ def load_samples(
                     max_counts=max_counts,
                     max_mito_pct=max_mito_pct,
                     min_mito_pct=min_mito_pct,
-                    species=species or getattr(sample_sheet, "species", None),
+                    species=explicit_sp or getattr(sample_sheet, "species", None),
                 )
             except TCRsiftValidationError:
                 raise
@@ -1373,7 +1374,8 @@ def load_samples(
     combined.uns["sample_sheet"] = sample_sheet.to_dataframe().to_json(
         orient="records"
     )
-    sheet_species = species or getattr(sample_sheet, "species", None)
+    explicit_sp = species if (species and species != "auto") else None
+    sheet_species = explicit_sp or getattr(sample_sheet, "species", None)
     combined.uns["species"] = resolve_species(
         sheet_species or "auto",
         adata=combined if combined.n_vars > 0 else None,
