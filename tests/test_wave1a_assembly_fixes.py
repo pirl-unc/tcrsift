@@ -20,8 +20,8 @@ from tcrsift.assemble import assemble_full_sequences, validate_sequences
 from tcrsift.assemble.codons import optimize_codons, translate_dna
 from tcrsift.assemble.constants import (
     ALLELE_REASON_DIVERGENT_CONTIG,
-    ALLELE_REASON_FRAME_ERROR,
     ALLELE_REASON_OVERRIDDEN,
+    ALLELE_REASON_SPARSE_CONTIG,
     HUMAN_CONSTANT_REGIONS_AA,
     MOUSE_CONSTANT_REGIONS_AA,
 )
@@ -90,7 +90,7 @@ class TestContigJunctionFrameSafety:
             assert result["alpha_observed_constant_aa_start"] is None
             assert result["alpha_constant_nt_contig"] is None
             if overrides is None:
-                assert result["alpha_allele_called_reason"] == ALLELE_REASON_FRAME_ERROR
+                assert result["alpha_allele_called_reason"] == ALLELE_REASON_SPARSE_CONTIG
             else:
                 assert result["alpha_allele_called_reason"] == ALLELE_REASON_OVERRIDDEN
 

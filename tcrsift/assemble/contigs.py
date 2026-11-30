@@ -556,11 +556,7 @@ def _add_constant_regions(
                 )
                 contig_nt_past_vdj = None
                 contig_aa_past_junction = ""
-                if allele_called_reason in (
-                    None,
-                    ALLELE_REASON_SPARSE_CONTIG,
-                    ALLELE_REASON_NO_ALLELE_POOL,
-                ):
+                if allele_called_reason is None:
                     allele_called_reason = ALLELE_REASON_FRAME_ERROR
             else:
                 junction_codon = contig_nt_past_vdj[:3]
