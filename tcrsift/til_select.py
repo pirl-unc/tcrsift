@@ -1179,16 +1179,27 @@ def add_marker_scores_to_harmonized(
         if "marker_score_z" in marker_df.columns:
             z_score_cols.append(f"marker_score_z_{tp}")
 
+    # Compute cross-timepoint summary means/maxes BEFORE zero-filling absent
+    # timepoints so absent timepoints do not dilute positive means or inflate
+    # negative z-score maxes to 0.0 (#440).
+    if cp10k_score_cols:
+        out["marker_score_cp10k_mean"] = (
+            out[cp10k_score_cols].mean(axis=1, skipna=True).fillna(0.0)
+        )
+        out["marker_score_cp10k_max"] = (
+            out[cp10k_score_cols].max(axis=1, skipna=True).fillna(0.0)
+        )
+    if z_score_cols:
+        out["marker_score_z_mean"] = (
+            out[z_score_cols].mean(axis=1, skipna=True).fillna(0.0)
+        )
+        out["marker_score_z_max"] = (
+            out[z_score_cols].max(axis=1, skipna=True).fillna(0.0)
+        )
     if added_cols:
         for col in added_cols:
             out[col] = out[col].fillna(0.0)
         out = out.copy()
-    if cp10k_score_cols:
-        out["marker_score_cp10k_mean"] = out[cp10k_score_cols].mean(axis=1)
-        out["marker_score_cp10k_max"] = out[cp10k_score_cols].max(axis=1)
-    if z_score_cols:
-        out["marker_score_z_mean"] = out[z_score_cols].mean(axis=1)
-        out["marker_score_z_max"] = out[z_score_cols].max(axis=1)
     return out
 
 
@@ -1664,6 +1675,12 @@ def run_selection_pipeline(
     # Defragment before adding panel & immunogenic selection columns so wide
     # harmonized tables never emit pandas PerformanceWarning.
     df = df.copy()
+    first_present = pd.Series(True, index=df.index)
+    if f"cell_count_{first_tp}" in df.columns:
+        first_present = pd.to_numeric(df[f"cell_count_{first_tp}"], errors="coerce").fillna(0.0) > 0
+    elif f"frequency_{first_tp}" in df.columns:
+        first_present = pd.to_numeric(df[f"frequency_{first_tp}"], errors="coerce").fillna(0.0) > 0
+
     last_present = pd.Series(True, index=df.index)
     if f"cell_count_{last_tp}" in df.columns:
         last_present = pd.to_numeric(df[f"cell_count_{last_tp}"], errors="coerce").fillna(0.0) > 0
@@ -1675,7 +1692,7 @@ def run_selection_pipeline(
     df["is_cytotoxic_at_last"] = last_present & (
         (last_z >= cytotoxic_last_min_z) | (last_cp10k >= cytotoxic_last_min_cp10k)
     )
-    df["is_became_cytotoxic"] = last_present & (
+    df["is_became_cytotoxic"] = first_present & last_present & (
         df["cytotoxic_score_z_delta_last_vs_first"] >= became_cytotoxic_min_delta_z
     )
     df["is_increasing_and_became_cytotoxic"] = (
@@ -2257,6 +2274,7 @@ def dominant_specificity_from_master(
     per_lineage_min: dict | None = None,
     lineage_col: str | None = None,
     label_map: dict | None = None,
+    exclude_clones: set | None = None,
 ) -> pd.DataFrame:
     """Run :func:`tcrsift.selection.select_by_dominant_specificity` on the
     harmonized TIL table (#328).
@@ -2285,43 +2303,45 @@ def dominant_specificity_from_master(
     if not count_cols:
         return master_df.head(0).assign(is_dominant_specific=pd.Series(dtype=bool))
 
-    long_rows = master_df[[clone_col, *count_cols.values()]].melt(
-        id_vars=clone_col, var_name="condition", value_name="count"
-    )
-    long_rows["condition"] = long_rows["condition"].str.replace(
-        "cell_count_", "", regex=False
-    )
-    long_rows["count"] = pd.to_numeric(long_rows["count"], errors="coerce").fillna(0.0)
-    long_rows = long_rows[long_rows["count"] > 0]
-
+    work = master_df[[clone_col, *count_cols.values()]].copy()
     use_lineage_col = None
     if per_lineage_min:
-        key_df = master_df.drop_duplicates(subset=[clone_col], keep="first").set_index(clone_col)
-        if lineage_col and lineage_col in key_df.columns:
-            lin = key_df[lineage_col]
-        elif "cd4_to_cd8_ratio" in key_df.columns:
-            ratio = pd.to_numeric(key_df["cd4_to_cd8_ratio"], errors="coerce")
+        # Compute lineage per master row BEFORE melting so shared CDR3_beta
+        # clones with different alphas/lineages retain their row-level lineage
+        # and let select_by_dominant_specificity weight by cell count (#441).
+        if lineage_col and lineage_col in master_df.columns:
+            lin = master_df[lineage_col]
+        elif "cd4_to_cd8_ratio" in master_df.columns:
+            ratio = pd.to_numeric(master_df["cd4_to_cd8_ratio"], errors="coerce")
             cd8_max = (
-                pd.to_numeric(key_df["cd8_cp10k_max"], errors="coerce").fillna(0.0)
-                if "cd8_cp10k_max" in key_df.columns
-                else pd.Series(1.0, index=key_df.index)
+                pd.to_numeric(master_df["cd8_cp10k_max"], errors="coerce").fillna(0.0)
+                if "cd8_cp10k_max" in master_df.columns
+                else pd.Series(1.0, index=master_df.index)
             )
             cd4_max = (
-                pd.to_numeric(key_df["cd4_cp10k_max"], errors="coerce").fillna(0.0)
-                if "cd4_cp10k_max" in key_df.columns
-                else pd.Series(0.0, index=key_df.index)
+                pd.to_numeric(master_df["cd4_cp10k_max"], errors="coerce").fillna(0.0)
+                if "cd4_cp10k_max" in master_df.columns
+                else pd.Series(0.0, index=master_df.index)
             )
             is_cd8 = (cd8_max > 0) & (ratio < 1.0)
             is_cd4 = (cd4_max > 0) & (~is_cd8)
             lin = pd.Series(
                 np.where(is_cd8, "CD8", np.where(is_cd4, "CD4", "DN")),
-                index=ratio.index,
+                index=master_df.index,
             )
         else:
             lin = None
         if lin is not None:
-            long_rows["lineage"] = long_rows[clone_col].map(lin.to_dict())
-            use_lineage_col = "lineage"
+            work["_row_lineage"] = lin.to_numpy()
+            use_lineage_col = "_row_lineage"
+
+    id_vars = [clone_col] + ([use_lineage_col] if use_lineage_col else [])
+    long_rows = work.melt(
+        id_vars=id_vars, var_name="condition", value_name="count"
+    )
+    long_rows["condition"] = long_rows["condition"].str.removeprefix("cell_count_")
+    long_rows["count"] = pd.to_numeric(long_rows["count"], errors="coerce").fillna(0.0)
+    long_rows = long_rows[long_rows["count"] > 0]
 
     return select_by_dominant_specificity(
         long_rows,
@@ -2332,6 +2352,7 @@ def dominant_specificity_from_master(
         min_dominant_cells=min_dominant_cells,
         lineage_col=use_lineage_col,
         per_lineage_min=per_lineage_min,
+        exclude_clones=exclude_clones,
         label_map=label_map,
     )
 
@@ -2496,6 +2517,15 @@ def run_til_select(args: argparse.Namespace) -> pd.DataFrame:
         label_map = None
         if getattr(args, "antigen_labels", None):
             label_map = load_antigen_label_map(args.antigen_labels)
+        dom_clone_col = "CDR3_beta" if "CDR3_beta" in master_df.columns else "CDR3ab"
+        viral_exclude = None
+        if "is_viral" in master_df.columns and dom_clone_col in master_df.columns:
+            viral_mask = truthy_flag_series(master_df["is_viral"])
+            viral_exclude = {
+                str(c)
+                for c in master_df.loc[viral_mask, dom_clone_col].dropna()
+                if str(c).strip()
+            }
         dom = dominant_specificity_from_master(
             master_df,
             timepoint_order,
@@ -2504,9 +2534,9 @@ def run_til_select(args: argparse.Namespace) -> pd.DataFrame:
             per_lineage_min=getattr(args, "per_lineage_min", None),
             lineage_col=getattr(args, "dominant_lineage_col", None),
             label_map=label_map,
+            exclude_clones=viral_exclude,
         )
         dom.to_csv(fig_dir / "abTCR_dominant_specificity.csv", index=False)
-        dom_clone_col = "CDR3_beta" if "CDR3_beta" in master_df.columns else "CDR3ab"
         merge_cols = [
             c
             for c in [dom_clone_col, "specificity", "dominant_condition",
