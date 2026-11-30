@@ -857,17 +857,13 @@ def _build_full_sequences(
                     if include_leader and result.get(f"{chain}_leader_aa")
                     else ""
                 )
-                eff_vdj_nt = opt_vdj_nt or (
-                    optimize_codons(
-                        result[f"vdj_{chain}_aa"], species=recode.codon_species
-                    )
-                    if result.get(f"vdj_{chain}_aa")
-                    else ""
-                )
+                # Pass opt_vdj_nt verbatim (empty string on AA-only input) so
+                # optimize_or_recode_prefix runs full motif + repeat avoidance
+                # against const_opt and beta_avoid_kmers when no donor NT exists (#446).
                 prefix_opt, leader_tags, vdj_tags = optimize_or_recode_prefix(
                     donor_aa=donor_aa,
                     leader_nt=eff_leader_nt,
-                    vdj_nt=eff_vdj_nt,
+                    vdj_nt=opt_vdj_nt or "",
                     const_opt=const_opt,
                     recode=recode,
                     avoid_kmers=beta_avoid_kmers if chain == "alpha" else None,

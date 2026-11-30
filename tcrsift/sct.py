@@ -244,8 +244,9 @@ def aggregate_sct(
         logger.info(f"  Numeric columns: {numeric_cols}")
         logger.info(f"  Boolean columns: {boolean_cols}")
 
-    # Build aggregation dictionary
-    agg_dict = {"CDR3_pair": "count"}  # Count entries
+    # Build aggregation dictionary using actual group_cols (not hardcoded CDR3_pair, #448)
+    count_key = group_cols[0]
+    agg_dict = {count_key: "count"}  # Count entries
 
     for col in numeric_cols:
         if col in df.columns:
@@ -271,8 +272,8 @@ def aggregate_sct(
     # Rename columns
     result = result.rename(
         columns={
-            "CDR3_pair_count": "num_original_entries",
-            "CDR3_pair": "num_original_entries",
+            f"{count_key}_count": "num_original_entries",
+            count_key: "num_original_entries",
         }
     )
     for col in numeric_cols:
@@ -301,13 +302,23 @@ def aggregate_sct(
     if mutation_col:
         mutation_map = {}
         has_hq = "high_quality" in df.columns
-        for pair, sub_df in df.groupby("CDR3_pair", observed=True):
-            hq_sub = sub_df[sub_df["high_quality"].eq(True)] if has_hq else pd.DataFrame()
+        group_key = group_cols[0] if len(group_cols) == 1 else group_cols
+        for key, sub_df in df.groupby(group_key, observed=True):
+            hq_sub = (
+                sub_df[truthy_flag_series(sub_df["high_quality"])]
+                if has_hq
+                else pd.DataFrame()
+            )
             source_sub = hq_sub if len(hq_sub) > 0 else sub_df
             mutations = source_sub[mutation_col].dropna().unique()
             if len(mutations) == 1:
-                mutation_map[pair] = mutations[0]
-        result["mutation"] = result["CDR3_pair"].map(mutation_map)
+                mutation_map[key] = mutations[0]
+        if len(group_cols) == 1:
+            result["mutation"] = result[group_cols[0]].map(mutation_map)
+        else:
+            result["mutation"] = [
+                mutation_map.get(k) for k in zip(*(result[c] for c in group_cols))
+            ]
 
     if verbose:
         logger.info(f"  Aggregated to {len(result):,} unique CDR3 pairs")
@@ -348,7 +359,7 @@ def get_sct_specificities(df: pd.DataFrame) -> dict[str, str]:
     for _, row in df.iterrows():
         pair = row.get("CDR3_pair")
         mutation = row.get(mutation_col)
-        if pair and pd.notna(mutation):
+        if pd.notna(pair) and str(pair).strip() and pd.notna(mutation):
             result[pair] = mutation
 
     return result

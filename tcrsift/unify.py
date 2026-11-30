@@ -116,11 +116,15 @@ def merge_experiments(
             df_copy["CDR3_pair"] = _clean_str_col(df_copy["CDR3_pair"])
             parts = df_copy["CDR3_pair"].str.split("/", n=1, expand=True)
             if "CDR3_alpha" not in df_copy.columns:
-                df_copy["CDR3_alpha"] = parts[0] if parts.shape[1] > 0 else ""
+                df_copy["CDR3_alpha"] = (
+                    _clean_str_col(parts[0]) if parts.shape[1] > 0 else ""
+                )
             else:
                 df_copy["CDR3_alpha"] = _clean_str_col(df_copy["CDR3_alpha"])
             if "CDR3_beta" not in df_copy.columns:
-                df_copy["CDR3_beta"] = parts[1] if parts.shape[1] > 1 else ""
+                df_copy["CDR3_beta"] = (
+                    _clean_str_col(parts[1]) if parts.shape[1] > 1 else ""
+                )
             else:
                 df_copy["CDR3_beta"] = _clean_str_col(df_copy["CDR3_beta"])
             return df_copy
@@ -251,17 +255,32 @@ def merge_experiments(
     if "has_CDR3_alpha" in merged.columns and "has_CDR3_beta" in merged.columns:
         merged["is_paired"] = merged["has_CDR3_alpha"] & merged["has_CDR3_beta"]
 
-    # Add occurrence flags
-    if add_occurrence_flags and "CDR3_pair" in merged.columns:
+    # Add occurrence flags using actual key_cols (not hardcoded CDR3_pair, #447)
+    present_key_cols = [c for c in key_cols if c in merged.columns]
+    if add_occurrence_flags and present_key_cols:
         if verbose:
             logger.info("  Adding occurrence flags...")
-        for df, name in experiments:
-            clone_set = set(df["CDR3_pair"].dropna())
-            col_name = f"occurs_in_{name}"
-            merged[col_name] = merged["CDR3_pair"].isin(clone_set)
-            if verbose:
-                n_true = merged[col_name].sum()
-                logger.info(f"    {col_name}: {n_true:,} True")
+        if len(present_key_cols) == 1:
+            kcol = present_key_cols[0]
+            for df, name in experiments:
+                clone_set = set(df[kcol].dropna()) if kcol in df.columns else set()
+                col_name = f"occurs_in_{name}"
+                merged[col_name] = merged[kcol].isin(clone_set)
+                if verbose:
+                    n_true = merged[col_name].sum()
+                    logger.info(f"    {col_name}: {n_true:,} True")
+        else:
+            merged_keys = list(zip(*(merged[c] for c in present_key_cols)))
+            for df, name in experiments:
+                if all(c in df.columns for c in present_key_cols):
+                    exp_keys = set(zip(*(df[c] for c in present_key_cols)))
+                else:
+                    exp_keys = set()
+                col_name = f"occurs_in_{name}"
+                merged[col_name] = [k in exp_keys for k in merged_keys]
+                if verbose:
+                    n_true = merged[col_name].sum()
+                    logger.info(f"    {col_name}: {n_true:,} True")
 
     # Add combined statistics
     if add_combined_stats:
@@ -275,7 +294,12 @@ def merge_experiments(
             input_cols = [c for c in input_cols if c in merged.columns]
             if input_cols:
                 output_col = f"combined.{count_col}.count"
-                merged[output_col] = merged[input_cols].fillna(0).sum(axis=1)
+                merged[output_col] = (
+                    merged[input_cols]
+                    .apply(pd.to_numeric, errors="coerce")
+                    .fillna(0)
+                    .sum(axis=1)
+                )
                 if verbose:
                     total = merged[output_col].sum()
                     logger.info(f"    {output_col}: {total:,.0f} total")
@@ -287,7 +311,12 @@ def merge_experiments(
             input_cols = [c for c in input_cols if c in merged.columns]
             if input_cols:
                 output_col = f"combined.{gex_col}.sum"
-                merged[output_col] = merged[input_cols].fillna(0).sum(axis=1)
+                merged[output_col] = (
+                    merged[input_cols]
+                    .apply(pd.to_numeric, errors="coerce")
+                    .fillna(0)
+                    .sum(axis=1)
+                )
 
         # Compute CD4/CD8 fractions
         if "combined.total_cells.count" in merged.columns:

@@ -514,8 +514,19 @@ def _aggregate_clone_data(
             # change ever reads more α columns at this site.
             record["CDR3_beta"] = cdr3ab
             if "CDR3_alpha" in clone_df.columns:
-                rep_alpha = pick_representative_cell(
-                    clone_df, umi_cols=("TRA_1_umis",)
+                a_vals = clone_df["CDR3_alpha"]
+                valid_a = a_vals.notna() & (a_vals.astype(str).str.strip() != "")
+                alpha_pool = clone_df[valid_a]
+                if "TRA_1_vdj_aa" in alpha_pool.columns:
+                    has_full = alpha_pool["TRA_1_vdj_aa"].notna() & (
+                        alpha_pool["TRA_1_vdj_aa"].astype(str).str.strip() != ""
+                    )
+                    if has_full.any():
+                        alpha_pool = alpha_pool[has_full]
+                rep_alpha = (
+                    pick_representative_cell(alpha_pool, umi_cols=("TRA_1_umis",))
+                    if len(alpha_pool) > 0
+                    else None
                 )
                 record["CDR3_alpha"] = (
                     rep_alpha.get("CDR3_alpha", "")
@@ -1267,7 +1278,7 @@ def compute_sample_overlap_matrices(
         empty = pd.DataFrame(0.0, index=samples, columns=samples)
         for s in samples:
             empty.loc[s, s] = 1.0
-        return {"jaccard": empty, "cell_weighted_jaccard": empty}
+        return {"jaccard": empty, "cell_weighted_jaccard": empty.copy()}
 
     # Cast sample_col to str so integer sample/donor IDs align with `samples`.
     sub = sub.assign(**{sample_col: sub[sample_col].astype(str)})
@@ -1590,7 +1601,9 @@ def build_method_recovery_table(
                     ),
                 }
             )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(
+        rows, columns=["donor", "method", "recovered", "total", "fraction"]
+    )
 
 
 def get_clonotype_summary(clonotypes: pd.DataFrame) -> dict:

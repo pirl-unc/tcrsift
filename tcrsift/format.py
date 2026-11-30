@@ -268,9 +268,12 @@ def pretty_antigen(
     """
     if label is not None and str(label).strip():
         return str(label)
-    registry = labels if labels is not None else _ANTIGEN_LABELS
     key = str(condition)
-    mapped = registry.get(key)
+    if labels is not None:
+        mapped = labels.get(key)
+        if mapped is not None and str(mapped).strip():
+            return str(mapped)
+    mapped = _ANTIGEN_LABELS.get(key)
     if mapped is not None and str(mapped).strip():
         return str(mapped)
     return pretty_method(key)

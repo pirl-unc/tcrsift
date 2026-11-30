@@ -423,14 +423,15 @@ def ensembl_ids_to_symbols(
         elif base in _STATIC_ENSEMBL_TO_SYMBOL:
             out[eid] = _STATIC_ENSEMBL_TO_SYMBOL[base]
 
-    if db_path is None and len(out) < len(ids_list):
+    unique_ids = set(ids_list)
+    if db_path is None and len(out) < len(unique_ids):
         rel_hint = release or (112 if sp == "mouse" else 110)
         logger.warning(
             "No local pyensembl %s database installed; %d of %d Ensembl ID(s) kept raw. "
             "Install offline index with: pyensembl install --species %s --release %d",
             sp,
-            len(ids_list) - len(out),
-            len(ids_list),
+            len(unique_ids) - len(out),
+            len(unique_ids),
             species_to_pyensembl(sp),
             rel_hint,
         )

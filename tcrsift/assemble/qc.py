@@ -218,16 +218,25 @@ def enforce_contig_fidelity(
         and (df["alpha_junction_residue_source"] == "canonical_fallback").any()
     )
     all_from_data = True
+    saw_from_data = False
     for ch in ("alpha", "beta"):
+        vdj_col = f"{ch}_vdj_source"
+        if vdj_col in df.columns and df[vdj_col].isin(
+            ("contig_5prime_germline_rescued", "germline_vj_reconstructed")
+        ).any():
+            all_from_data = False
         col = f"{ch}_junction_residue_source"
         if col in df.columns:
             non_contig = df[col].dropna()
             non_contig = non_contig[non_contig != "contig"]
-            if len(non_contig) and not (non_contig == "from-data").all():
-                all_from_data = False
+            if len(non_contig):
+                if (non_contig == "from-data").all():
+                    saw_from_data = True
+                else:
+                    all_from_data = False
         elif s[f"{ch}_fallback"] > 0:
             all_from_data = False
-    if all_from_data:
+    if all_from_data and saw_from_data:
         detail_note = "caller-supplied from-data constants (not verified against CellRanger contigs)"
     else:
         junction_note = (
@@ -840,8 +849,8 @@ def build_assembly_qc_report(df: pd.DataFrame) -> AssemblyQCReport:
                 unit="aa",
             )
 
-        # Constant length floor.
-        if const_col in df.columns:
+        # Constant length floor (applies only when constant regions are assembled, #446).
+        if not all_vdj_only and const_col in df.columns:
             const_lens = sub[const_col].apply(
                 lambda s: len(s) if isinstance(s, str) else 0
             )
@@ -1096,9 +1105,15 @@ def add_synthesis_qc(
         sc = out["single_chain_aa"].fillna("").astype(str)
         out["synth_duplicate_construct"] = sc.duplicated(keep=False) & (sc != "")
     if {"CDR3_alpha", "CDR3_beta"} <= set(out.columns):
-        a = out["CDR3_alpha"].astype(str)
-        b = out["CDR3_beta"].astype(str)
-        out["synth_alpha_beta_swap"] = (a == b) & (a != "") & (a.str.lower() != "nan")
+        valid_ab = out["CDR3_alpha"].notna() & out["CDR3_beta"].notna()
+        a = out["CDR3_alpha"].fillna("").astype(str).str.strip()
+        b = out["CDR3_beta"].fillna("").astype(str).str.strip()
+        out["synth_alpha_beta_swap"] = (
+            valid_ab
+            & (a == b)
+            & (a != "")
+            & (~a.str.lower().isin({"nan", "none", "<na>"}))
+        )
     return out
 
 
