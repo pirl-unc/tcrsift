@@ -8,6 +8,31 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.6
+
+Wave 2A serialization, species propagation, and pipeline stability fixes (#422, #423, #424, #425):
+
+- **Numeric string-column h5ad serialization (`tcrsift._dtypes`, `sample_sheet`)**:
+  Coerce non-null values in `_to_clean_object_series` to `str` and coerce all
+  string metadata fields (including numeric `timepoint`, `antigen_name`, etc.)
+  in both CSV and YAML sample-sheet loaders; raise a clear `ValueError` on
+  blank `sample` names (#422).
+- **Mouse species preservation & NA handling (`tcrsift.loader`, `pipeline`, `species`)**:
+  Preserve `SampleSheet.species` when `load_samples(..., species="auto")` is
+  called (including via `tcrsift load`), preserve auto-detected species on
+  VDJ-only cohorts in `run_pipeline` via `adata.uns["species"]` and
+  `df=adata.obs`, and handle `pd.NA` / `np.float32('nan')` in
+  `normalize_species` without adding heavy top-level imports (#423).
+- **Pipeline & selected-report stability (`tcrsift.pipeline`, `report`)**:
+  Support passing `SampleSheet` instances directly into `run_pipeline` with
+  assembly enabled, handle 0 surviving clones cleanly in `run_pipeline` and
+  `build_selected_report`, and catch `TCRsiftValidationError` when
+  `create_tcr_sequence_pdf(..., strict="skip")` drops all constructs so
+  downstream funnel/report artifacts still complete (#424).
+- **Consistent UMI filtering (`tcrsift.pipeline`)**:
+  Pass `min_umi=config.clonotype.min_umi` to both `build_clone_sample_long`
+  calls in `run_pipeline` (#425).
+
 ## 3.44.5
 
 Wave 1B assembly germline/codon safety and consensus sequence fixes (#417, #418, #419, #421):

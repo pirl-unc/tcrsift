@@ -655,6 +655,16 @@ def build_selected_report(
     expanded, variant_of = expand_dual_alpha_variants(merged, obs)
     n_variants = len(variant_of)
 
+    if expanded.empty:
+        assembled = _attach_public_db_annotation(expanded.copy(), annotations, variant_of)
+        assembled["tcrsift_version"] = prov["tcrsift_version"]
+        assembled.to_csv(out_dir / "selected_clones.csv", index=False)
+        (out_dir / "selected_clones_qc.txt").write_text(
+            f"0 selected clones — assembly skipped.\n\n{provenance_text(prov)}\n"
+        )
+        logger.info("Selected-clones report: 0 constructs → %s", out_dir)
+        return assembled
+
     assembled = assemble_full_sequences(
         expanded, verbose=False, show_progress=False, **(assemble_kwargs or {})
     )

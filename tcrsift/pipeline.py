@@ -257,7 +257,14 @@ def run_pipeline(
         max_mito_pct=config.load.max_mito_pct,
         species=requested_species,
     )
-    run_species = resolve_species(requested_species, adata=adata, warn_mismatch=False)
+    run_species = resolve_species(
+        requested_species
+        if requested_species != "auto"
+        else (adata.uns.get("species") or "auto"),
+        adata=adata if adata.n_vars > 0 else None,
+        df=adata.obs,
+        warn_mismatch=False,
+    )
     adata.write_h5ad(data_dir / "loaded.h5ad")
     funnel_counts["Raw Cells"] = len(adata)
     print(f"  Loaded {len(adata)} cells")
@@ -514,7 +521,9 @@ def run_pipeline(
     if should_emit_long or have_method_axis or has_selection_rules:
         from .clonotype import build_clone_sample_long
 
-        long_df = build_clone_sample_long(adata, attribution=config.attribution)
+        long_df = build_clone_sample_long(
+            adata, attribution=config.attribution, min_umi=config.clonotype.min_umi
+        )
 
     if long_df is not None and "sample" in long_df.columns:
         from .qc import clonal_expansion_metrics
@@ -663,7 +672,9 @@ def run_pipeline(
         if long_df is None:
             from .clonotype import build_clone_sample_long
 
-            long_df = build_clone_sample_long(adata, attribution=config.attribution)
+            long_df = build_clone_sample_long(
+                adata, attribution=config.attribution, min_umi=config.clonotype.min_umi
+            )
         if resolved_scope == "per-donor":
             subsets = split_clonotypes_by_donor(clonotypes, long_df)
             label = "donor"
@@ -1035,6 +1046,20 @@ def run_pipeline(
     assemble_enabled = getattr(config.assemble, "enabled", True) and not no_assemble
     if assemble_enabled and (
         config.assemble.single_chain or has_leaders or config.assemble.include_constant
+    ) and len(til_matched) == 0:
+        print("\n[7/7] Skipping assembly — 0 clonotypes survived filtering/selection.")
+        empty_out = (
+            til_matched
+            if len(til_matched.columns) > 0
+            else pd.DataFrame(
+                columns=clonotypes.columns
+                if len(clonotypes.columns) > 0
+                else ["CDR3ab", "CDR3_alpha", "CDR3_beta"]
+            )
+        )
+        empty_out.to_csv(data_dir / "full_sequences.csv", index=False)
+    elif assemble_enabled and (
+        config.assemble.single_chain or has_leaders or config.assemble.include_constant
     ):
         print("\n[7/7] Assembling full-length sequences...")
         _sample_name_from = getattr(config.assemble, "sample_name_from", "parent")
@@ -1043,7 +1068,11 @@ def run_pipeline(
         _explicit_contigs = config.assemble.contigs_dir or getattr(
             config.assemble, "cellranger_dir", None
         )
-        _sheet_base_dir = Path(sample_sheet).resolve().parent if sample_sheet else None
+        _sheet_base_dir = (
+            Path(sample_sheet).resolve().parent
+            if isinstance(sample_sheet, (str, Path))
+            else None
+        )
         _sheet_vdj_dirs = [
             str(_resolve_sheet_path(s.vdj_dir, _sheet_base_dir))
             for s in sheet_obj.samples
@@ -1166,13 +1195,20 @@ def run_pipeline(
                     )
                 )
                 pdf_annotations = build_pdf_annotations(cml, selection_df=sel_df)
-            create_tcr_sequence_pdf(
-                assembled,
-                output_dir / "tcr_sequences.pdf",
-                annotations=pdf_annotations,
-                strict="skip",
-                species=run_species,
-            )
+            try:
+                create_tcr_sequence_pdf(
+                    assembled,
+                    output_dir / "tcr_sequences.pdf",
+                    annotations=pdf_annotations,
+                    strict="skip",
+                    species=run_species,
+                )
+            except TCRsiftValidationError as exc:
+                logger.warning(
+                    "Skipping tcr_sequences.pdf (no valid constructs remained after strict='skip'): %s",
+                    exc,
+                )
+                print(f"  WARNING: Skipping tcr_sequences.pdf: {exc}")
 
         if config.output.output_airr:
             airr_path = data_dir / "full_sequences.airr.tsv"

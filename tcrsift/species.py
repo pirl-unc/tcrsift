@@ -98,8 +98,22 @@ def normalize_species(
     """Normalize a user/config species token to ``'human'`` or ``'mouse'``
     (or ``'auto'`` when ``allow_auto=True``).
     """
-    if value is None or (isinstance(value, float) and math.isnan(value)):
+    if value is None:
         return default
+    # Handle float NaN, numpy floating NaN (e.g. np.float32('nan')), and
+    # pandas.NA / pd.NaT without importing numpy/pandas so species.py stays
+    # import-light (#423).
+    try:
+        if isinstance(value, float) and math.isnan(value):
+            return default
+        mod = type(value).__module__
+        if mod.startswith(("numpy", "pandas")):
+            if type(value).__name__ in ("NAType", "NaTType"):
+                return default
+            if not isinstance(value, bool) and math.isnan(float(value)):
+                return default
+    except (TypeError, ValueError):
+        pass
     raw = str(value).strip()
     if not raw:
         return default
