@@ -133,7 +133,7 @@ def augment_with_gex(
         logger.info(f"Loading gene expression from {gex_path}")
 
     # Load expression matrix
-    from .genes import adata_mito_mask, resolve_adata_var_map
+    from .genes import adata_mito_mask, resolve_adata_var_indices
 
     if gex_path.suffix.lower() == ".h5ad":
         adata = sc.read_h5ad(str(gex_path))
@@ -166,17 +166,17 @@ def augment_with_gex(
     else:
         pct_mito = np.full(len(total_counts), np.nan)
 
-    # Map requested genes (with HGNC/MGI/Ensembl + duplicate & synonym resolution) to column indices
-    sym_upper, sym_to_var = resolve_adata_var_map(adata, gene_list)
-    var_to_idx = {str(vn): idx for idx, vn in enumerate(adata.var_names)}
+    # Map requested genes (with HGNC/MGI/Ensembl + duplicate & synonym resolution)
+    # directly to highest-mean integer column indices (#427).
+    sym_upper, sym_to_idx = resolve_adata_var_indices(adata, gene_list)
     available_genes = []
     missing_genes = []
     gene_to_idx: dict[str, int] = {}
     for gene in gene_list:
         g_up = str(gene).upper()
-        mapped_var = sym_to_var.get(g_up)
-        if mapped_var is not None and mapped_var in var_to_idx:
-            gene_to_idx[gene] = var_to_idx[mapped_var]
+        mapped_idx = sym_to_idx.get(g_up)
+        if mapped_idx is not None:
+            gene_to_idx[gene] = mapped_idx
             available_genes.append(gene)
             continue
         locs = np.where(sym_upper == g_up)[0]

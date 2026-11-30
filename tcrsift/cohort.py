@@ -127,12 +127,12 @@ def cohort_overlap(
     result["cell_weighted_jaccard"] = paired["cell_weighted_jaccard"]
 
     if include_beta_only and "CDR3_beta" in cohort_long.columns:
-        valid_beta = (
-            cohort_long["CDR3_beta"].notna()
-            & (cohort_long["CDR3_beta"].astype(str).str.strip() != "")
-        )
+        clean_beta = clean_cdr3_series(cohort_long, "CDR3_beta")
+        valid_beta = clean_beta != ""
+        beta_df = cohort_long.loc[valid_beta].copy()
+        beta_df["CDR3_beta"] = clean_beta.loc[valid_beta]
         beta = compute_sample_overlap_matrices(
-            cohort_long.loc[valid_beta],
+            beta_df,
             clone_col="CDR3_beta",
             sample_col="donor",
             cells_col="cells",

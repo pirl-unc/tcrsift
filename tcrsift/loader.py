@@ -31,7 +31,12 @@ from scipy.sparse import csr_matrix, issparse
 from tqdm.auto import tqdm
 
 from ._dtypes import rehydrate_obs
-from .genes import TCELL_MARKERS, adata_mito_mask, find_column_for_gene, resolve_adata_var_map
+from .genes import (
+    TCELL_MARKERS,
+    adata_mito_mask,
+    find_column_for_gene,
+    resolve_adata_var_indices,
+)
 from .sample_sheet import Sample, SampleSheet, load_sample_sheet
 from .species import resolve_species
 from .validation import (
@@ -796,25 +801,42 @@ def _extract_tcell_markers(adata: ad.AnnData) -> pd.DataFrame:
     sparse-to-dense conversion instead of N (issue #35, finding #2).
     """
     var_names = list(adata.var_names)
+    # Build integer positions per var_name so duplicate gene symbols select the
+    # highest-mean expressed copy instead of always grabbing index 0 (#427).
+    name_to_positions: dict[str, list[int]] = {}
+    for pos, vname in enumerate(var_names):
+        name_to_positions.setdefault(vname, []).append(pos)
 
-    present_cols: list[str] = []
+    def _best_pos(positions: list[int]) -> int:
+        if len(positions) == 1 or adata.X is None or adata.n_obs == 0:
+            return positions[0]
+        sub_x = adata.X[:, positions]
+        if hasattr(sub_x, "toarray"):
+            means = np.asarray(sub_x.mean(axis=0)).ravel().astype(float)
+        else:
+            with np.errstate(all="ignore"):
+                means = np.nanmean(np.asarray(sub_x, dtype=float), axis=0)
+        means = np.where(np.isfinite(means), means, -np.inf)
+        return positions[int(np.argmax(means))]
+
+    present_positions: list[int] = []
     present_symbols: list[str] = []
     unresolved_genes = []
     for gene in TCELL_MARKERS:
         col = find_column_for_gene(gene, var_names)
         if col is not None:
-            present_cols.append(col)
+            present_positions.append(_best_pos(name_to_positions[col]))
             present_symbols.append(gene.symbol)
         else:
             unresolved_genes.append(gene)
 
     missing_symbols: list[str] = []
     if unresolved_genes:
-        _, sym_to_var = resolve_adata_var_map(adata, [g.symbol for g in unresolved_genes])
+        _, sym_to_idx = resolve_adata_var_indices(adata, [g.symbol for g in unresolved_genes])
         for gene in unresolved_genes:
-            col = sym_to_var.get(gene.symbol)
-            if col is not None:
-                present_cols.append(col)
+            idx = sym_to_idx.get(gene.symbol.upper())
+            if idx is not None:
+                present_positions.append(idx)
                 present_symbols.append(gene.symbol)
             else:
                 missing_symbols.append(gene.symbol)
@@ -822,15 +844,8 @@ def _extract_tcell_markers(adata: ad.AnnData) -> pd.DataFrame:
     for sym in missing_symbols:
         logger.warning(f"T cell marker {sym} not found in gene expression data")
 
-    if present_cols:
-        if adata.var_names.is_unique:
-            block = adata[:, present_cols].X
-        else:
-            name_to_pos: dict[str, int] = {}
-            for pos, vname in enumerate(var_names):
-                name_to_pos.setdefault(vname, pos)
-            col_positions = [name_to_pos[c] for c in present_cols]
-            block = adata.X[:, col_positions]
+    if present_positions:
+        block = adata.X[:, present_positions]
         if hasattr(block, "toarray"):
             block = block.toarray()
         # asarray is defensive: covers the h5py-dataset path under backed
