@@ -1161,7 +1161,7 @@ def _nt_translates_to(nt: str, aa: str, strip_trailing_stop: bool = True) -> boo
         return False
     work = nt
     if strip_trailing_stop:
-        while len(work) >= 3 and work[-3:] in {"TAA", "TAG", "TGA"}:
+        while len(work) >= 3 and work[-3:].upper() in {"TAA", "TAG", "TGA"}:
             work = work[:-3]
     if len(work) != 3 * len(aa):
         return False

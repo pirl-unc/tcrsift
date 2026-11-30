@@ -479,12 +479,14 @@ def recode_codons(
     max_codon_repeats: int = 1,
     restriction_sites: tuple[str, ...] = (),
     species: str = "human",
+    left_context: str = "",
     right_context: str = "",
 ) -> tuple[str, list[int]]:
     """Minimal synonymous recoding of an in-frame coding NT (#293)."""
     if not isinstance(nt, str) or len(nt) < 3:
         return (nt.upper() if isinstance(nt, str) else ""), []
     nt = nt.upper()
+    lc_upper = str(left_context).upper() if left_context else ""
     rc_upper = str(right_context).upper() if right_context else ""
     codon_alts = CODON_ALTERNATIVES_BY_SPECIES.get(species, HUMAN_CODON_ALTERNATIVES)
     forbidden: set[str] = set()
@@ -537,7 +539,8 @@ def recode_codons(
         aa = CODON_TABLE.get(orig)
         alts = codon_alts.get(aa, [])
         candidates = [orig, *[c for c in alts if c != orig]]
-        trail = "".join(out)[-(max_site - 1) :] if (max_site > 1 and out) else ""
+        trail_src = lc_upper + "".join(out)
+        trail = trail_src[-(max_site - 1) :] if (max_site > 1 and trail_src) else ""
         # Look ahead into upcoming native codons (plus right_context) so a swap
         # does not create a restriction site spanning codon i -> i+1 (e.g. GCC->GCT + AGC = NheI).
         upcoming = "".join(orig_codons[i + 1 : i + 4]) + lookahead_tail
@@ -564,9 +567,10 @@ def recode_codons(
             prev_aa = CODON_TABLE.get(prev_orig)
             prev_alts = [prev_orig, *[c for c in codon_alts.get(prev_aa, []) if c != prev_orig]]
             prefix_before_prev = out[:-1]
+            before_prev_src = lc_upper + "".join(prefix_before_prev)
             trail_before_prev = (
-                "".join(prefix_before_prev)[-(max_site - 1) :]
-                if (max_site > 1 and prefix_before_prev)
+                before_prev_src[-(max_site - 1) :]
+                if (max_site > 1 and before_prev_src)
                 else ""
             )
             for prev_cand in prev_alts:
@@ -575,7 +579,8 @@ def recode_codons(
                 if not (_repeats_ok(prefix_before_prev, prev_cand) and _sites_ok(trail_before_prev, prev_cand)):
                     continue
                 new_prefix = [*prefix_before_prev, prev_cand]
-                new_trail = "".join(new_prefix)[-(max_site - 1) :] if max_site > 1 else ""
+                new_trail_src = lc_upper + "".join(new_prefix)
+                new_trail = new_trail_src[-(max_site - 1) :] if max_site > 1 else ""
                 for cand in candidates:
                     if _repeats_ok(new_prefix, cand) and _sites_ok(new_trail, cand, la):
                         out[-1] = prev_cand
@@ -629,6 +634,14 @@ class CodonOptimization:
                 logger.warning("avoid_enzymes: %r is not a known enzyme or ACGT site; skipping", s)
         return tuple(sites)
 
+    def forbidden_restriction_motifs(self) -> tuple[str, ...]:
+        """Return both forward and reverse-complement motifs for ``avoid_enzymes`` (#418)."""
+        motifs: list[str] = []
+        for s in self.restriction_sites():
+            motifs.append(s)
+            motifs.append(_revcomp(s))
+        return tuple(dict.fromkeys(motifs))
+
 
 def optimize_or_recode_prefix(
     *,
@@ -655,9 +668,10 @@ def optimize_or_recode_prefix(
     """
     sites = recode.restriction_sites()
     if recode.mode == "full" or not vdj_nt:
+        extra_motifs = recode.forbidden_restriction_motifs()
         full_forbidden = (
-            tuple(dict.fromkeys((*DEFAULT_FORBIDDEN_MOTIFS, *sites)))
-            if sites
+            tuple(dict.fromkeys((*DEFAULT_FORBIDDEN_MOTIFS, *extra_motifs)))
+            if extra_motifs
             else DEFAULT_FORBIDDEN_MOTIFS
         )
         all_avoid = _extract_kmers(const_opt, DEFAULT_MAX_DIRECT_REPEAT)
@@ -670,11 +684,16 @@ def optimize_or_recode_prefix(
             avoid_kmers=all_avoid,
             max_codon_repeats=recode.max_codon_repeats,
         )
-        if sites or (recode.max_codon_repeats and recode.max_codon_repeats >= 1):
+        seam_sites = (
+            tuple(dict.fromkeys((*SYNTHESIS_RESTRICTION_SITES.values(), *sites)))
+            if recode.mode == "full"
+            else sites
+        )
+        if seam_sites or (recode.max_codon_repeats and recode.max_codon_repeats >= 1):
             prefix_opt, _ = recode_codons(
                 prefix_opt,
                 max_codon_repeats=recode.max_codon_repeats,
-                restriction_sites=sites,
+                restriction_sites=seam_sites,
                 species=recode.codon_species,
                 right_context=const_opt,
             )
@@ -834,9 +853,9 @@ def _add_single_chain(
     def strip_stop_codon_dna(seq):
         if not isinstance(seq, str):
             return None
-        # Strip ALL trailing stops. Single-stop strip pre-2.4 broke
-        # frame across the linker once dual-stop became the default.
-        while len(seq) >= 3 and seq[-3:] in {"TAA", "TAG", "TGA"}:
+        # Strip ALL trailing stops (case-insensitively, #419). Single-stop strip
+        # pre-2.4 broke frame across the linker once dual-stop became the default.
+        while len(seq) >= 3 and seq[-3:].upper() in {"TAA", "TAG", "TGA"}:
             seq = seq[:-3]
         return seq
 
@@ -867,11 +886,17 @@ def _add_single_chain(
                 bv_clean = strip_stop_codon_dna(bv)
                 eff_linker_nt = linker_nt
                 if is_opt and recode is not None and (sites or recode.mode == "full"):
+                    eff_linker_sites = (
+                        tuple(dict.fromkeys((*SYNTHESIS_RESTRICTION_SITES.values(), *sites)))
+                        if recode.mode == "full"
+                        else sites
+                    )
                     eff_linker_nt, _ = recode_codons(
                         linker_nt,
                         max_codon_repeats=recode.max_codon_repeats,
-                        restriction_sites=sites,
+                        restriction_sites=eff_linker_sites,
                         species=recode.codon_species,
+                        left_context=bv_clean[-12:],
                         right_context=av[:12],
                     )
                 return bv_clean + eff_linker_nt + av

@@ -302,7 +302,7 @@ def _add_constant_regions(
     CellRanger contig start where possible (including chimeric constructs)."""
     allele_overrides = allele_overrides or {}
     is_chimeric = constant_species != vdj_species
-    extra_sites = recode.restriction_sites() if recode is not None else ()
+    extra_sites = recode.forbidden_restriction_motifs() if recode is not None else ()
     const_forbidden = (
         tuple(dict.fromkeys((*DEFAULT_FORBIDDEN_MOTIFS, *extra_sites)))
         if extra_sites

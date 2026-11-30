@@ -169,6 +169,18 @@ def _pick_v_for_partial(
         # Slide ±3 residues around expected C-terminal alignment in case of
         # exonucleolytic nibbling before Cys-104 or 1-residue V-length variants.
         nominal = len(g_fr) - len(donor_fr_suffix)
+        if nominal < 0:
+            # Partial retains extra N-terminal residues upstream of FR1: right-align
+            # against g_fr so valid full-FR partials aren't shifted out of register (#417).
+            tail_cmp = donor_fr_suffix[-len(g_fr) :]
+            matches = sum(a == b for a, b in zip(tail_cmp, g_fr))
+            ident_raw = matches / len(g_fr)
+            if ident_raw >= GERMLINE_MIN_IDENTITY:
+                score = (ident_raw, allele_pref, func_rank)
+                if best is None or score > best[0]:
+                    best = (score, f"{gene_norm}*{allele}", "", "", 0)
+            continue
+
         low = max(0, nominal - 3)
         high = min(len(g_fr), max(0, nominal + 3))
         for offset in range(low, high + 1):
@@ -180,7 +192,7 @@ def _pick_v_for_partial(
             # Penalize length discrepancy slightly so exact C104 register wins ties.
             len_pen = abs(len(g_tail) - len(donor_fr_suffix)) * 0.02
             ident = (matches / max(len(donor_fr_suffix), len(g_tail))) - len_pen
-            if n_cmp >= 3 and (matches / n_cmp) < GERMLINE_MIN_IDENTITY:
+            if (matches / n_cmp) < GERMLINE_MIN_IDENTITY:
                 continue
             score = (ident, allele_pref, func_rank)
             if best is None or score > best[0]:
@@ -336,7 +348,11 @@ def reconstruct_germline_vdj_chain(
     existing_nt = row.get(f"VDJ_{chain}_nt")
     if not (isinstance(existing_nt, str) and existing_nt.strip()):
         existing_nt = row.get(f"vdj_{chain}_nt")
-    if isinstance(existing_aa, str) and existing_aa.strip() and "*" not in existing_aa:
+    if isinstance(existing_aa, str) and existing_aa.strip():
+        if "*" in existing_aa:
+            # Never overwrite a non-productive (premature-stop) donor VDJ contig
+            # with a fabricated stop-free germline V+J sequence (#417).
+            return None, None, None, None
         aa_clean = existing_aa.strip()
         if isinstance(existing_nt, str) and existing_nt.strip():
             nt_clean = existing_nt.strip()
