@@ -1008,6 +1008,14 @@ def _pivot_vdj_by_barcode(vdj_df: pd.DataFrame) -> pd.DataFrame:
         if extra_col in vdj_df.columns and extra_col not in pivot_cols:
             pivot_cols.append(extra_col)
 
+    # Compute pre-truncation per-chain contig counts (int64) so barcodes with
+    # NaN UMIs, single-chain datasets, and 3+ chains get exact integer counts (#447).
+    chain_counts = (
+        vdj_df.groupby(["barcode", "chain"], observed=True)
+        .size()
+        .unstack(fill_value=0)
+    )
+
     # Filter to only include first 2 entries per chain (to handle doublets)
     vdj_df = vdj_df[vdj_df["entry_id"] <= 2]
 
@@ -1024,10 +1032,11 @@ def _pivot_vdj_by_barcode(vdj_df: pd.DataFrame) -> pd.DataFrame:
 
     # Add chain count and doublet flags
     for chain in ["TRA", "TRB"]:
-        umi_cols = [
-            c for c in pivot_df.columns if c.startswith(f"{chain}_") and c.endswith("_umis")
-        ]
-        pivot_df[f"{chain}_count"] = pivot_df[umi_cols].notna().sum(axis=1)
+        if chain in chain_counts.columns:
+            counts_s = chain_counts[chain].reindex(pivot_df.index, fill_value=0).astype(np.int64)
+        else:
+            counts_s = pd.Series(0, index=pivot_df.index, dtype=np.int64)
+        pivot_df[f"{chain}_count"] = counts_s
         pivot_df[f"has_{chain}"] = pivot_df[f"{chain}_count"] > 0
         pivot_df[f"multi_{chain}"] = pivot_df[f"{chain}_count"] > 1
 

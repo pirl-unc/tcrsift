@@ -361,10 +361,18 @@ def summarize_til_clonotypes(
         row["n_til_samples"] = len(sample_hits)
         rows.append(row)
 
-    result = pd.DataFrame(rows)
-    if len(result) == 0:
-        return result
+    if not rows:
+        base_cols = ["CDR3ab", "til_samples", "til_cell_count", "til_frequency"]
+        if match_by == "CDR3ab":
+            base_cols.extend(["CDR3_alpha", "CDR3_beta"])
+        else:
+            base_cols.append("CDR3_beta")
+        for sample_name in sample_stats:
+            base_cols.extend([f"til_cell_count.{sample_name}", f"til_frequency.{sample_name}"])
+        base_cols.append("n_til_samples")
+        return pd.DataFrame(columns=base_cols)
 
+    result = pd.DataFrame(rows)
     return result.sort_values("til_cell_count", ascending=False).reset_index(drop=True)
 
 
@@ -488,26 +496,33 @@ def match_til(
 
         matching_samples = []
         total_count = 0
+        per_sample_hits: list[tuple[str, int, float]] = []
 
+        # Accumulate across all TIL samples BEFORE applying min_til_cells so a
+        # clone split across multiple TIL samples/slices isn't falsely dropped (#448).
         for sample_name, stats in sample_stats.items():
             if cdr3ab in stats["clone_counts"]:
                 count = stats["clone_counts"][cdr3ab]
-                if count >= min_til_cells:
+                if count > 0:
                     matching_samples.append(sample_name)
                     total_count += count
-
-                    # Per-sample stats
-                    if n_samples > 1:
-                        per_sample_counts[sample_name][pos] = count
-                        per_sample_freqs[sample_name][pos] = safe_divide(
-                            count, stats["total_til"], default=0.0
+                    per_sample_hits.append(
+                        (
+                            sample_name,
+                            count,
+                            safe_divide(count, stats["total_til"], default=0.0),
                         )
+                    )
 
-        if matching_samples:
+        if matching_samples and total_count >= min_til_cells:
             til_match_arr[pos] = True
             til_samples_arr[pos] = ",".join(matching_samples)
             til_count_arr[pos] = total_count
             til_freq_arr[pos] = safe_divide(total_count, total_til_all, default=0.0)
+            if n_samples > 1:
+                for sample_name, count, freq in per_sample_hits:
+                    per_sample_counts[sample_name][pos] = count
+                    per_sample_freqs[sample_name][pos] = freq
 
     df["til_match"] = til_match_arr
     df["til_samples"] = til_samples_arr
@@ -545,10 +560,15 @@ def match_til(
             counts.pop("_", None)
             bucket = donor_clone_counts.setdefault(str(donor), {})
             for clone, n in counts.items():
-                if n >= min_til_cells:
-                    bucket[clone] = bucket.get(clone, 0) + n
+                if n > 0:
+                    bucket[clone] = bucket.get(clone, 0) + int(n)
 
     if donor_clone_counts:
+        # Filter per-donor totals against min_til_cells AFTER summing across samples (#448)
+        donor_clone_counts = {
+            d: {c: cnt for c, cnt in counts.items() if cnt >= min_til_cells}
+            for d, counts in donor_clone_counts.items()
+        }
         til_cells_per_donor = []
         max_per_donor = []
         for cdr3ab in query_keys:
@@ -586,11 +606,14 @@ def get_til_enrichment(
     if "til_match" not in df.columns:
         raise ValueError("Clonotypes must have TIL match information. Run match_til first.")
 
+    from ._schema import truthy_flag_series
+
     # Only calculate for matched clones
-    matched = df[df["til_match"]].copy()
+    matched = df[truthy_flag_series(df["til_match"])].copy()
 
     if len(matched) == 0:
         logger.warning("No TIL-matched clonotypes found")
+        matched["til_enrichment"] = pd.Series(dtype=float)
         return matched
 
     # Enrichment: TIL frequency vs culture frequency
@@ -618,7 +641,9 @@ def get_til_summary(
     if "til_match" not in matched_clonotypes.columns:
         return {"error": "No TIL match information"}
 
-    matched = matched_clonotypes[matched_clonotypes["til_match"]]
+    from ._schema import truthy_flag_series
+
+    matched = matched_clonotypes[truthy_flag_series(matched_clonotypes["til_match"])]
 
     summary = {
         "total_culture_clones": len(matched_clonotypes),

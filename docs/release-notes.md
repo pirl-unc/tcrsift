@@ -8,6 +8,34 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.12
+
+Wave 5 assembly, loader/clonotype/unify, and TIL/SCT edge-case fixes (#446, #447, #448):
+
+- **Assembly codon optimization & QC edge cases (`tcrsift.assemble.construct`, `assemble.qc`)**:
+  Pass raw `opt_vdj_nt` (empty on AA-only input) to `optimize_or_recode_prefix`
+  so AA-only inputs in `focal` mode get full direct-repeat/motif avoidance,
+  guard `synth_alpha_beta_swap` against `None`/`pd.NA` pairs, distinguish
+  germline-imputed VDJ sources from caller-supplied `from-data` constants in
+  `enforce_contig_fidelity`, and skip `constant_floor` on VDJ-only assemblies
+  (#446).
+- **VDJ pivot counts, `CDR3b_only` alpha selection, `unify`, and helpers (`tcrsift.loader`, `clonotype`, `unify`, `format`, `genes`)**:
+  Compute pre-truncation `int64` `TRA_count`/`TRB_count` in
+  `_pivot_vdj_by_barcode`, prefer cells with valid `CDR3_alpha` (and full
+  `TRA_1_vdj_aa`) under `group_by="CDR3b_only"`, emit explicit columns on
+  empty `build_method_recovery_table`, copy empty overlap matrices in
+  `compute_sample_overlap_matrices`, honor custom `key_cols` and Pandas 3
+  numeric coercion in `merge_experiments`, fall back to global
+  `_ANTIGEN_LABELS` in `pretty_antigen`, and deduplicate input IDs before
+  logging missing Ensembl warnings in `ensembl_ids_to_symbols` (#447).
+- **Multi-sample TIL thresholding & SCT grouping (`tcrsift.til`, `sct`)**:
+  Accumulate TIL cell counts across samples before applying `min_til_cells`
+  (both overall and per-donor), emit explicit schema columns on empty
+  `summarize_til_clonotypes` and `get_til_enrichment`, handle stringified/NA
+  `til_match` via `truthy_flag_series`, and support stringified `high_quality`,
+  custom `group_cols`, and `NaN` pairs in `aggregate_sct` /
+  `get_sct_specificities` (#448).
+
 ## 3.44.11
 
 Wave 4B QC, signature normalization, and filtering edge-case fixes (#442, #443, #444, #445):
