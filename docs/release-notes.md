@@ -8,6 +8,31 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.10
+
+Wave 4A selection and TIL-select accuracy fixes (#438, #439, #440, #441):
+
+- **Per-condition PRISM rescue dedup & `NaN` clone filtering (`tcrsift.selection`)**:
+  Deduplicate `valid_grp` to one best-frequency row per clone before splitting
+  gated vs sub-threshold rescue candidates in `select_freq_prism_per_condition`
+  so multi-sample gated clones cannot steal rescue slots or be mislabeled
+  `rescued=True`; filter `NaN` clone IDs in `prism_candidates` (#438).
+- **Tier normalization & fail-closed `percentile_rank` (`tcrsift.selection`)**:
+  Normalize case/whitespace in `_tier_rank`, return `False` in `_meets_tier`
+  when either tier or threshold is unranked, and raise `TCRsiftValidationError`
+  in `build_selection_rules` when `rank_by` requests `percentile_rank` without
+  usable finite `clone_scores` (#439).
+- **Absent-timepoint marker means & `is_became_cytotoxic` baseline (`tcrsift.til_select`)**:
+  Compute `marker_score_cp10k_*` and `marker_score_z_*` means/maxes with
+  `skipna=True` before zero-filling absent timepoints, and require
+  `first_present` alongside `last_present` before setting `is_became_cytotoxic`
+  (#440).
+- **Row-level lineage & viral exclusion in dominant specificity (`tcrsift.til_select`)**:
+  Preserve row-level lineage before melting in `dominant_specificity_from_master`
+  so shared `CDR3_beta` clones weight lineage by cell count instead of first-row
+  order, strip `"cell_count_"` with `removeprefix`, and pass `is_viral` clones
+  via `exclude_clones` in `run_til_select` (#441).
+
 ## 3.44.9
 
 Wave 3B cell-annotation, in-silico filter, embedding, and attribution fixes (#432, #433, #434, #437):

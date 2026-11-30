@@ -83,14 +83,18 @@ _DEFAULT_EXCLUDE_TIER = "tier3"
 
 
 def _tier_rank(tier: object) -> int:
-    if tier is None or (isinstance(tier, float) and pd.isna(tier)):
+    if tier is None or (not isinstance(tier, (list, tuple, dict, set)) and pd.isna(tier)):
         return _UNRANKED
-    return _TIER_RANK.get(str(tier), _UNRANKED)
+    return _TIER_RANK.get(str(tier).strip().lower(), _UNRANKED)
 
 
 def _meets_tier(tier: object, threshold: object) -> bool:
     """True when ``tier`` is at least as strong as ``threshold``."""
-    return _tier_rank(tier) <= _tier_rank(threshold)
+    r_tier = _tier_rank(tier)
+    r_thresh = _tier_rank(threshold)
+    if r_tier == _UNRANKED or r_thresh == _UNRANKED:
+        return False
+    return r_tier <= r_thresh
 
 
 def attach_per_sample_tiers(
@@ -288,10 +292,26 @@ def percentile_rank_score(
 def _composite_for(metric, clone_scores, clone_col):
     """Per-clone composite dict when ``rank_by`` is a percentile spec, else None."""
     if isinstance(metric, dict) and metric.get("percentile_rank"):
-        return percentile_rank_score(
-            clone_scores, metric["percentile_rank"],
+        terms = metric["percentile_rank"]
+        if clone_scores is None or len(clone_scores) == 0:
+            raise TCRsiftValidationError(
+                "rank_by specifies percentile_rank but clone_scores is missing or empty.",
+                hint="Pass clone_scores containing the configured percentile_rank score columns.",
+            )
+        comp = percentile_rank_score(
+            clone_scores, terms,
             clone_col=clone_col, group_col=metric.get("group_col"),
         )
+        if not comp or not any(np.isfinite(v) for v in comp.values()):
+            term_cols = [
+                t.get("col") for t in terms if isinstance(t, dict) and t.get("col")
+            ]
+            raise TCRsiftValidationError(
+                f"rank_by specifies percentile_rank over {term_cols} but no clone "
+                "has a finite composite score (missing or all-NaN score columns).",
+                hint="Populate the configured score columns on clone_scores before running selection.",
+            )
+        return comp
     return None
 
 
@@ -1152,7 +1172,24 @@ def select_freq_prism_per_condition(
             )
     out_rows: list[dict] = []
     for cond, grp in feat.groupby(condition_col, observed=True):
-        valid_grp = grp[grp[clone_col].notna()]
+        valid_grp = grp[grp[clone_col].notna()].copy()
+        if not valid_grp.empty:
+            # Deduplicate to one best-frequency row per clone BEFORE splitting
+            # into gated vs sub-threshold rescue candidates so multi-sample
+            # clones that clear the gate in one sample cannot steal rescue slots
+            # or be mislabeled rescued=True (#438).
+            dedup_cols = [freq_col]
+            dedup_asc = [False]
+            if rescue_rank_col and rescue_rank_col in valid_grp.columns and rescue_rank_col != freq_col:
+                dedup_cols.append(rescue_rank_col)
+                dedup_asc.append(False)
+            dedup_cols.append(clone_col)
+            dedup_asc.append(True)
+            valid_grp = (
+                valid_grp.sort_values(dedup_cols, ascending=dedup_asc)
+                .drop_duplicates(subset=[clone_col], keep="first")
+                .copy()
+            )
         cand = valid_grp[valid_grp[freq_col].fillna(0) > gate].copy()
         rescued_clones: set[str] = set()
         if rescue_target and len(cand) < rescue_target and rescue_rank_col in valid_grp.columns:
@@ -1330,7 +1367,8 @@ def prism_candidates(
         )
     out_rows: list[dict] = []
     for cond, grp in feat.groupby(condition_col, observed=True):
-        cand = grp[grp[freq_col].fillna(0) > gate].copy()
+        valid_grp = grp[grp[clone_col].notna()]
+        cand = valid_grp[valid_grp[freq_col].fillna(0) > gate].copy()
         if cand.empty:
             continue
         cand, top_f, top_p = _score_and_rank_condition_prism(
