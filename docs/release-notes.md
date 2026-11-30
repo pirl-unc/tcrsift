@@ -8,6 +8,36 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.11
+
+Wave 4B QC, signature normalization, and filtering edge-case fixes (#442, #443, #444, #445):
+
+- **Cell QC & CellRanger metrics hardening (`tcrsift.qc`)**:
+  Pass `use_raw=False` to `sc.tl.score_genes` in `cross_lineage_doublets` so
+  scores always use the CP10K/log1p-normalized matrix rather than mismatched
+  `adata.raw`, honor explicit `None` bounds on `config` in `cell_qc_funnel`,
+  and guard `NaN` / blank `gex_dir` in `read_cellranger_metrics` and
+  `sample_integrity_qc` (#442).
+- **QC battery honesty & stringified booleans (`tcrsift.qc_battery`)**:
+  Use `truthy_flag_series` in `_count_true`, only excuse absent `CDR3ab` rows
+  in `check_source` when explicitly marked as dual-alpha secondaries (counting
+  disjoint clones and one-sided `NaN` `cell_count` as mismatches), and avoid
+  `KeyError` in `check_synth` when both `selected_clone` and `CDR3ab` are absent
+  (#443).
+- **Expression normalization guards (`tcrsift.sort_qc`, `signature_methods`)**:
+  Skip `log1p` on negative/scaled matrices (`x_min < 0`) in `sort_qc`, and
+  detect integer-like non-negative count matrices with `max(X) <= 25` in
+  `signature_methods` so raw integer counts still receive CP10K + `log1p`
+  (#444).
+- **Filter, model, prioritize, and candidate edge cases (`tcrsift.filter`, `model`, `prioritize`, `candidate`)**:
+  Handle case-insensitive `tcell_type="BOTH"` in `filter_clonotypes`, skip
+  `n_conditions` `NaN` rejection in `clone_clears_tier` when `max_conditions`
+  is unset, break tied tier strictness by `-max_conditions` in
+  `assign_tiers_threshold`, guard non-finite `fdr` in
+  `analytical_logistic_threshold`, fill `pd.NA` before boolean casting in
+  `prioritize.filter_cells`, and coerce numeric finite scores in
+  `compute_signature_picks_per_method` (#445).
+
 ## 3.44.10
 
 Wave 4A selection and TIL-select accuracy fixes (#438, #439, #440, #441):

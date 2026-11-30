@@ -799,7 +799,7 @@ def read_cellranger_metrics(gex_dir) -> dict[str, str]:
     """
     from pathlib import Path
 
-    if not gex_dir:
+    if gex_dir is None or pd.isna(gex_dir) or not str(gex_dir).strip():
         return {}
     start = Path(str(gex_dir))
     # Bound the upward search to a few levels (the cellranger `outs` layout puts
@@ -854,7 +854,9 @@ def sample_integrity_qc(
         anchor = cdr3_anchor_integrity(sub)
         meta = {}
         if "gex_dir" in obs.columns and len(sub):
-            meta = read_cellranger_metrics(sub["gex_dir"].iloc[0])
+            valid_dirs = sub["gex_dir"].dropna()
+            if len(valid_dirs):
+                meta = read_cellranger_metrics(valid_dirs.iloc[0])
         warnings = []
         ov = base["gex_vdj_overlap_fraction"]
         if ov == ov and ov < min_gex_vdj_overlap:
@@ -1023,7 +1025,12 @@ def cross_lineage_doublets(
             n_bins = min(25, max(2, tmp.n_vars - 1))
             try:
                 sc.tl.score_genes(
-                    tmp, present, score_name="_lin", ctrl_size=ctrl, n_bins=n_bins
+                    tmp,
+                    present,
+                    score_name="_lin",
+                    ctrl_size=ctrl,
+                    n_bins=n_bins,
+                    use_raw=False,
                 )
                 lin_scores = tmp.obs["_lin"].to_numpy()
             except (RuntimeError, ZeroDivisionError):
@@ -1174,13 +1181,14 @@ def cell_qc_funnel(
         config = config.load
 
     def _resolve(val, attr, default):
-        # Explicitly passed (including None → disable) wins; else config; else the
-        # built-in default. The _UNSET sentinel keeps "not passed" distinct from
-        # an explicit None so `min_genes=None` truly disables it (#333).
+        # Explicitly passed (including None → disable) wins; else config
+        # (including an explicit None on config → disable, #442); else default.
         if val is not _UNSET:
             return val
-        if config is not None and getattr(config, attr, None) is not None:
-            return getattr(config, attr)
+        if config is not None:
+            cfg_val = getattr(config, attr, _UNSET)
+            if cfg_val is not _UNSET:
+                return cfg_val
         return default
 
     # A resolved None means "disable this bound" (#333). The bare-kwarg defaults

@@ -116,11 +116,9 @@ def clone_clears_tier(
         return False
     if f_val < tier_def.get("min_frequency", 0.0):
         return False
-    if n_conditions is not None:
-        if pd.isna(n_conditions):
-            return False
-        max_c = tier_def.get("max_conditions")
-        if max_c is not None and n_conditions > max_c:
+    max_c = tier_def.get("max_conditions")
+    if max_c is not None and n_conditions is not None:
+        if pd.isna(n_conditions) or n_conditions > max_c:
             return False
     return True
 
@@ -689,9 +687,11 @@ def assign_tiers_threshold(
     # breaks for custom tier labels (e.g. "tier10" sorts before "tier2", or
     # non-"tierN" names), silently mis-ranking the override precedence. For the
     # default tier1..tier5 this yields the identical order.
-    def _strictness(name: str) -> tuple[float, float]:
+    def _strictness(name: str) -> tuple[float, float, float]:
         d = tier_definitions[name]
-        return (d.get("min_cells", 0), d.get("min_frequency", 0.0))
+        max_c = d.get("max_conditions")
+        cond_strict = -float(max_c) if max_c is not None else -float("inf")
+        return (d.get("min_cells", 0), d.get("min_frequency", 0.0), cond_strict)
 
     for tier_name in sorted(tier_definitions.keys(), key=_strictness):
         tier_def = tier_definitions[tier_name]
@@ -1098,7 +1098,7 @@ def filter_clonotypes(
         min_cells=min_cells,
         min_frequency=min_frequency,
         require_complete=require_complete,
-        tcell_type=tcell_type if tcell_type != "both" else None,
+        tcell_type=None if (tcell_type is not None and tcell_type.lower() == "both") else tcell_type,
         exclude_viral=False if defer_viral_exclusion else exclude_viral,
         min_donors=min_donors,
         min_methods_per_donor=min_methods_per_donor,
@@ -1139,7 +1139,7 @@ def filter_clonotypes(
         df = assign_tiers_threshold(
             df,
             tier_definitions=tier_definitions,
-            tcell_type=tcell_type if tcell_type != "both" else None,
+            tcell_type=None if (tcell_type is not None and tcell_type.lower() == "both") else tcell_type,
             exclude_viral=exclude_viral,
         )
 

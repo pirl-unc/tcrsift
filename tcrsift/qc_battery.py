@@ -180,7 +180,9 @@ def _count_true(d: pd.DataFrame, col: str) -> int:
     """
     if col not in d.columns:
         return 0
-    return int((d[col] == True).sum())  # noqa: E712
+    from ._schema import truthy_flag_series
+
+    return int(truthy_flag_series(d[col]).sum())
 
 
 # Columns each check indexes directly (r[col]); absence → SKIP, not a crash. A
@@ -336,7 +338,19 @@ def check_source(d: pd.DataFrame, clonotypes: pd.DataFrame | None) -> BatteryChe
     mm, dualsec = 0, 0
     for _, r in d.iterrows():
         if r["CDR3ab"] not in ct.index:
-            dualsec += 1
+            # Only treat an absent CDR3ab as an expected dual-alpha secondary
+            # when the row is explicitly flagged as dual_alpha_variant (and, if
+            # selected_clone is recorded, its parent clone exists in source, #443).
+            dav = r.get("dual_alpha_variant") if "dual_alpha_variant" in d.columns else None
+            is_dual_sec = (
+                pd.notna(dav)
+                and str(dav).strip() != ""
+                and ("selected_clone" not in d.columns or r.get("selected_clone") in ct.index)
+            )
+            if is_dual_sec:
+                dualsec += 1
+            else:
+                mm += 1
             continue
         s = ct.loc[r["CDR3ab"]]
         s = s.iloc[0] if isinstance(s, pd.DataFrame) else s
@@ -347,12 +361,13 @@ def check_source(d: pd.DataFrame, clonotypes: pd.DataFrame | None) -> BatteryChe
             if g in ct.columns and g in d.columns and str(r[g]) != str(s[g]):
                 mm += 1
                 break
-        if (
-            "cell_count" in ct.columns
-            and "cell_count" in d.columns
-            and abs(float(r["cell_count"]) - float(s["cell_count"])) > 0.5
-        ):
-            mm += 1
+        if "cell_count" in ct.columns and "cell_count" in d.columns:
+            r_cc = pd.to_numeric(r["cell_count"], errors="coerce")
+            s_cc = pd.to_numeric(s["cell_count"], errors="coerce")
+            if pd.isna(r_cc) != pd.isna(s_cc):
+                mm += 1
+            elif pd.notna(r_cc) and abs(float(r_cc) - float(s_cc)) > 0.5:
+                mm += 1
     return BatteryCheckResult(
         "C. Source mapping",
         "PASS" if mm == 0 else "FAIL",
@@ -368,9 +383,12 @@ def check_synth(d: pd.DataFrame) -> BatteryCheckResult:
             "D. Synthesis / dual-alpha", "SKIP", "no single_chain_aa column"
         )
     n = len(d)
-    nclone = (
-        d["selected_clone"].nunique() if "selected_clone" in d else d["CDR3ab"].nunique()
+    clone_col = (
+        "selected_clone"
+        if "selected_clone" in d.columns
+        else ("CDR3ab" if "CDR3ab" in d.columns else None)
     )
+    nclone = d[clone_col].nunique() if clone_col is not None else n
     # construct_contig_verified is the load-bearing gate. Fail CLOSED when it's
     # absent (can't certify what wasn't recorded), but say so honestly rather
     # than printing "0/n" — which reads as "verified false" not "not recorded".
@@ -392,16 +410,19 @@ def check_synth(d: pd.DataFrame) -> BatteryCheckResult:
     # AND a secondary-SP twin. Report the clean partition (primary + secondary = n)
     # plus dual-α as a clone-level count, instead of an additive surplus that
     # double-counts the overlap.
-    clone_col = "selected_clone" if "selected_clone" in d else "CDR3ab"
     n_secondary = (
         int(d["leader_variant"].astype(str).str.startswith("secondary").sum())
         if "leader_variant" in d else 0
     )
     n_primary = n - n_secondary
-    n_dual_clones = (
-        int(d.loc[d["dual_alpha_variant"].notna(), clone_col].nunique())
-        if "dual_alpha_variant" in d else 0
-    )
+    if "dual_alpha_variant" in d.columns:
+        n_dual_clones = (
+            int(d.loc[d["dual_alpha_variant"].notna(), clone_col].nunique())
+            if clone_col is not None
+            else int(d["dual_alpha_variant"].notna().sum())
+        )
+    else:
+        n_dual_clones = 0
     sp_split = f"{n_primary} primary" + (f" + {n_secondary} secondary-SP" if n_secondary else "")
     return BatteryCheckResult(
         "D. Synthesis / dual-alpha",

@@ -989,7 +989,12 @@ def _score_genes_adata(
             x_min = float(work.X.min()) if work.n_obs and work.n_vars else 0.0
             x_max = float(work.X.max()) if work.n_obs and work.n_vars else 0.0
             if x_min >= 0:
-                if x_max > 25 or layer == "counts":
+                x_vals = work.X.data if hasattr(work.X, "data") else np.asarray(work.X).ravel()
+                sample_vals = x_vals[: min(len(x_vals), 10000)]
+                is_int_like = len(sample_vals) > 0 and bool(
+                    np.allclose(sample_vals, np.round(sample_vals), atol=1e-4)
+                )
+                if x_max > 25 or layer == "counts" or is_int_like:
                     sc.pp.normalize_total(work, target_sum=1e4)
                     sc.pp.log1p(work)
                 elif explicit_log1p:
@@ -1145,7 +1150,12 @@ def score_by_name(
                 src_mat = data.layers[layer] if (layer is not None and layer in data.layers) else data.X
                 x_min = float(src_mat.min())
                 x_max = float(src_mat.max())
-                if x_min >= 0 and (x_max > 25 or layer == "counts"):
+                x_vals = src_mat.data if hasattr(src_mat, "data") else np.asarray(src_mat).ravel()
+                sample_vals = x_vals[: min(len(x_vals), 10000)]
+                is_int_like = len(sample_vals) > 0 and bool(
+                    np.allclose(sample_vals, np.round(sample_vals), atol=1e-4)
+                )
+                if x_min >= 0 and (x_max > 25 or layer == "counts" or is_int_like):
                     totals = np.asarray(src_mat.sum(axis=1)).ravel().astype(float)
                     scale = np.where(totals > 0, 1e4 / totals, 0.0)
                     expr = expr.mul(scale, axis=0)
