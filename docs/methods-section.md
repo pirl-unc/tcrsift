@@ -1,81 +1,182 @@
-# Methods: Single-cell T-cell receptor clonotype selection
+# Methods for clonotype selection
 
-## Cell quality control, lineage assignment, and clonotype definition
+Choose the cell source, assay and features used in your analysis. The sections below describe TCRsift defaults. When adapting them for a manuscript, record the installed version, the actual thresholds and any overrides.
 
-Paired single-cell 5' gene-expression (GEX) and V(D)J sequencing libraries from 10x Genomics are matched by exact cell barcode within each sample (falling back to core barcode prefixes only when zero exact barcode matches occur, and discarding ambiguous prefixes). Droplets are retained for ex vivo gene-expression analysis when they contain 250–15,000 detected genes, 500–100,000 total unique molecular identifiers (UMIs), and no more than 8% mitochondrial transcripts (antigen-expansion culture workflows additionally apply a 2% lower mitochondrial floor when mitochondrial transcripts are present in the count matrix).
+<form id="methods-controls" hidden>
+<div class="methods-selectors">
+<label>Cell source
+<select name="origin"><option value="tumor">Solid tumor</option><option value="blood">Peripheral blood</option><option value="cancerblood">Blood from a cancer cohort</option><option value="effusion">Pleural effusion</option><option value="marrow">Marrow or hematologic sample</option><option value="generic">Other tissue</option></select></label>
+<label>Assay
+<select name="assay"><option value="fresh">Ex vivo RNA + V(D)J</option><option value="expansion">Expansion culture</option><option value="paired">Paired short restimulation</option><option value="unpaired">Unpaired short restimulation</option><option value="vdj">V(D)J only</option></select></label>
+<label>Species
+<select name="species"><option value="human">Human</option><option value="mouse">Mouse</option></select></label>
+</div>
+<fieldset><legend>Features used</legend>
+<label><input type="checkbox" name="feature" value="sorted"> Presorted lineage</label>
+<label><input type="checkbox" name="feature" value="database" checked> Public TCR databases</label>
+<label><input type="checkbox" name="feature" value="publicness"> Sequence publicness</label>
+<label><input type="checkbox" name="feature" value="treg"> FOXP3 audit</label>
+<label><input type="checkbox" name="feature" value="multimer"> Barcoded pMHC multimers</label>
+</fieldset>
+<button type="button" class="md-button md-button--primary" id="methods-export">Download selected methods (.md)</button>
+</form>
 
-T-cell identity is gated on summed raw UMI counts of *CD3D*, *CD3E*, and *CD3G* (murine *Cd3d*, *Cd3e*, *Cd3g*), requiring at least 3 raw CD3 UMIs per cell. Coreceptor lineage is assigned from raw *CD4* and summed *CD8A* + *CD8B* (murine *Cd8a* + *Cd8b1*) UMI counts using a smoothed ratio:
+<noscript>All methods are shown below. Enable JavaScript to filter sections and download a selection.</noscript>
 
-$$r_{\text{CD8/CD4}} = \frac{c_{\text{CD8}} + 1}{c_{\text{CD4}} + 1}, \qquad r_{\text{CD4/CD8}} = \frac{c_{\text{CD4}} + 1}{c_{\text{CD8}} + 1}.$$
+Read the [illustrated whitepaper](whitepaper.md) or download the complete edition in [PDF](assets/whitepaper/tcrsift-whitepaper.pdf) or [Word](assets/whitepaper/tcrsift-whitepaper.docx).
 
-Cells with $r_{\text{CD8/CD4}} > 3$ are classified as confident CD8+, cells with $r_{\text{CD4/CD8}} > 3$ as confident CD4+, cells expressing only one coreceptor below the ratio threshold as likely CD8+ or likely CD4+, and remaining cells as unknown. Because *CD4* mRNA frequently exhibits zero-UMI dropout in droplet scRNA-seq, CD3-passing cells with zero detected *CD4* and zero detected *CD8* transcripts in libraries known to have been fluorescence-activated cell sorted (FACS) for CD4+ or CD8+ T cells are rescued into the sorted lineage ("likely CD4+" or "likely CD8+"), whereas any cell expressing the opposite coreceptor continues to be classified by its observed transcripts.
+## Cells and clonotypes {#cell-quality-control-lineage-assignment-and-clonotype-definition}
 
-On the V(D)J side, non-productive contigs are excluded before selecting each cell's primary TCRα and TCRβ chains by highest UMI count. In deposits where 5' read truncation prevents full-length leader annotation, partial contigs carrying valid V and J gene calls and a stop-free canonical `C...[FW]` CDR3 sequence are retained for clonotype tracking. Cells entering ex vivo clone prioritization must belong to the requested lineage (CD8+, CD4+, or both), pass the CD3 UMI floor, carry canonical paired CDR3α and CDR3β amino-acid sequences, and have at least 2 UMIs supporting each primary chain.
+### Pair the receptor chains
 
-Clonotypes are defined by identical paired CDR3α and CDR3β amino-acid sequences (`CDR3α_CDR3β`) aggregated strictly within each donor so that public receptors observed in distinct individuals remain separate candidate units. For each clonotype $c$ in sample $s$ and lineage $\ell$, clonal abundance is summarized by its cell count $n_{c,s,\ell}$ and within-sample frequency $f_{c,s,\ell} = n_{c,s,\ell} / N_{s,\ell}$, where $N_{s,\ell}$ is the total number of retained cells in that stratum. The exact same filtered cell population is used to compute clone counts, frequencies, transcriptional scores, and statistical background distributions.
+Within each donor, identical paired CDR3α and CDR3β amino acid sequences define a clonotype. Productive chains with the strongest UMI support provide the primary α and β calls. The same paired sequence observed in two donors counts as two candidate units.
 
-## Within-stratum transcriptional state scoring
+### Match cells and filter the expression library {data-assay="fresh expansion paired unpaired"}
 
-Raw count matrices of retained cells are library-size normalized to 10,000 counts per cell and transformed by $\log(1 + x)$ for expression scoring, while raw counts are preserved separately for marker-presence audits. Gene symbols are harmonized across human GRCh38 (HGNC), legacy GRCh37/hg19 aliases, and murine MGI orthologs; TCR and immunoglobulin V, D, J, and C segment transcripts are excluded from all expression signatures to prevent circular leakage of receptor identity into transcriptional scores.
+Match V(D)J and expression records by exact barcode within sample. If no barcodes match exactly, compare barcode prefixes and discard ambiguous matches.
 
-To prevent cross-sample batch effects and compositional differences from distorting rankings, every gene signature is scored independently across cells within each `(donor, sample, lineage)` stratum. Three scoring formulations are used according to the structure of each gene panel:
+Library quality control uses detected genes, total unique molecular identifiers (UMIs) and mitochondrial counts.
 
-1. **Signed mean z-score (compact state panels).** For a signature with upregulated genes $U$ and optional downregulated genes $D$, each gene $g$ is standardized across all cells $i \in \{1, \dots, N\}$ in the stratum using the stratum mean $\mu_g$ and population standard deviation $\sigma_g$ (setting $\sigma_g = 1$ for constant genes), $z_{i,g} = (x_{i,g} - \mu_g)/\sigma_g$, and the per-cell score is
+### Filter ex vivo droplets {data-assay="fresh unpaired"}
 
-   $$S(i) = \frac{1}{|U|}\sum_{g \in U} z_{i,g} - \frac{1}{|D|}\sum_{g \in D} z_{i,g}.$$
+The documented ex vivo bounds are 250–15,000 detected genes, 500–100,000 total UMIs and at most 8% mitochondrial transcripts per cell.
 
-   This formulation is used for the six core state panels evaluated across contexts—`Differentiated` (*IFNG*, *GZMB*, *PRF1*, *GNLY*, *NKG7* up; *TCF7*, *LEF1*, *CCR7*, *SELL* down), `AntigenExperienced` (*IFNG*, *GZMB*, *PRF1*, *GNLY*, *NKG7*), `Cytolytic` (*PRF1*, *GZMB*), `AcuteActivation` (*TNFRSF9*, *MKI67*), `Proliferation` (*MKI67*), and `AIM` (*TNFRSF9*, *TNFRSF4*)—as well as `CirculatingMemory` (*GZMK*, *IL7R* up; *CCR7* down) and `TumorReactive` (*CXCL13*, *ENTPD1*, *PDCD1*, *LAG3*, *HAVCR2*, *TIGIT*, *TOX*, *CTLA4*, *ITGAE*). For murine analyses, primate-restricted *GNLY* is replaced by *Gzma* in effector panels, and *Ccl3* and *Ccl4* replace *CXCL13* in `TumorReactive` because mouse CD8+ tumor-infiltrating lymphocytes (TILs) rarely transcribe *Cxcl13*.
+### Filter expansion culture droplets {data-assay="expansion"}
 
-2. **Scaled signed z-sum (three-gene MANAscore proxy).** Because the published three-gene tumor-reactivity model combines *CXCL13* and *ENTPD1* positively and *IL7R* negatively without closed-form linear weights, a transparent unweighted proxy is computed on CD8+ cells as
+The culture workflow also applies a 2% mitochondrial lower bound when mitochondrial genes are measured. Record the bounds used for each library.
 
-   $$S(i) = \frac{z_{i,\text{CXCL13}} + z_{i,\text{ENTPD1}} - z_{i,\text{IL7R}}}{\sqrt{3}}.$$
+### Assign lineage {data-assay="fresh expansion paired unpaired"}
 
-3. **Expression-matched control-subtracted module score (large published gene sets).** Unweighted published gene sets—`NeoTCR8` (243 genes for human CD8+ TILs), `NeoTCR4` (40 genes for human CD4+ TILs), and `NeoTCR_PBL` (151 genes for circulating antitumor human CD8+ T cells)—are scored per cell within each stratum by subtracting the mean expression of expression-matched control genes (up to 50 control genes per signature gene sampled from up to 25 average-expression bins) from the mean expression of the signature genes.
+Require at least 3 summed raw CD3 UMIs. Compare CD4 with summed CD8A and CD8B counts, adding one to each side before taking the ratio. A ratio above 3 gives a confident lineage call. Expression of a single coreceptor below that threshold supports a likely call. Other cells remain unassigned.
 
-Context-specific panels combine domain-matched reactivity signatures with the six core state panels: solid-tumor human TILs evaluate `TumorReactive`, the three-gene `CXCL13`/`ENTPD1`/`-IL7R` proxy, `NeoTCR8` (CD8+), and `NeoTCR4` (CD4+) ahead of the core panels; cancer-patient peripheral blood evaluates `NeoTCR_PBL` and `CirculatingMemory` ahead of the core panels; resting or infectious-disease blood evaluates `CirculatingMemory` and the core panels; and murine solid tumors evaluate murine `TumorReactive` ahead of the core panels. Signatures restricted to one lineage (`NeoTCR8`, `NeoTCR_PBL`, and the three-gene proxy to CD8+; `NeoTCR4` to CD4+) are scored only on cells of that lineage.
+### Define the scoring population {data-assay="fresh unpaired"}
 
-## Clone-level competitive qualification
+Require paired canonical CDR3s and at least two supporting UMIs per primary chain. Compute clone count, frequency, scores and background on the same retained cells within donor, sample and lineage.
 
-For each clonotype $c$ of size $n$ in a `(donor, sample, lineage)` stratum containing $N$ retained cells, per-cell scores are summarized by the clone mean $\bar{S}_c = \frac{1}{n}\sum_{i \in c} S(i)$ and within-stratum clone percentile rank (average-rank tie handling). A flat raw-score threshold is statistically biased toward small clones because the sampling variance of a clone mean scales as $1/n$, allowing 2-cell clones to achieve extreme means by chance far more often than 20-cell clones. Conversely, single clonotypes often span multiple transcriptional states (for example, stem-like and exhausted cells), which can dilute $\bar{S}_c$ even when a large sub-population of the clone strongly expresses the program.
+### Use the recorded sort lineage {data-feature="sorted" data-assay="fresh expansion paired unpaired"}
 
-Each clonotype is therefore tested within its stratum against two complementary finite-population competitive references:
+When a library was physically sorted for CD4 or CD8, cells that pass CD3 QC but lack both coreceptor transcripts can inherit the sorted lineage as a likely call. Cells with opposing coreceptor evidence retain their expression-based classification.
 
-1. **Size-matched random-group mean route.** For every distinct clone size $n$ observed in the stratum, a size-matched null distribution of $n$-cell group means is generated by sampling $n$ cells uniformly without replacement from the $N$ retained cells of that stratum. When $\binom{N}{n} \le 2{,}000$ (including $n = 1$ and $n = N$), all subsets are enumerated exactly; otherwise, $B = 2{,}000$ random subsets are drawn with a deterministic seed derived from `(seed, donor, sample, lineage, n)`. The same subset draws are reused across all signatures to preserve observed within-cell gene covariance. The size-matched noise floor $q_{0.99}(n)$ is the empirical 99th percentile (higher-order-statistic quantile) of the null distribution. A clone qualifies on the mean route if:
-   - $\bar{S}_c > q_{0.99}(n)$ beyond numerical tolerance ($10^{-12} + 10^{-9}|\bar{S}_c|$),
-   - its within-stratum clone mean percentile rank is $\ge 0.90$, and
-   - scores in the stratum are non-constant.
+### Analyze a receptor-only library {data-assay="vdj"}
 
-   For auditing, the unadjusted competitive tail probability is recorded as $(k_{\ge} + 1)/(B + 1)$ for Monte Carlo draws (or $k_{\ge}/\binom{N}{n}$ for exact enumeration), where $k_{\ge}$ counts null draws at least as large as $\bar{S}_c$ within numerical tolerance.
+Summarize productive receptor pairs, their cell counts and their frequencies within each sample. Report any lineage information supplied by the experiment separately. Expression-based lineage calls, signature scores and FOXP3 fractions require a matched expression library.
 
-2. **Hypergeometric high-cell subset route.** Each cell in the stratum is labeled high-scoring if $S(i)$ strictly exceeds the stratum's empirical 90th-percentile cell score (higher-order-statistic quantile, excluding ties). Letting $K$ be the total number of high-scoring cells in the stratum and $k$ be the number of high-scoring cells belonging to clone $c$ of size $n$, the exact probability that a uniform random subset of $n$ cells drawn without replacement contains at least $k$ high-scoring cells is
+## Expression scoring {#within-stratum-transcriptional-state-scoring data-assay="fresh unpaired"}
 
-   $$p_{\text{sub}} = \sum_{j=k}^{\min(n, K)} \frac{\binom{K}{j}\binom{N-K}{n-j}}{\binom{N}{n}}.$$
+Normalize counts to 10,000 per cell and apply log1p. Score cells separately within each donor, sample and lineage. Preserve raw counts for marker-presence audits. Harmonize gene symbols and exclude receptor-segment genes from expression signatures.
 
-   A clone qualifies on the subset route if $k \ge 5$, $p_{\text{sub}} \le 0.01$, and its within-stratum subset percentile rank (computed on $-\ln p_{\text{sub}}$ with maximum-rank tie handling, setting clones with $k = 0$ to $0.0$) is $\ge 0.90$.
+### Select panels for solid tumor {data-origin="tumor" data-assay="fresh" data-species="human"}
 
-A clone qualifies for a given signature within a stratum if it passes either the mean route or the subset route. Both routes measure competitive transcriptional enrichment relative to the observed T-cell pool in the same sample and lineage; neither models technical measurement noise, controls a formal false discovery rate for antigen specificity, or substitutes for functional validation.
+Use the solid-tumor preset. TumorReactive, the three-gene MANAscore proxy, NeoTCR8 (CD8) and NeoTCR4 (CD4) have priority over general state panels. Apply lineage-specific panels only to the corresponding lineage.
 
-## Eligibility filters, specificity auditing, and priority-tiered round-robin selection
+### Select panels for mouse tumor {data-origin="tumor" data-assay="fresh" data-species="mouse"}
 
-Before candidate selection, every clonotype is audited on abundance, public receptor databases, regulatory T-cell state, sequence publicness, and (when available) barcoded peptide–MHC (pMHC) multimer binding:
+Use the mouse solid-tumor preset. The mouse TumorReactive panel uses Ccl3 and Ccl4 in place of the human CXCL13 marker and takes priority over the core state panels.
 
-- **Abundance eligibility.** Clones must comprise at least 2 retained cells across the donor's samples, reach a within-sample frequency of at least $0.1\%$ ($0.001$) in at least one sample, and qualify on at least one enabled signature.
-- **Public TCR database annotation and bystander exclusion.** Clonotypes are queried against curated public specificity databases (VDJdb, IEDB, and CEDAR) restricted to the same host species. Because ex vivo clones carry paired α and β chains, exact matching on both CDR3α and CDR3β (`strict_ab`, `exact`) is used by default in prioritization to avoid false-positive β-chain collisions with unrelated public viral receptors on private epitopes; optional similarity search supports O(L) deletion-canonical Levenshtein-1 (`--match-mode levenshtein`) and native zero-dependency Dash/`tcrdist3`-compatible V-gene CDR1/CDR2/CDR2.5 + BLOSUM62 trimmed-CDR3 distance (`--match-mode tcrdist`, default paired radius 48, β-only radius 12). Matches to known *MLANA*/MART-1 self-antigen receptors (`ELAGIGILTV`, `EAAGIGILTV`, `AAGIGILTV`) are excluded by default; matches to viral epitopes are flagged and optionally excluded when targeting non-viral tumor antigens.
-- **Regulatory T-cell (`FOXP3`) auditing and exclusion.** Intratumoral regulatory T cells constitutively express chronic-activation and exhaustion markers (*ENTPD1*, *CTLA4*, *TIGIT*, *TNFRSF9*, *TNFRSF4*) and therefore overlap CD4+ tumor-reactivity signatures. For every clonotype, the fraction of retained cells with raw *FOXP3* (murine *Foxp3*) UMI count $> 0$ is computed. Clones at or above 50% *FOXP3*+ cells (or 25% in shallow libraries) are flagged and optionally excluded in CD4+ effector selection.
-- **Sequence generation probability and publicness.** Per-chain generation ($P_{\text{gen}}$) and post-selection ($P_{\text{post}}$) log-probabilities are estimated by default from bundled stationary order-2 amino-acid $k$-mer Markov models (fitted offline on 500,000 `OLGA` draws per chain for both human and mouse `Pgen`, and healthy 10x PBMC repertoires for human `Ppost`, with optional V/J-gene conditioning; murine `Ppost` falls back to gene-agnostic Markov unless trained via `tcrsift pgen train --species mouse`). The maximum across chains ($\max(\ln P_{\text{post},\alpha}, \ln P_{\text{post},\beta})$) and its within-donor percentile rank are recorded to flag or optionally filter highly public sequences.
-- **Multiplexed pMHC multimer clonal concordance.** When DNA-barcoded pMHC multimers and negative-control (`NC`) multimers are profiled in the same library, a single cell is called specific for its top pMHC reagent only if (i) top pMHC UMI $\ge 10$, (ii) top UMI divided by $\max(\text{max NC UMI}, 1) \ge 5$, and (iii) top UMI divided by $\max(\text{second-highest pMHC UMI}, 1) \ge 2$ (rejecting poly-reactive droplets). Because true clonotypic receptor binding marks sibling cells of the same clone whereas non-specific reagent sticking scatters across unrelated clones, a clone-level specificity call is marked confident only when at least 2 cells and at least 50% of retained cells in the paired α/β clone share the same modal multimer call.
+### Select panels for resting blood {data-origin="blood" data-assay="fresh"}
 
-Rather than collapsing correlated gene panels into a single weighted composite score, eligible clones are selected by priority-tiered round-robin traversal up to a run-wide screening budget (default 200 clones). Each `(signature, evidence route, donor, sample, lineage)` combination forms its own ranked queue of qualifying, eligible clones: mean-route queues are ordered by decreasing clone mean score, within-sample frequency, cell count, and lexical `CDR3α_CDR3β`; subset-route queues are ordered by increasing $p_{\text{sub}}$, decreasing high-cell fraction $k/n$, cell count, and lexical `CDR3α_CDR3β`.
+Use the blood preset to evaluate CirculatingMemory alongside differentiation, antigen experience, cytolysis, acute activation, proliferation and activation-induced markers. Recent exposure can change these states across many clones.
 
-When context-specific reactivity panels are present (for example, `TumorReactive`, the three-gene `CXCL13`/`ENTPD1`/`-IL7R` proxy, `NeoTCR8`, and `NeoTCR4` in solid tumors; `NeoTCR_PBL` in cancer peripheral blood), their queues form Tier 1 and are traversed to exhaustion or budget completion before the six general state panels form Tier 2 to backfill any remaining slots. Within each tier, selection proceeds in full rounds, taking the highest-ranked previously unselected clone from each non-empty queue and skipping clones already chosen by an earlier queue. Clones observed across multiple samples of the same donor occupy at most one shortlist slot, whereas identical sequences in distinct donors are treated independently. If the remaining budget is smaller than the number of active queues in a round, remaining slots are assigned sequentially to the queue whose signature—and, to break ties, whose `(donor, sample, lineage)` stratum—has received the fewest selections in that round. Exhausted queues drop out of rotation, and the shortlist is never padded with clones that failed the qualification cutoffs. Every selected clone retains the exact signature, evidence route, sample, and lineage that contributed it.
+### Select panels for cancer blood {data-origin="cancerblood" data-assay="fresh" data-species="human"}
 
-## Selection in antigen-stimulated cultures and short-term restimulation assays
+Use the blood-tumor preset. The circulating CD8 panel NeoTCR_PBL has priority, with CirculatingMemory and general state panels providing additional evidence.
 
-When T cells are expanded in vitro with cognate antigen rather than sampled directly ex vivo, clonal abundance and paired control contrasts provide direct evidence of antigen response:
+### Select panels for effusion {data-origin="effusion" data-assay="fresh" data-species="human"}
 
-- **Multi-week peptide or antigen expansion cultures.** Complete paired α/β clones matching the target lineage are assigned to five nested abundance tiers based on total cell count and peak within-sample frequency: Tier 1 ($\ge 10$ cells and $\ge 1.0\%$), Tier 2 ($\ge 5$ cells and $\ge 0.5\%$), Tier 3 ($\ge 3$ cells and $\ge 0.1\%$), Tier 4 ($\ge 2$ cells and $\ge 0.05\%$), and Tier 5 ($\ge 2$ cells). Where empirical frequency cutoffs are preferred over fixed tiers, a one-parameter ridge-regularized, no-intercept logistic regression models the probability that a clone is single-culture non-viral as a function of peak frequency $f$, $P(y=1 \mid f) = (1 + e^{-\beta f})^{-1}$ (evaluated per donor when multiple donors do not share an antigen), and sets tier thresholds where $1 - \hat{P}(y=1 \mid f)$ matches nominal false-discovery-rate targets (0.01%, 0.1%, 1%, 10%, and 15%). In multi-method sorting designs, clones can additionally be partitioned into shared, method-pair, and method-private rules by tier criteria across sorting arms.
-- **Short-term (16–24 h) paired peptide restimulation.** During overnight restimulation, antigen-reactive T cells induce activation and cytokine transcripts before undergoing multiple rounds of division. Comparing stimulated wells against paired unstimulated or vehicle-control wells from the same donor, each clonotype is evaluated on two axes: (i) clonal count enrichment via a one-sided Fisher's exact test on the $2 \times 2$ table of clone versus non-clone cell counts in stimulated and control wells (with Benjamini–Hochberg false discovery rate adjustment restricted to testable clones having at least 2 total cells across wells) alongside a Haldane-smoothed $\log_2$ fold-change using pseudocount $0.5$, and (ii) within-clone paired transcriptional induction $\Delta = \bar{S}_{\text{stim}} - \bar{S}_{\text{control}}$, scoring activation (`AIM`: *TNFRSF9*/*TNFRSF4*; `AcuteActivation`: *TNFRSF9*/*MKI67*) by default and optionally adding broader activation (*CD69*/*IL2RA*/*CD40LG*) or effector-cytokine (*IFNG*/*TNF*/*IL2*/*CCL4*) panels. Clones passing either count enrichment (FDR $\le 0.1$ and $\log_2\text{FC} \ge 1.0$) or paired transcriptional induction ($\Delta \ge 0.5$) are retained and stratified into nested confidence tiers.
+The pleural effusion preset includes the MANAscore proxy, NeoTCR8, NeoTCR4, CirculatingMemory and the core panels. Public ground-truth benchmarking for this preset remains limited.
 
-## Scope and limitations
+### Select panels for mouse blood or effusion {data-origin="cancerblood effusion" data-assay="fresh" data-species="mouse"}
 
-Transcriptional state signatures measure cellular phenotypes associated with recent or chronic antigen engagement rather than directly predicting cognate epitope identity or MHC restriction; functional validation of candidate receptors remains necessary. In peripheral blood drawn shortly after vaccination or acute infection, activated antiviral clones can upregulate proliferation, activation, and exhaustion modules alongside tumor-reactive clones. Conversely, systemic lymphodepletion, ex vivo expansion, and high-dose cytokine therapy remodel bystander TIL states in early post-adoptive-cell-therapy biopsies, reducing separation relative to pre-treatment biopsies. Finally, in resting blood without antigen stimulation, barcoded multimers, or paired tissue overlap, transcriptional signatures separate antigen-experienced memory subsets from naive precursors but cannot identify which antigen an expanded memory clonotype recognizes.
+The mouse preset uses CirculatingMemory and the core state panels. Human-specific NeoTCR panels are omitted.
+
+### Select panels for marrow {data-origin="marrow" data-assay="fresh"}
+
+The hematologic preset uses CirculatingMemory and the core state panels. These characterize transcriptional state. Leukemia-specific ranking has not been validated in the public benchmark suite.
+
+### Select panels for other tissues {data-origin="generic" data-assay="fresh"}
+
+The generic preset uses the six core panels for differentiation, antigen experience, cytolysis, acute activation, proliferation and activation-induced markers.
+
+### Score unpaired short restimulation {data-assay="unpaired"}
+
+The peptide-stim preset prioritizes AIM, AcuteActivation, Proliferation and Cytolytic. With no matched unstimulated well, the available comparison is activation among clones in the sample. A paired induction estimate requires a control.
+
+### Compute a per-cell score
+
+Compact panels use the mean within-stratum gene z-score for positive markers minus the mean for negative markers, when present. Constant genes contribute zero. [Signature definitions](api/signatures.md)
+
+### Score published human gene panels {data-origin="tumor effusion cancerblood" data-assay="fresh" data-species="human"}
+
+For an enabled NeoTCR panel, subtract the mean of expression-matched control genes from the mean of the panel genes. Sample up to 50 controls per signature gene from up to 25 expression bins.
+
+### Score the three-gene proxy {data-origin="tumor effusion" data-assay="fresh" data-species="human"}
+
+The MANAscore proxy sums standardized CXCL13 and ENTPD1, subtracts IL7R and divides by √3. Its three genes were selected on the Caushi lung cancer cohort, which limits interpretation on that cohort.
+
+## Two ways a clone can qualify {#clone-level-competitive-qualification data-assay="fresh unpaired"}
+
+### An unusually high clone mean
+
+1. Compare the mean of a clone of size *n* with means of groups of *n* cells from its own stratum. Enumerate all groups if there are at most 2,000. Otherwise draw 2,000 groups, sampling without replacement within each draw.
+2. Reuse the draws across signatures. Require the clone mean to exceed the 99th percentile of the size-matched means and its within-stratum clone percentile rank to reach 0.90. Constant-score strata cannot qualify on this route.
+
+### An unusually large high-scoring subset
+
+1. Count cells scoring strictly above the stratum’s 90th percentile. Let *K* be the total number of high cells among *N* retained cells and *k* the number among the clone’s *n* cells.
+2. Compute the upper tail of the hypergeometric distribution, P(X ≥ k | N, K, n). Require at least five high cells, a tail probability ≤ 0.01 and a subset evidence rank at or above the 90th percentile.
+
+Passing either route qualifies the clone for that signature. The tail probability measures enrichment against the stratum’s cell pool. [Illustrated examples](how-it-works.md)
+
+## Eligibility and shortlist selection {#eligibility-filters-specificity-auditing-and-priority-tiered-round-robin-selection data-assay="fresh unpaired"}
+
+### Check eligibility
+
+- At least **two retained cells** across the donor’s samples.
+- At least **0.1% frequency** in one sample.
+- A qualifying mean or high-cell subset for **at least one enabled signature**.
+
+### Fill the shortlist
+
+1. **Build queues.** Each combination of signature, evidence route, donor, sample and lineage has a ranked queue. Mean-route queues order by mean score, frequency and cell count. Subset queues order by tail probability, high-cell fraction and cell count. Paired CDR3 breaks remaining ties.
+2. **Allocate slots.** Within a priority tier, take one unused clone per active queue per round. Fill disease- or assay-specific priority queues first where defined. General state queues fill remaining slots.
+3. **Finish a partial round.** Favor the signature with the fewest picks in the current round, then the donor/sample/lineage stratum with the fewest. Stop when the queues are exhausted or the budget is met (default 200).
+
+### Keep the evidence for each pick
+
+A donor’s clone occupies one slot even when it qualifies in several samples or queues. The candidate table records the selecting signature, evidence route, sample and lineage. Screened slots can fall below the budget when fewer clones clear the thresholds.
+
+## Culture and paired control comparisons {#selection-in-antigen-stimulated-cultures-and-short-term-restimulation-assays data-assay="expansion paired"}
+
+### Rank clones in expansion cultures {data-assay="expansion"}
+
+Use the total cell count and peak within-culture frequency to assign nested tiers. From most to least stringent, the cutoffs are 10 cells and 1%, 5 and 0.5%, 3 and 0.1%, 2 and 0.05%, then 2 cells with no frequency floor. Report the selected tier and any condition-sharing or lineage restrictions.
+
+The optional logistic method fits a ridge-regularized one-parameter model of single-culture, nonviral status against peak frequency. Report whether frequency thresholds were fitted within donor and the nominal false discovery rate target used. [Filtering strategies](user-guide/filtering.md)
+
+### Compare stimulated and control wells {data-assay="paired"}
+
+Pair stimulated and control wells from the same donor. Evaluate count enrichment using a one-sided Fisher exact test on clone and other-cell counts across both wells. Apply Benjamini–Hochberg adjustment to testable clones with at least two total cells. Compute log2 fold change with a 0.5 pseudocount.
+
+Separately, subtract each clone’s control mean activation score from its stimulated mean. The documented default thresholds are adjusted P ≤ 0.1 and log2 fold change ≥ 1 for count enrichment, or paired expression change ≥ 0.5. Record which route supplied the evidence.
+
+## Optional evidence {#optional-evidence}
+
+### Annotate known specificities {data-feature="database"}
+
+Restrict public database searches to the appropriate host species. Ex vivo prioritization defaults to exact paired-chain CDR3 matching. Report the database release, matching rule and any viral or MART-1 exclusions actually applied. A missing match leaves specificity unknown.
+
+### Estimate sequence publicness {data-feature="publicness"}
+
+The bundled sequence models estimate generation and post-selection probabilities. The more public of the two chain scores and its within-donor rank can flag recurrent receptors. Record the model and species. Mouse post-selection scores use a gene-agnostic fallback unless a trained model is supplied.
+
+### Audit regulatory T cell state {data-feature="treg" data-assay="fresh unpaired"}
+
+Compute the fraction of clone cells with detectable raw FOXP3 counts. The default flag threshold is 50%. A lower threshold such as 25% was evaluated in shallow CD4 libraries. Record the actual threshold and whether flagged clones were excluded.
+
+### Evaluate multimer concordance {data-feature="multimer" data-assay="fresh unpaired paired expansion"}
+
+For libraries with barcoded peptide–MHC and negative controls, compare each cell’s top multimer with control signal and the next strongest multimer. Documented defaults require at least 10 top-multimer UMIs, a fivefold ratio to the largest negative control and a twofold ratio to the runner-up, using a denominator floor of one. A confident clone call requires at least two cells and at least half of retained clone cells agreeing on the same multimer.
+
+## Interpretation {#scope-and-limitations}
+
+Record the software and reference-data versions, donor and sample definitions, enabled measurements and actual cutoffs. Expression, abundance and public-database matches can support a candidate’s selection. Functional measurements establish its antigen specificity. [Benchmarks and cohort limitations](benchmarks-overview.md)

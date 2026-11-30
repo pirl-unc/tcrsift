@@ -6,6 +6,10 @@ musculus*) studies.
 
 ## Overview
 
+The [illustrated whitepaper](whitepaper.md) brings the selection guide, methods, and public benchmarks together.
+Download the [PDF](assets/whitepaper/tcrsift-whitepaper.pdf) or [editable Word file](assets/whitepaper/tcrsift-whitepaper.docx).
+For a manuscript, [select and export the methods for your assay](methods-section.md).
+
 TCRsift ranks candidate TCR clonotypes using clonal abundance, CD4/CD8
 phenotype, gene-expression signatures, public-database matches (VDJdb, IEDB,
 CEDAR), sequence generation probability, and optional overlap with matched
