@@ -8,6 +8,30 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.13
+
+Wave 6 CLI, reporting, plotting, and mnemonic polish fixes (#449, #450, #451):
+
+- **CLI & reporting fixes (`tcrsift.cli`, `report`, `plots.reports`)**:
+  Explicitly update root logger level in `setup_logging` so YAML `verbose: true`
+  takes effect on re-invocation, recognize semicolon-delimited `"donors"` in
+  `resolve_report_name`, apply the `CDR3ab` fallback for `--cd4-cd8-counts` in
+  `annotate-gex`, honor `--emit-per-sample-tiers` under `select --prism`, and
+  create missing parent directories in `create_tcr_sequence_pdf` (#449).
+- **Plotting NA / non-finite robustness (`tcrsift.plots.atlas`, `repertoire`, `selection`)**:
+  Normalize categorical/string columns with `.astype("string").fillna("nan")`
+  in `atlas.py` for Pandas 3 compatibility, filter non-finite (`-inf`/`NaN`)
+  values before histogramming in `plot_pgen_distribution` and
+  `plot_prism_components`, and cast via `.dropna().astype(str).str` in
+  `plot_filter` and `plot_assembly` (#450).
+- **Plot edge cases & mnemonic rules (`tcrsift.plots.selection`, `ranks`, `mnemonic`)**:
+  Skip empty matrices in `plot_method_overlap`, set log x-scale before placing
+  reference labels in `plot_cumulative_coverage`, require non-zero signature
+  variance and finite `r` in `plot_clone_freq_vs_signature_per_sample`,
+  deduplicate `wide` index in `plot_clone_tracking_slopes`, handle `NaN`
+  `recovered`/`fraction` in `plot_method_recovery`, and fix trailing-`'q'` and
+  3-consonant cluster insertion in `mnemonic._make_pronounceable` (#451).
+
 ## 3.44.12
 
 Wave 5 assembly, loader/clonotype/unify, and TIL/SCT edge-case fixes (#446, #447, #448):

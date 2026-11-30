@@ -180,18 +180,29 @@ def cmd_annotate_gex(args):
         if augmented_df is None:
             print("Warning: Cannot compute CD4/CD8 counts without GEX augmentation - skipping")
         else:
-            print("\nComputing CD4/CD8 cell counts...")
-            cd4_cd8_df = compute_cd4_cd8_counts(
-                augmented_df,
-                group_col=args.group_col,
-                gex_prefix=args.prefix,
-                verbose=args.verbose,
+            cd4_group_col = (
+                args.group_col
+                if args.group_col in augmented_df.columns
+                else ("CDR3ab" if "CDR3ab" in augmented_df.columns else None)
             )
-            df = df.merge(
-                cd4_cd8_df[[args.group_col, "CD4_only.count", "CD8_only.count"]],
-                on=args.group_col,
-                how="left",
-            )
+            if cd4_group_col is None or cd4_group_col not in df.columns:
+                print(
+                    f"Warning: '{args.group_col}' not in input table — "
+                    "skipping CD4/CD8 counts (pass --group-col to specify)."
+                )
+            else:
+                print("\nComputing CD4/CD8 cell counts...")
+                cd4_cd8_df = compute_cd4_cd8_counts(
+                    augmented_df,
+                    group_col=cd4_group_col,
+                    gex_prefix=args.prefix,
+                    verbose=args.verbose,
+                )
+                df = df.merge(
+                    cd4_cd8_df[[cd4_group_col, "CD4_only.count", "CD8_only.count"]],
+                    on=cd4_group_col,
+                    how="left",
+                )
 
     df.to_csv(args.output, index=False)
     print(f"\nSaved {len(df):,} rows to {args.output}")

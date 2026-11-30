@@ -293,6 +293,11 @@ def cmd_select(args):
                 print(f"Wrote freq×PRISM heatmap → {grid_png}")
             except Exception as exc:  # pragma: no cover - plotting is best-effort
                 print(f"  (skipped heatmap: {exc})")
+        if getattr(args, "emit_per_sample_tiers", False):
+            tiered = attach_per_sample_tiers(long_df)
+            tier_path = Path(args.output).with_name("clone_sample_per_sample_tiers.csv")
+            tiered.to_csv(tier_path, index=False)
+            print(f"Wrote per-sample tiers → {tier_path}")
         return
 
     selection = {}

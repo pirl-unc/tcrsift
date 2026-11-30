@@ -161,7 +161,7 @@ def plot_signature_map(
         )
         palette = sns.color_palette("tab10", n_colors=max(len(cats), 1))
         cat_color = {c: palette[i % len(palette)] for i, c in enumerate(cats)}
-        labels = table[label_by].astype(str)
+        labels = table[label_by].astype("string").fillna("nan")
 
         def _colors_for(rows: np.ndarray) -> list:
             return [cat_color.get(labels.iloc[i], "#bdbdbd")
@@ -733,7 +733,7 @@ def plot_provenance(
     else:
         if by not in adata.obs.columns:
             raise ValueError(f"by column {by!r} not in adata.obs")
-        raw = adata.obs[by].astype(str).to_numpy()
+        raw = adata.obs[by].astype("string").fillna("nan").to_numpy()
         sub_raw = raw[hi]
         sub_coords = coords[hi]
         tokens = sorted(t for t in set(sub_raw) if t not in ("", "nan", "NaN", "None", "<NA>"))
@@ -810,7 +810,7 @@ def plot_signature_vs_background(
         return None
 
     sub_mask = _resolve_subset_mask(adata, subset, by)
-    groups = adata.obs[group_col].astype(str)
+    groups = adata.obs[group_col].astype("string").fillna("nan")
     order = sorted(groups.unique())
     if not order:
         return None
@@ -818,7 +818,7 @@ def plot_signature_vs_background(
 
     # Antigen coloring of the subset dots.
     if by is not None:
-        by_raw = adata.obs[by].astype(str).to_numpy()
+        by_raw = adata.obs[by].astype("string").fillna("nan").to_numpy()
         tokens = sorted(
             {by_raw[i] for i in np.flatnonzero(sub_mask)}
             - {"", "nan", "None", "NaN", "<NA>"}
@@ -914,7 +914,7 @@ def plot_raincloud(
     above its row, the raw per-cell dots jittered below, and a median dot with an
     IQR bar. ``groups`` and ``values`` are tidy per-observation parallel arrays.
     """
-    g = pd.Series(np.asarray(groups)).astype(str).to_numpy()
+    g = pd.Series(np.asarray(groups)).astype("string").fillna("nan").to_numpy()
     v = pd.to_numeric(pd.Series(np.asarray(values)), errors="coerce").to_numpy()
     finite = np.isfinite(v)
     g, v = g[finite], v[finite]

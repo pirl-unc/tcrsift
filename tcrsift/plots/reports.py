@@ -759,6 +759,7 @@ def create_tcr_sequence_pdf(
 
     # Create PDF
     output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     c = canvas.Canvas(str(output_path), pagesize=letter)
     width, height = letter
 

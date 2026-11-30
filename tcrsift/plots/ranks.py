@@ -230,6 +230,7 @@ def plot_cumulative_coverage(
             linewidth=1.5,
         )
 
+    ax.set_xscale("log")
     for level in reference_levels:
         ax.axhline(level, color="#999999", linestyle=":", linewidth=0.8, zorder=1)
         ax.text(
@@ -243,7 +244,6 @@ def plot_cumulative_coverage(
             clip_on=False,
         )
 
-    ax.set_xscale("log")
     ax.set_xlabel("top-k clones")
     ax.set_ylabel("cumulative frequency")
     ax.set_ylim(0, 1.05)
@@ -513,6 +513,10 @@ def plot_clone_tracking_slopes(
     if wide.empty or wide.shape[1] == 0:
         logger.info("plot_clone_tracking_slopes: no sample_frequencies; skipping.")
         return None
+
+    # Deduplicate wide index so .loc[present.index] never expands past top_n (#451)
+    if wide.index.duplicated().any():
+        wide = wide[~wide.index.duplicated(keep="first")]
 
     samples = list(wide.columns)
     fig, axes_map = make_method_panel_grid(
@@ -793,28 +797,29 @@ def plot_clone_freq_vs_signature_per_sample(
             edgecolor="white",
             linewidth=0.4,
         )
-        if len(m) >= 5 and m["frequency"].std() > 0:
+        if len(m) >= 5 and m["frequency"].std() > 0 and m["mean"].std() > 0:
             # Spearman = Pearson of ranks (rank-based, so no log transform needed
             # and monotonic-robust). Previously labeled "Spearman" but computed
             # Pearson on log-frequency — now the label matches the statistic.
             r = np.corrcoef(
                 m["frequency"].rank().to_numpy(), m["mean"].rank().to_numpy()
             )[0, 1]
-            ax.text(
-                0.02,
-                0.97,
-                f"Spearman freq vs sig: r = {r:.2f}\nn clones = {len(m)}",
-                transform=ax.transAxes,
-                va="top",
-                ha="left",
-                fontsize=8,
-                bbox=dict(
-                    boxstyle="round,pad=0.3",
-                    facecolor="white",
-                    alpha=0.7,
-                    edgecolor="none",
-                ),
-            )
+            if np.isfinite(r):
+                ax.text(
+                    0.02,
+                    0.97,
+                    f"Spearman freq vs sig: r = {r:.2f}\nn clones = {len(m)}",
+                    transform=ax.transAxes,
+                    va="top",
+                    ha="left",
+                    fontsize=8,
+                    bbox=dict(
+                        boxstyle="round,pad=0.3",
+                        facecolor="white",
+                        alpha=0.7,
+                        edgecolor="none",
+                    ),
+                )
         ax.set_xscale("log")
         ax.set_xlabel("clone frequency within sample")
         ax.set_ylabel(f"mean log1p {signature_label}")
