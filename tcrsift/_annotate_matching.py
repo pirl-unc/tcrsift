@@ -780,8 +780,12 @@ def _annotate_match(
     if distance is not None:
         df.loc[idx, "db_match_distance"] = distance
 
+    def _nonempty(series: pd.Series) -> pd.Series:
+        s = series.dropna()
+        return s[s.astype(str).str.strip() != ""]
+
     if "epitope" in antigen_matches.columns:
-        epitopes = antigen_matches["epitope"].dropna()
+        epitopes = _nonempty(antigen_matches["epitope"])
         if len(epitopes) > 0:
             df.loc[idx, "db_epitope"] = epitopes.mode().iloc[0]
 
@@ -791,17 +795,17 @@ def _annotate_match(
             df.loc[idx, "db_species"] = species.mode().iloc[0]
 
     if "antigen_gene" in antigen_matches.columns:
-        proteins = antigen_matches["antigen_gene"].dropna()
+        proteins = _nonempty(antigen_matches["antigen_gene"])
         if len(proteins) > 0:
             df.loc[idx, "db_protein"] = proteins.mode().iloc[0]
 
     if "db_protein_canonical" in antigen_matches.columns:
-        canonicals = antigen_matches["db_protein_canonical"].dropna()
+        canonicals = _nonempty(antigen_matches["db_protein_canonical"])
         if len(canonicals) > 0:
             df.loc[idx, "db_protein_canonical"] = canonicals.mode().iloc[0]
 
     if "db_antigen_gene" in antigen_matches.columns:
-        ag_genes = antigen_matches["db_antigen_gene"].dropna()
+        ag_genes = _nonempty(antigen_matches["db_antigen_gene"])
         if len(ag_genes) > 0:
             df.loc[idx, "db_antigen_gene"] = ag_genes.mode().iloc[0]
     else:
@@ -812,7 +816,7 @@ def _annotate_match(
         )
 
     if "mhc_allele" in antigen_matches.columns:
-        mhcs = antigen_matches["mhc_allele"].dropna()
+        mhcs = _nonempty(antigen_matches["mhc_allele"])
         if len(mhcs) > 0:
             df.loc[idx, "db_mhc"] = mhcs.mode().iloc[0]
 

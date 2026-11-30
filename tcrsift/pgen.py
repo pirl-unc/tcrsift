@@ -117,11 +117,18 @@ _TRBJ_USAGE: dict[str, float] = {
 
 _TRAV_USAGE: dict[str, float] = {
     # Top ~15 TRAV by published usage. Less peaked than TRBV.
+    # Keyed by canonicalize_gene() forms (including DV-fused IMGT names, #436).
     "TRAV1-2": 0.085, "TRAV12-1": 0.060, "TRAV21": 0.055,
     "TRAV13-1": 0.050, "TRAV8-1": 0.045, "TRAV17": 0.040,
     "TRAV41": 0.040, "TRAV12-2": 0.038, "TRAV26-1": 0.035,
-    "TRAV14": 0.032, "TRAV24": 0.030, "TRAV38-2": 0.028,
-    "TRAV29": 0.025, "TRAV35": 0.023, "TRAV5": 0.020,
+    "TRAV14DV4": 0.032, "TRAV24": 0.030, "TRAV38-2DV8": 0.028,
+    "TRAV29DV5": 0.025, "TRAV35": 0.023, "TRAV5": 0.020,
+}
+
+_HUMAN_TRAV_ALIASES: dict[str, str] = {
+    "TRAV14": "TRAV14DV4",
+    "TRAV38-2": "TRAV38-2DV8",
+    "TRAV29": "TRAV29DV5",
 }
 
 _TRAJ_USAGE: dict[str, float] = {
@@ -222,8 +229,11 @@ def _v_usage_log(gene: str, chain: str, species: str = "human") -> float:
         table = _TRBV_USAGE if chain == "beta" else _TRAV_USAGE
         pool_sizes = _GENE_POOL_SIZE
     base = _strip_allele(gene)
-    if species == "mouse" and chain == "alpha":
-        base = _MOUSE_TRAV_ALIASES.get(base, base)
+    if chain == "alpha":
+        if species == "mouse":
+            base = _MOUSE_TRAV_ALIASES.get(base, base)
+        else:
+            base = _HUMAN_TRAV_ALIASES.get(base, base)
     if base in table:
         p = table[base]
     else:
@@ -316,16 +326,25 @@ def pgen_components(
     chain = chain.lower()
     if chain not in ("alpha", "beta"):
         raise ValueError(f"chain must be 'alpha' or 'beta', got {chain!r}")
+    if not isinstance(cdr3_aa, str) or not cdr3_aa.strip():
+        return {
+            "log10_p_v": float("nan"),
+            "log10_p_j": float("nan"),
+            "log10_p_length": float("nan"),
+            "log10_p_n_inserted": float("nan"),
+            "log10_p_composition": float("nan"),
+        }
+    cdr3_clean = cdr3_aa.strip()
     if n_inserted is None:
-        n_inserted = _estimate_n_inserted(cdr3_aa, chain)
-    L = len(cdr3_aa) if isinstance(cdr3_aa, str) else 0
+        n_inserted = _estimate_n_inserted(cdr3_clean, chain)
+    L = len(cdr3_clean)
     LN10 = math.log(10.0)
     return {
         "log10_p_v":          _v_usage_log(v_gene if isinstance(v_gene, str) else "", chain, sp) / LN10,
         "log10_p_j":          _j_usage_log(j_gene if isinstance(j_gene, str) else "", chain, sp) / LN10,
         "log10_p_length":     _length_log(L, chain, sp) / LN10,
         "log10_p_n_inserted": _n_inserted_log(n_inserted, chain, sp) / LN10,
-        "log10_p_composition": _composition_log(cdr3_aa) / LN10,
+        "log10_p_composition": _composition_log(cdr3_clean) / LN10,
     }
 
 
@@ -367,11 +386,11 @@ def compute_pgen(
         raise ValueError(f"compute_pgen: missing {cdr3_col!r} column")
 
     cdr3 = df[cdr3_col]
-    valid_mask = cdr3.apply(lambda s: isinstance(s, str) and bool(s))
+    valid_mask = cdr3.apply(lambda s: isinstance(s, str) and bool(s.strip()))
 
     LN10 = math.log(10.0)
     aa_lens = cdr3.where(valid_mask, "").apply(
-        lambda s: len(s) if isinstance(s, str) else 0
+        lambda s: len(s.strip()) if isinstance(s, str) else 0
     )
 
     # Length component — gaussian density at the AA length.

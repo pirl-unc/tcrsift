@@ -8,6 +8,32 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.8
+
+Wave 3A TCRdist, database annotation, and Pgen/seqprob accuracy fixes (#430, #431, #435, #436):
+
+- **Per-chain V-gene scoring & `NaN` guards (`tcrsift.tcrdist`)**:
+  Resolve missing/unmapped query V genes per chain inside
+  `TCRDistIndex._candidate_v_buckets` so a missing V gene on one chain never
+  bypasses the other chain's V-gene distance (and non-empty unmapped V genes
+  still incur the 30-point mismatch penalty consistent with `tcr_distance`),
+  reject negative `max_distance`, and guard all string inputs against pandas
+  `NaN` and missing tokens (`"None"`) in `tcr_distance` and `query_nearest`
+  (#430, #431).
+- **IEDB/CEDAR loader & match-metadata fixes (`tcrsift._annotate_iedb`, `_annotate_matching`)**:
+  Support gzipped `.csv.gz`, UTF-8 BOM, and quoted headers in
+  `_looks_like_iedb_v3`; restore stripped C-terminal `F` on `YF`/`FF` TRBJ
+  entries via explicit N/C anchor-wrapping in
+  `_upgrade_iedb_cdr3_with_junction`; ignore empty strings `""` when computing
+  mode metadata (`db_mhc`, `db_epitope`, `db_protein`, `db_protein_canonical`,
+  `db_antigen_gene`) in `_annotate_match` (#435).
+- **Human TRAV/DV aliases, blank-CDR3 `NaN`, and `chain` casing (`tcrsift.pgen`, `seqprob`, `pgen_models`)**:
+  Key human `_TRAV_USAGE` with canonical DV-fused IMGT names (`TRAV14DV4`,
+  `TRAV38-2DV8`, `TRAV29DV5`) plus `_HUMAN_TRAV_ALIASES`; return `NaN` for
+  empty/whitespace CDR3s in `pgen_components`/`pgen_single`/`compute_pgen`;
+  normalize `chain.lower()` in `seqprob.score_log_prob`, `cached_model_file`,
+  `cached_repertoire_file`, and `train_model` (#436).
+
 ## 3.44.7
 
 Wave 2B gene normalization, duplicate `var_names`, and clonotype integrity fixes (#426, #427, #428, #429):

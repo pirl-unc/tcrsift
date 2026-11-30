@@ -174,6 +174,7 @@ def cached_model_file(
 ) -> Path:
     from .species import normalize_species
 
+    chain = chain.lower()
     sp = normalize_species(species)
     ext = "npz" if backend in ("kmer", "kmer_gene") else "pt"
     tag = f"_{sp}" if sp != "human" else ""
@@ -183,6 +184,7 @@ def cached_model_file(
 def cached_repertoire_file(chain: str, *, species: str = "human") -> Path:
     from .species import normalize_species
 
+    chain = chain.lower()
     sp = normalize_species(species)
     tag = f"_{sp}" if sp != "human" else ""
     return _data_dir() / f"observed{tag}_{chain}.csv"
@@ -351,6 +353,7 @@ def train_model(
     """Train a (backend, role, chain) model and cache it; return its path."""
     from .species import normalize_species
 
+    chain = chain.lower()
     sp = normalize_species(species)
     if role == "ppost":
         rep_df = _observed_repertoire_df(chain, url=url, species=sp)
@@ -427,6 +430,7 @@ def ensure_model(
     """Return the (backend, role, chain, species) model, training it on first use."""
     from .species import normalize_species
 
+    chain = chain.lower()
     sp = normalize_species(species)
     key = (chain.lower(), backend, role, sp, str(cache_dir()))
     if url is None:

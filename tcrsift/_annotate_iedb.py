@@ -14,6 +14,8 @@
 
 from __future__ import annotations
 
+import csv
+import gzip
 import logging
 from pathlib import Path
 
@@ -89,16 +91,25 @@ def load_iedb(
 def _looks_like_iedb_v3(path: Path) -> bool:
     """Detect the v3 hierarchical-header CSV by sniffing the first line.
 
-    The v3 export begins ``Receptor,Receptor,Receptor,...`` (each
-    section name repeated once per column under it). Anything else
-    (notably the older flat TSV) falls through to the legacy loader.
+    Handles gzip-compressed ``.csv.gz``, UTF-8 BOM, and CSV-quoted headers
+    (e.g. ``"Receptor","Receptor",...``) (#435). Anything else (notably the
+    older flat TSV) falls through to the legacy loader.
     """
     try:
-        with open(path, encoding="utf-8") as f:
-            first = f.readline()
-    except OSError:
+        with open(path, "rb") as fb:
+            magic = fb.read(2)
+        if magic == b"\x1f\x8b":
+            with gzip.open(path, "rt", encoding="utf-8-sig") as f:
+                first = f.readline()
+        else:
+            with open(path, encoding="utf-8-sig") as f:
+                first = f.readline()
+    except (OSError, UnicodeDecodeError, EOFError):
         return False
-    return first.startswith("Receptor,Receptor")
+    if not first:
+        return False
+    row = next(csv.reader([first]), [])
+    return len(row) >= 2 and row[0].strip() == "Receptor" and row[1].strip() == "Receptor"
 
 
 def _infer_iedb_host_species(
@@ -181,11 +192,10 @@ def _upgrade_iedb_cdr3_with_junction(
             continue
         if not c_str:
             out.at[idx] = j_str
-        elif (
-            (not c_str.startswith("C") or c_str[-1] not in _VALID_CDR3_ANCHOR_ENDS)
-            and c_str in j_str
-            and len(j_str) <= len(c_str) + 2
-        ):
+        elif j_str in (f"C{c_str}{j_str[-1]}", f"C{c_str}", f"{c_str}{j_str[-1]}"):
+            # Explicit N/C anchor-wrapping check restores stripped terminal F even
+            # when the core CDR3 ends in Y/F/L/W/C (over half of human TRBJs) while
+            # still refusing FGXG framework tails (#435).
             out.at[idx] = j_str
     return out
 
