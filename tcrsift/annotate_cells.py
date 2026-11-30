@@ -553,6 +553,15 @@ def annotate_clusters(
                 if c in adata.obs.columns]
     linm = grp[lin_cols].mean()
 
+    # Guard duplicate var_names (matching score_reference / top_markers) so
+    # single-gene slices don't return multi-column arrays and overrides don't
+    # double-count duplicated symbols (#427).
+    if adata.var_names.is_unique:
+        work = adata
+    else:
+        work = adata.copy()
+        work.var_names_make_unique()
+
     gate_wanted = sorted(
         {
             *(gene for gene, _ in gates.state_defining_genes.values()),
@@ -562,14 +571,14 @@ def annotate_clusters(
             *gates.mait_klrb1_genes,
         }
     )
-    _, var_map = resolve_adata_var_map(adata, gate_wanted)
+    _, var_map = resolve_adata_var_map(work, gate_wanted)
 
     gate_means = {
-        gene: _cluster_gene_mean(adata, gene, leiden_col, _var_map=var_map)
+        gene: _cluster_gene_mean(work, gene, leiden_col, _var_map=var_map)
         for gene, _ in gates.state_defining_genes.values()
     }
     act_each = [
-        _cluster_gene_mean(adata, g, leiden_col, _var_map=var_map)
+        _cluster_gene_mean(work, g, leiden_col, _var_map=var_map)
         for g in gates.activation_genes
     ]
     act_each = [m for m in act_each if m]
@@ -578,12 +587,12 @@ def annotate_clusters(
         if act_each else {}
     )
     gd_means = {
-        g: _cluster_gene_mean(adata, g, leiden_col, _var_map=var_map)
+        g: _cluster_gene_mean(work, g, leiden_col, _var_map=var_map)
         for g in gates.gd_tcr_genes
     }
-    mait_mean = _cluster_gene_mean(adata, gates.mait_gene, leiden_col, _var_map=var_map)
+    mait_mean = _cluster_gene_mean(work, gates.mait_gene, leiden_col, _var_map=var_map)
     klrb1_each = [
-        _cluster_gene_mean(adata, g, leiden_col, _var_map=var_map)
+        _cluster_gene_mean(work, g, leiden_col, _var_map=var_map)
         for g in gates.mait_klrb1_genes
     ]
     klrb1_each = [m for m in klrb1_each if m]
@@ -666,7 +675,11 @@ def annotate_clusters(
             labels[cl] = best
 
     if overrides:
-        labels = _apply_marker_overrides(adata, labels, leiden_col, overrides)
+        labels = _apply_marker_overrides(work, labels, leiden_col, overrides)
+        if work is not adata:
+            for ov in overrides:
+                if ov.count_col and ov.count_col in work.obs.columns:
+                    adata.obs[ov.count_col] = work.obs[ov.count_col]
     return labels
 
 

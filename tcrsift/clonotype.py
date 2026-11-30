@@ -176,11 +176,13 @@ def aggregate_clonotypes(
         df["TRA_pass_umi"] = True
         df["TRB_pass_umi"] = True
 
-    # Build clone identifier. CDR3_alpha/CDR3_beta have been re-pinned to
-    # object by rehydrate_obs above, so .fillna("") is safe.
-    b_str = df["CDR3_beta"].astype("string").fillna("").astype(object)
+    # Build clone identifier using clean_cdr3_series so stringified missing tokens
+    # ("None", "nan", "<NA>", whitespace) never become bogus clonotypes (#429).
+    from ._schema import clean_cdr3_series
+
+    b_str = clean_cdr3_series(df, "CDR3_beta")
     if group_by == "CDR3ab":
-        a_str = df["CDR3_alpha"].astype("string").fillna("").astype(object)
+        a_str = clean_cdr3_series(df, "CDR3_alpha")
         df["CDR3ab"] = a_str + "_" + b_str
         df["is_complete_clone"] = (
             (a_str != "")
@@ -267,41 +269,55 @@ def _warn_high_multichain_rate(df: pd.DataFrame, threshold: float) -> None:
 
 
 def _pick_chain_representative(df: pd.DataFrame, tr: str, target_cdr3):
-    """Return ``(column_prefix, rep_row)`` for a chain's V/J/C + VDJ source (#184).
+    """Return ``(column_prefix, rep_row)`` for a chain's V/J/C + VDJ source (#184, #428).
 
-    Picks the highest-UMI cell+slot whose ``{tr}_{slot}_cdr3`` equals the clone's
-    canonical CDR3 (``target_cdr3``) — preferring sibling cells that carry a
-    complete ``{tr}_{slot}_vdj_aa`` sequence when mixed with 5'-partial contigs.
+    Evaluates BOTH slots ``1`` and ``2`` where ``{tr}_{slot}_cdr3`` equals the
+    clone's canonical CDR3 (``target_cdr3``) and selects the best candidate by
+    ``(completeness_tier, umi_count)`` (full ``vdj_aa`` > ``partial_vdj_aa`` >
+    neither, then highest UMI), breaking ties in favor of slot 1.
     """
-    def _best_row(sub: pd.DataFrame, prefix: str):
+    def _best_row_with_tier(sub: pd.DataFrame, prefix: str):
         vdj_col = f"{prefix}_vdj_aa"
-        has_full = False
+        tier = 0
         if vdj_col in sub.columns:
             has_vdj = sub[vdj_col].notna() & (sub[vdj_col].astype(str) != "")
             if has_vdj.any():
                 sub = sub[has_vdj]
-                has_full = True
-        if not has_full:
+                tier = 2
+        if tier == 0:
             p_col = f"{prefix}_partial_vdj_aa"
             if p_col in sub.columns:
                 has_partial = sub[p_col].notna() & (sub[p_col].astype(str) != "")
                 if has_partial.any():
                     sub = sub[has_partial]
-        return pick_representative_cell(sub, umi_cols=(f"{prefix}_umis",))
+                    tier = 1
+        rep = pick_representative_cell(sub, umi_cols=(f"{prefix}_umis",))
+        umi_raw = rep.get(f"{prefix}_umis") if rep is not None else None
+        try:
+            umi_val = float(umi_raw) if umi_raw is not None and pd.notna(umi_raw) else -1.0
+        except (TypeError, ValueError):
+            umi_val = -1.0
+        return tier, umi_val, rep
 
     has_target = target_cdr3 is not None and not (
         isinstance(target_cdr3, float) and pd.isna(target_cdr3)
     )
     if has_target:
+        best_choice = None  # ((tier, umi_val), prefix, rep)
         for slot in ("1", "2"):
             prefix = f"{tr}_{slot}"
             cdr3col = f"{prefix}_cdr3"
             if cdr3col in df.columns:
                 match = df[df[cdr3col] == target_cdr3]
                 if len(match):
-                    return prefix, _best_row(match, prefix)
+                    tier, umi_val, rep = _best_row_with_tier(match, prefix)
+                    if best_choice is None or (tier, umi_val) > best_choice[0]:
+                        best_choice = ((tier, umi_val), prefix, rep)
+        if best_choice is not None:
+            return best_choice[1], best_choice[2]
     prefix = f"{tr}_1"
-    return prefix, _best_row(df, prefix)
+    _, _, rep = _best_row_with_tier(df, prefix)
+    return prefix, rep
 
 
 def _aggregate_with_attribution(
@@ -750,13 +766,24 @@ def _aggregate_clone_data(
                     rep.get(p_vdj_nt_col) if rep is not None else None
                 )
 
-        # Quality metrics
-        for chain, prefix in [("alpha", "TRA_1"), ("beta", "TRB_1")]:
+        # Quality metrics (prefer the slot matching this clone's canonical CDR3
+        # per cell so merged dual-alpha clones in slot 2 report their own UMIs/reads, #428)
+        for chain, tr in [("alpha", "TRA"), ("beta", "TRB")]:
+            target_cdr3 = record.get(f"CDR3_{chain}")
+            c1, c2 = f"{tr}_1_cdr3", f"{tr}_2_cdr3"
+            use_slot2_mask = None
+            if target_cdr3 and c1 in clone_df.columns and c2 in clone_df.columns:
+                use_slot2_mask = (clone_df[c1] != target_cdr3) & (clone_df[c2] == target_cdr3)
             for metric in ["umis", "reads"]:
-                col = f"{prefix}_{metric}"
-                if col in clone_df.columns:
-                    record[f"{chain}_{metric}_mean"] = clone_df[col].mean()
-                    record[f"{chain}_{metric}_sum"] = clone_df[col].sum()
+                col1 = f"{tr}_1_{metric}"
+                col2 = f"{tr}_2_{metric}"
+                if col1 in clone_df.columns:
+                    vals = pd.to_numeric(clone_df[col1], errors="coerce").astype(float)
+                    if use_slot2_mask is not None and col2 in clone_df.columns and use_slot2_mask.any():
+                        vals2 = pd.to_numeric(clone_df[col2], errors="coerce").astype(float)
+                        vals = vals.where(~use_slot2_mask, vals2)
+                    record[f"{chain}_{metric}_mean"] = vals.mean()
+                    record[f"{chain}_{metric}_sum"] = vals.sum()
 
         # Contig IDs (matching the clone's own CDR3 slot when slot CDR3 columns exist)
         for chain, tr in [("alpha", "TRA"), ("beta", "TRB")]:
@@ -809,6 +836,9 @@ def _aggregate_clone_data(
 def calculate_clone_frequencies(
     clonotypes: pd.DataFrame,
     adata: ad.AnnData,
+    *,
+    group_by: str | None = None,
+    min_umi: int = 2,
 ) -> pd.DataFrame:
     """
     Calculate detailed frequency information for each clone.
@@ -819,28 +849,71 @@ def calculate_clone_frequencies(
         Clonotype DataFrame from aggregate_clonotypes
     adata : ad.AnnData
         Original AnnData with cell-level data
+    group_by : str | None
+        ``"CDR3ab"`` or ``"CDR3b_only"``. When ``None`` (default), inferred
+        from ``clonotypes["CDR3ab"]`` (``"CDR3b_only"`` if no entry contains ``"_"``).
+    min_umi : int
+        Minimum UMI threshold applied when ``TRA_1_umis``/``TRB_1_umis`` exist (default: 2).
 
     Returns
     -------
     pd.DataFrame
         Clonotypes with additional frequency columns
     """
+    from ._schema import clean_cdr3_series, valid_clone_mask
+
     rehydrate_obs(adata)
     df = adata.obs.copy()
-    if "CDR3ab" not in df.columns:
-        a = df.get("CDR3_alpha", pd.Series("", index=df.index)).fillna("")
-        b = df.get("CDR3_beta", pd.Series("", index=df.index)).fillna("")
-        df["CDR3ab"] = a + "_" + b
-    if "is_complete_clone" not in df.columns:
+
+    if group_by is None:
+        if (
+            len(clonotypes) > 0
+            and "CDR3ab" in clonotypes.columns
+            and not clonotypes["CDR3ab"].dropna().astype(str).str.contains("_", regex=False).any()
+        ):
+            eff_group_by = "CDR3b_only"
+        else:
+            eff_group_by = "CDR3ab"
+    else:
+        eff_group_by = group_by
+
+    tra_pass = (
+        df["TRA_1_umis"].fillna(0).astype(float) >= min_umi
+        if "TRA_1_umis" in df.columns
+        else pd.Series(True, index=df.index)
+    )
+    trb_pass = (
+        df["TRB_1_umis"].fillna(0).astype(float) >= min_umi
+        if "TRB_1_umis" in df.columns
+        else pd.Series(True, index=df.index)
+    )
+
+    if eff_group_by == "CDR3b_only":
+        if "CDR3_beta" in df.columns:
+            b_clean = clean_cdr3_series(df, "CDR3_beta")
+            df["_freq_clone_key"] = b_clean
+            df["is_complete_clone"] = (b_clean != "") & trb_pass
+        elif "CDR3ab" in df.columns:
+            key_clean = clean_cdr3_series(df, "CDR3ab")
+            df["_freq_clone_key"] = key_clean
+            df["is_complete_clone"] = (key_clean != "") & trb_pass
+        else:
+            df["_freq_clone_key"] = ""
+            df["is_complete_clone"] = False
+    else:
         if "CDR3_alpha" in df.columns and "CDR3_beta" in df.columns:
+            a_clean = clean_cdr3_series(df, "CDR3_alpha")
+            b_clean = clean_cdr3_series(df, "CDR3_beta")
+            df["_freq_clone_key"] = a_clean + "_" + b_clean
+            df["is_complete_clone"] = (a_clean != "") & (b_clean != "") & tra_pass & trb_pass
+        elif "CDR3ab" in df.columns:
+            df["_freq_clone_key"] = df["CDR3ab"].astype("string").fillna("").astype(object)
             df["is_complete_clone"] = (
-                df["CDR3_alpha"].notna()
-                & (df["CDR3_alpha"] != "")
-                & df["CDR3_beta"].notna()
-                & (df["CDR3_beta"] != "")
+                valid_clone_mask(df["CDR3ab"], clone_col="CDR3ab") & tra_pass & trb_pass
             )
         else:
-            df["is_complete_clone"] = (df["CDR3ab"] != "") & (df["CDR3ab"] != "_")
+            df["_freq_clone_key"] = ""
+            df["is_complete_clone"] = False
 
     # Calculate total complete TCRs per sample
     if "sample" not in df.columns:
@@ -853,7 +926,7 @@ def calculate_clone_frequencies(
     freq_data = []
     for _, clone_row in clonotypes.iterrows():
         cdr3ab = clone_row["CDR3ab"]
-        clone_cells = df_complete[df_complete["CDR3ab"] == cdr3ab]
+        clone_cells = df_complete[df_complete["_freq_clone_key"] == cdr3ab]
 
         sample_freqs = {}
         for sample in clone_cells["sample"].unique():
@@ -935,16 +1008,11 @@ def build_clone_sample_long(adata: ad.AnnData, attribution=None, *, min_umi: int
                 hint="Make sure VDJ data was loaded.",
             )
 
-    # Filter to rows with a real CDR3ab. NaN != "" evaluates to True
-    # in pandas, so a plain ``!= ""`` check would let chainless cells
-    # through and silently inflate the denominator (#80).
-    cdr3ab_str = obs["CDR3ab"].astype(str)
-    valid = obs[
-        obs["CDR3ab"].notna()
-        & (cdr3ab_str != "")
-        & (cdr3ab_str != "_")
-        & (cdr3ab_str != "nan")
-    ].copy()
+    # Filter to rows with a real CDR3ab using centralized schema cleaning (#80, #429).
+    from ._schema import clean_cdr3_series, valid_clone_mask
+
+    valid_mask = valid_clone_mask(obs["CDR3ab"], clone_col="CDR3ab")
+    valid = obs[valid_mask].copy()
 
     # Frequency denominator: re-derive ``is_complete_clone`` with the
     # same UMI-gated rule ``aggregate_clonotypes`` uses (#80). The
@@ -964,20 +1032,12 @@ def build_clone_sample_long(adata: ad.AnnData, attribution=None, *, min_umi: int
         if _has("TRB_1_umis") else pd.Series(True, index=valid.index)
     )
     if _has("CDR3_alpha") and _has("CDR3_beta"):
-        is_complete = (
-            valid["CDR3_alpha"].notna()
-            & (valid["CDR3_alpha"].astype(str) != "")
-            & valid["CDR3_beta"].notna()
-            & (valid["CDR3_beta"].astype(str) != "")
-            & tra_pass_umi
-            & trb_pass_umi
-        )
+        a_valid = clean_cdr3_series(valid, "CDR3_alpha") != ""
+        b_valid = clean_cdr3_series(valid, "CDR3_beta") != ""
+        is_complete = a_valid & b_valid & tra_pass_umi & trb_pass_umi
     elif _has("CDR3_beta"):
-        is_complete = (
-            valid["CDR3_beta"].notna()
-            & (valid["CDR3_beta"].astype(str) != "")
-            & trb_pass_umi
-        )
+        b_valid = clean_cdr3_series(valid, "CDR3_beta") != ""
+        is_complete = b_valid & trb_pass_umi
     else:
         # No chain columns at all — fall back to the raw row count.
         is_complete = pd.Series(True, index=valid.index)
@@ -1004,15 +1064,41 @@ def build_clone_sample_long(adata: ad.AnnData, attribution=None, *, min_umi: int
                 .rename("cells")
                 .to_frame()
             )
-            umi_cols = [c for c in ("TRA_1_umis", "TRB_1_umis") if c in obs.columns]
-            if umi_cols:
+            umi_cols = [
+                c
+                for c in (
+                    "TRA_1_umis",
+                    "TRA_2_umis",
+                    "TRA_1_cdr3",
+                    "TRA_2_cdr3",
+                    "TRB_1_umis",
+                    "TRB_2_umis",
+                    "TRB_1_cdr3",
+                    "TRB_2_cdr3",
+                )
+                if c in obs.columns
+            ]
+            if any(c in obs.columns for c in ("TRA_1_umis", "TRB_1_umis")):
                 umi_meta = obs[umi_cols].reset_index(drop=True)
                 umi_src = long_table.merge(
                     umi_meta, left_on="cell_idx", right_index=True, how="left"
                 )
-                for src, dst in (("TRA_1_umis", "n_alpha_umis"), ("TRB_1_umis", "n_beta_umis")):
-                    if src in obs.columns:
-                        umi_src[dst] = umi_src[src].fillna(0).astype(float) * umi_src["weight"]
+                parts = umi_src["CDR3ab"].astype(str).str.partition("_")
+                target_map = {"TRA": parts[0], "TRB": parts[2]}
+                for tr, dst in (("TRA", "n_alpha_umis"), ("TRB", "n_beta_umis")):
+                    src1 = f"{tr}_1_umis"
+                    src2 = f"{tr}_2_umis"
+                    c1, c2 = f"{tr}_1_cdr3", f"{tr}_2_cdr3"
+                    if src1 in umi_src.columns:
+                        raw_u = umi_src[src1]
+                        if (
+                            src2 in umi_src.columns
+                            and c1 in umi_src.columns
+                            and c2 in umi_src.columns
+                        ):
+                            use2 = (umi_src[c1] != target_map[tr]) & (umi_src[c2] == target_map[tr])
+                            raw_u = raw_u.where(~use2, umi_src[src2])
+                        umi_src[dst] = raw_u.fillna(0).astype(float) * umi_src["weight"]
                         out[dst] = umi_src.groupby(
                             ["CDR3ab", "sample"], observed=True
                         )[dst].sum()

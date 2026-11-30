@@ -116,7 +116,7 @@ def canonicalize_gene(name: str | None, *, keep_allele: bool = False) -> str | N
     if not isinstance(name, str):
         return None
     g = name.strip().upper()
-    if not g or g == "NAN":
+    if not g or g in {"NAN", "NONE", "<NA>", "NA", "N/A", "NULL"}:
         return None
     allele = ""
     if "*" in g:
@@ -617,21 +617,22 @@ def adata_mito_mask(adata) -> np.ndarray:
     return np.array([str(s).startswith("MT-") for s in syms], dtype=bool)
 
 
-def resolve_adata_var_map(
+def resolve_adata_var_indices(
     adata,
     wanted_genes: Sequence[str] | None = None,
-) -> tuple[np.ndarray, dict[str, str]]:
-    """Map uppercase gene symbols (after synonym/ortholog harmonization) to the
-    actual ``adata.var_names`` entries in ``adata``.
+) -> tuple[np.ndarray, dict[str, int]]:
+    """Map uppercase gene symbols (after synonym/ortholog harmonization) to integer
+    column indices in ``adata.X``.
 
-    When duplicate ``var`` entries share a symbol, picks the highest-mean entry.
-    Returns ``(sym_upper_array, {SYMBOL_UPPER: var_name})``.
+    When duplicate ``var`` entries share a symbol (or identical ``var_name``),
+    picks the highest-mean column index directly so callers do not lose
+    disambiguation by round-tripping through string ``var_names`` (#427).
+    Returns ``(sym_upper_array, {SYMBOL_UPPER: col_idx})``.
     """
     sym_upper = adata_symbol_array(adata)
     if wanted_genes is not None:
         sym_upper = harmonize_gene_symbols(sym_upper, wanted_genes)
 
-    var_names = np.asarray(adata.var_names.astype(str), dtype=object)
     by_sym: dict[str, list[int]] = {}
     for idx, s in enumerate(sym_upper):
         key = str(s).upper()
@@ -640,7 +641,7 @@ def resolve_adata_var_map(
 
     X = getattr(adata, "X", None)
     n_obs = getattr(adata, "n_obs", 0)
-    sym_to_var: dict[str, str] = {}
+    sym_to_idx: dict[str, int] = {}
     for sym, indices in by_sym.items():
         if len(indices) == 1 or X is None or n_obs == 0:
             chosen = indices[0]
@@ -654,13 +655,29 @@ def resolve_adata_var_map(
                     means = np.nanmean(arr, axis=0)
             means = np.where(np.isfinite(means), means, -np.inf)
             chosen = indices[int(np.argmax(means))]
-        sym_to_var[sym] = str(var_names[chosen])
+        sym_to_idx[sym] = int(chosen)
     if wanted_genes is not None:
         for wg in wanted_genes:
             wg_u = str(wg).upper()
-            if wg_u not in sym_to_var:
+            if wg_u not in sym_to_idx:
                 for other in _SYNONYMS_OF.get(wg_u, ()):
-                    if other in sym_to_var:
-                        sym_to_var[wg_u] = sym_to_var[other]
+                    if other in sym_to_idx:
+                        sym_to_idx[wg_u] = sym_to_idx[other]
                         break
+    return sym_upper, sym_to_idx
+
+
+def resolve_adata_var_map(
+    adata,
+    wanted_genes: Sequence[str] | None = None,
+) -> tuple[np.ndarray, dict[str, str]]:
+    """Map uppercase gene symbols (after synonym/ortholog harmonization) to the
+    actual ``adata.var_names`` entries in ``adata``.
+
+    When duplicate ``var`` entries share a symbol, picks the highest-mean entry.
+    Returns ``(sym_upper_array, {SYMBOL_UPPER: var_name})``.
+    """
+    sym_upper, sym_to_idx = resolve_adata_var_indices(adata, wanted_genes)
+    var_names = np.asarray(adata.var_names.astype(str), dtype=object)
+    sym_to_var = {sym: str(var_names[idx]) for sym, idx in sym_to_idx.items()}
     return sym_upper, sym_to_var

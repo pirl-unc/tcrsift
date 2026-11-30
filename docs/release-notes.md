@@ -8,6 +8,30 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.44.7
+
+Wave 2B gene normalization, duplicate `var_names`, and clonotype integrity fixes (#426, #427, #428, #429):
+
+- **Cell Ranger missing gene tokens (`tcrsift.genes`)**:
+  Treat `"None"`, `"<NA>"`, `"NA"`, `"N/A"`, and `"null"` as `None` in
+  `canonicalize_gene` so absent Cell Ranger V/J/C calls never become literal
+  `"NONE"` genes in TCRdist, database matching, or gene priors (#426).
+- **Duplicate `var_names` index resolution (`tcrsift.genes`, `loader`, `gex`, `annotate_cells`)**:
+  Added `resolve_adata_var_indices` returning highest-mean integer column
+  indices directly; updated `_extract_tcell_markers` and `augment_with_gex` so
+  duplicate gene symbols select the expressed copy rather than the first/last
+  shadowed locus, and guarded duplicate `var_names` in `annotate_clusters`
+  (#427).
+- **Dual-alpha slot-2 representative & UMI attribution (`tcrsift.clonotype`)**:
+  Evaluate both slots 1 and 2 in `_pick_chain_representative` (ranking by
+  VDJ completeness tier then UMI) and select the CDR3-matching slot per cell
+  for alpha/beta UMI and read summaries (#428).
+- **Missing CDR3 token filtering & `calculate_clone_frequencies` (`tcrsift.clonotype`, `cohort`)**:
+  Clean CDR3 columns via `clean_cdr3_series` / `valid_clone_mask` across
+  `aggregate_clonotypes`, `build_clone_sample_long`,
+  `calculate_clone_frequencies`, and `cohort_overlap`; support `CDR3b_only`
+  and `min_umi` gating in `calculate_clone_frequencies` (#429).
+
 ## 3.44.6
 
 Wave 2A serialization, species propagation, and pipeline stability fixes (#422, #423, #424, #425):
