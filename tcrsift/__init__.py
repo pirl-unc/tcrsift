@@ -298,9 +298,11 @@ _MODULE_EXPORTS = {
     ".annotate_tcrs": (
         "add_gex_signature_scores",
         "add_paired_ppost",
+        "add_pairing_promiscuity",
         "add_pgen_ppost",
         "annotate_tcrs",
         "naive_signature",
+        "prism_deflate_scores",
         "prism_score",
         "score_gex_signature_per_clone",
         "select_prism",

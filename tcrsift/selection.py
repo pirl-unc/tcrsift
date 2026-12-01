@@ -1051,6 +1051,82 @@ def _tie_break_sort(cand: pd.DataFrame, tie_break, clone_col: str):
     return cols, asc
 
 
+_PROMISCUITY_DEFAULT_GEX_TERMS: list[dict] = [
+    {"col": "antigen_response_score", "direction": "high", "weight": 1.0},
+    {"col": "naive_score", "direction": "low", "weight": 1.0},
+]
+
+
+def _resolve_prism_mode_and_terms(
+    feat: pd.DataFrame,
+    *,
+    prism_mode: str,
+    score_terms: list[dict] | None,
+) -> tuple[str, list[dict]]:
+    mode = str(prism_mode or "legacy").strip().lower()
+    if mode not in ("legacy", "promiscuity"):
+        raise ValueError(
+            f"prism_mode must be 'legacy' or 'promiscuity'; got {prism_mode!r}"
+        )
+    if score_terms is not None:
+        return mode, score_terms
+    if mode == "legacy":
+        return mode, PRISM_TERMS
+    # Promiscuity mode: GEX-only terms (zero-parameter deflation by max(k_alpha, k_beta)).
+    if {"antigen_response_score", "naive_score"}.issubset(feat.columns):
+        return mode, _PROMISCUITY_DEFAULT_GEX_TERMS
+    for cand_col in ("Differentiated", "signature_Differentiated"):
+        if cand_col in feat.columns:
+            return mode, [{"col": cand_col, "direction": "high", "weight": 1.0}]
+    return mode, _PROMISCUITY_DEFAULT_GEX_TERMS
+
+
+def _attach_full_repertoire_promiscuity(
+    feat: pd.DataFrame,
+    *,
+    clone_col: str,
+    donor_col: str | None,
+) -> pd.DataFrame:
+    """Ensure ``chain_promiscuity`` is populated on the FULL unfiltered ``feat`` table
+    per donor BEFORE frequency gating so lower-count partners remain visible."""
+    if "chain_promiscuity" in feat.columns and feat["chain_promiscuity"].notna().any():
+        out = feat.copy()
+        out["chain_promiscuity"] = (
+            pd.to_numeric(out["chain_promiscuity"], errors="coerce")
+            .fillna(1)
+            .clip(lower=1)
+            .astype(int)
+        )
+        return out
+
+    from .annotate_tcrs import add_pairing_promiscuity
+
+    out = feat.copy()
+    eff_donor = (
+        donor_col
+        if donor_col is not None
+        else ("donor" if "donor" in out.columns else None)
+    )
+    if "CDR3_alpha" in out.columns and "CDR3_beta" in out.columns:
+        return add_pairing_promiscuity(out, group_col=eff_donor)
+
+    # Derive temporary α/β columns from standard "CDR3a_CDR3b" clone keys when needed.
+    if clone_col in out.columns:
+        parts = out[clone_col].astype("string").str.split("_", n=1, expand=True)
+        if parts.shape[1] == 2:
+            out["_tmp_cdr3_a"] = parts[0]
+            out["_tmp_cdr3_b"] = parts[1]
+            out = add_pairing_promiscuity(
+                out,
+                alpha_col="_tmp_cdr3_a",
+                beta_col="_tmp_cdr3_b",
+                group_col=eff_donor,
+            )
+            return out.drop(columns=["_tmp_cdr3_a", "_tmp_cdr3_b"], errors="ignore")
+    out["chain_promiscuity"] = 1
+    return out
+
+
 def _score_and_rank_condition_prism(
     cand: pd.DataFrame,
     *,
@@ -1060,6 +1136,7 @@ def _score_and_rank_condition_prism(
     top_freq: int,
     top_prism: int,
     tie_break: Sequence[str] | None,
+    prism_mode: str = "legacy",
 ) -> tuple[pd.DataFrame, list, list]:
     """Deduplicate ``cand`` to one best-frequency row per clone, score PRISM, and rank both routes."""
     cand = (
@@ -1070,7 +1147,19 @@ def _score_and_rank_condition_prism(
     composite = percentile_rank_score(
         cand, terms, clone_col=clone_col, require_complete=True
     )
-    cand["prism_score"] = cand[clone_col].astype(str).map(composite)
+    raw_score = cand[clone_col].astype(str).map(composite)
+    if prism_mode == "promiscuity":
+        k_max = (
+            pd.to_numeric(cand.get("chain_promiscuity", 1), errors="coerce")
+            .fillna(1.0)
+            .clip(lower=1.0)
+        )
+        # Convert lower-is-better GEX rank in [0, 1] to higher-is-better S_GEX
+        # in [0, 1], deflate by max(1, k_alpha, k_beta), and map back to
+        # lower-is-better prism_score in [0, 1].
+        cand["prism_score"] = 1.0 - ((1.0 - raw_score) / k_max)
+    else:
+        cand["prism_score"] = raw_score
     tb_cols, tb_asc = _tie_break_sort(
         cand, DEFAULT_TIE_BREAK if tie_break is None else tie_break, clone_col
     )
@@ -1105,26 +1194,31 @@ def select_freq_prism_per_condition(
     rescue_target: int = 0,
     rescue_rank_col: str | None = None,
     tie_break: Sequence[str] | None = None,
+    prism_mode: str = "legacy",
+    donor_col: str | None = None,
 ) -> pd.DataFrame:
     """Per-condition ``top-K freq ∪ top-K PRISM`` selection (#193).
 
-    Faithful reproduction of the validated downstream recipe (selection_analysis
-    ``make_plots.py``), so it can be retired without changing the science. For
-    each condition: gate to ``freq > gate``; compute PRISM = mean percentile
-    rank of ``score_terms`` **within that condition's candidate set** (low =
-    best — exactly the downstream's per-condition ranking); then select the
-    ``top_freq`` clones by frequency UNION the ``top_prism`` clones by PRISM.
+    Supports two PRISM scoring modes:
 
-    ``score_terms`` defaults to :data:`PRISM_TERMS` (low ppost_alpha/beta, high
-    antigen_response_score, low naive_score). Optional coverage rescue: when a
-    condition has fewer than ``rescue_target`` gated clones, the best
-    sub-threshold clones by ``rescue_rank_col`` (descending) are added back.
+    - ``prism_mode="legacy"`` (default): faithful reproduction of the 4-term
+      PRISM recipe (low ``ppost_alpha``/``ppost_beta``, high
+      ``antigen_response_score``, low ``naive_score``) computed within each
+      condition's gated candidate set.
+    - ``prism_mode="promiscuity"``: zero-parameter PRISM-ified GEX ranking
+      ``1 - S_GEX / max(1, k_alpha, k_beta)``, where symmetric per-donor
+      pairing promiscuity ($k_\\alpha, k_\\beta$) is computed on the **full
+      unfiltered** ``feat`` table *before* frequency gating (so lower-count
+      partners remain visible), and ``S_GEX`` averages any GEX ``score_terms``
+      (defaulting to ``antigen_response_score`` + ``-naive_score``, or
+      ``Differentiated``).
 
-    Note: the ppost terms are ~0.9 |corr| with CDR3 length (longer CDR3 ->
-    lower Pgen/Ppost), inherent to any generation-probability score, so the
-    PRISM ppost axes partly rank on length, not just rarity. Raises (when
-    ``top_prism > 0``) if a PRISM score column is missing or entirely NaN, since
-    PRISM would otherwise pick nothing.
+    Optional coverage rescue: when a condition has fewer than ``rescue_target``
+    gated clones, the best sub-threshold clones by ``rescue_rank_col``
+    (descending) are added back.
+
+    Raises (when ``top_prism > 0``) if a PRISM score column is missing or
+    entirely NaN, since PRISM would otherwise pick nothing.
 
     Both route sorts use a deterministic, principled, NON-PRISM ``tie_break``
     (default :data:`DEFAULT_TIE_BREAK` — single-α > dual-α, then UMI coverage,
@@ -1142,12 +1236,18 @@ def select_freq_prism_per_condition(
     gate and was added back by coverage rescue — a low-confidence pick). A clone
     selected in multiple conditions appears once per condition.
     """
-    terms = score_terms or PRISM_TERMS
+    mode, terms = _resolve_prism_mode_and_terms(
+        feat, prism_mode=prism_mode, score_terms=score_terms
+    )
     if feat.empty or condition_col not in feat.columns:
         return pd.DataFrame(
             columns=[clone_col, condition_col, "selection_route",
                      "rank_within_route", "freq_rank", "prism_rank",
                      "prism_score", freq_col, "rescued"]
+        )
+    if mode == "promiscuity":
+        feat = _attach_full_repertoire_promiscuity(
+            feat, clone_col=clone_col, donor_col=donor_col
         )
     # Guard: PRISM requested but its score columns are unusable. With
     # require_complete scoring, an all-NaN or missing term means NO clone is
@@ -1212,6 +1312,7 @@ def select_freq_prism_per_condition(
             top_freq=top_freq,
             top_prism=top_prism,
             tie_break=tie_break,
+            prism_mode=mode,
         )
         freq_set, prism_set = set(top_f), set(top_p)
         f_rank = {c: i + 1 for i, c in enumerate(top_f)}
@@ -1343,6 +1444,8 @@ def prism_candidates(
     top_freq: int = 10,
     top_prism: int = 5,
     tie_break: Sequence[str] | None = None,
+    prism_mode: str = "legacy",
+    donor_col: str | None = None,
 ) -> pd.DataFrame:
     """Per-condition gated-candidate frame for the freq×PRISM selection plots.
 
@@ -1359,11 +1462,17 @@ def prism_candidates(
     and ``selection_route``. Empty when ``feat`` is empty or the condition
     column is absent.
     """
-    terms = score_terms or PRISM_TERMS
+    mode, terms = _resolve_prism_mode_and_terms(
+        feat, prism_mode=prism_mode, score_terms=score_terms
+    )
     if feat.empty or condition_col not in feat.columns:
         return pd.DataFrame(
             columns=[clone_col, condition_col, freq_col, "prism_score",
                      "selection_route"]
+        )
+    if mode == "promiscuity":
+        feat = _attach_full_repertoire_promiscuity(
+            feat, clone_col=clone_col, donor_col=donor_col
         )
     out_rows: list[dict] = []
     for cond, grp in feat.groupby(condition_col, observed=True):
@@ -1379,6 +1488,7 @@ def prism_candidates(
             top_freq=top_freq,
             top_prism=top_prism,
             tie_break=tie_break,
+            prism_mode=mode,
         )
         freq_set, prism_set = set(top_f), set(top_p)
         for _, row in cand.iterrows():
@@ -1414,6 +1524,8 @@ def freq_prism_grid(
     clone_col: str = "CDR3ab",
     score_terms: list[dict] | None = None,
     gate: float = 0.001,
+    prism_mode: str = "legacy",
+    donor_col: str | None = None,
 ) -> pd.DataFrame:
     """Sweep ``(top_freq, top_prism)`` and count total distinct clones (#207).
 
@@ -1442,6 +1554,8 @@ def freq_prism_grid(
                 gate=gate,
                 top_freq=int(nf),
                 top_prism=int(npr),
+                prism_mode=prism_mode,
+                donor_col=donor_col,
             )
             n = sel[clone_col].nunique() if not sel.empty else 0
             rows.append({"top_freq": int(nf), "top_prism": int(npr), "n_clones": int(n)})

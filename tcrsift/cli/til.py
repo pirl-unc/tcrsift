@@ -95,6 +95,16 @@ def add_til_prioritize_args(parser: argparse.ArgumentParser, *, context: str = "
         "when --signatures is not overridden; 'flat' gives equal turns from round 1.",
     )
     parser.add_argument(
+        "--prism-deflate",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Rank each GEX signature by its zero-parameter PRISM-ified score "
+        "(percentile / max(1, k_alpha, k_beta) for mean evidence, tail_p * k_max "
+        "for subset evidence) using per-donor pairing promiscuity computed on the "
+        "full paired repertoire before gating (default: enabled; pass "
+        "--no-prism-deflate for raw unadjusted signature ranking).",
+    )
+    parser.add_argument(
         "--call-multimers",
         action="store_true",
         default=False,
