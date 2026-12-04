@@ -322,8 +322,12 @@ def add_pairing_promiscuity(
     a = out[alpha_col].astype("string")
     b = out[beta_col].astype("string")
 
-    def _valid(s):
-        return s.notna() & (s.str.len() > 0) & (s.str.lower() != "nan")
+    def _valid(s: pd.Series) -> pd.Series:
+        present = s.notna().to_numpy(dtype=bool)
+        filled = s.fillna("")
+        nonempty = (filled.str.len() > 0).fillna(False).to_numpy(dtype=bool)
+        not_nan = (filled.str.lower() != "nan").fillna(False).to_numpy(dtype=bool)
+        return pd.Series(present & nonempty & not_nan, index=s.index, dtype=bool)
 
     valid_a = _valid(a)
     valid_b = _valid(b)
