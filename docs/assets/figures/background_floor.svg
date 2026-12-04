@@ -357,11 +357,11 @@ z
 " style="stroke: #1baf7a; stroke-width: 1.8"/>
     </defs>
     <g clip-path="url(#p591480dece)">
-     <use xlink:href="#mf7e5679ab9" x="62.598249" y="75.963861" style="fill: #1baf7a; stroke: #1baf7a; stroke-width: 1.8"/>
+     <use xlink:href="#mf7e5679ab9" x="62.598249" y="40.992698" style="fill: #1baf7a; stroke: #1baf7a; stroke-width: 1.8"/>
     </g>
    </g>
    <g id="text_20">
-    <text style="font-size: 8.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="70.598249" y="70.963861" transform="rotate(-0 70.598249 70.963861)">A: above floor</text>
+    <text style="font-size: 8.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="70.598249" y="35.992698" transform="rotate(-0 70.598249 35.992698)">A: above floor</text>
    </g>
    <g id="PathCollection_2">
     <defs>

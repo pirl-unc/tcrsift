@@ -37,13 +37,13 @@ Match V(D)J and expression records by exact barcode within sample. If no barcode
 
 Library quality control uses detected genes, total unique molecular identifiers (UMIs) and mitochondrial counts.
 
-### Filter ex vivo droplets {data-assay="fresh unpaired"}
+### Filter expression droplets {data-assay="fresh expansion paired unpaired"}
 
-The documented ex vivo bounds are 250–15,000 detected genes, 500–100,000 total UMIs and at most 8% mitochondrial transcripts per cell.
+The documented default bounds are 250–15,000 detected genes, 500–100,000 total UMIs and at most 8% mitochondrial transcripts per cell.
 
-### Filter expansion culture droplets {data-assay="expansion"}
+### Apply culture mitochondrial floor {data-assay="expansion"}
 
-The culture workflow also applies a 2% mitochondrial lower bound when mitochondrial genes are measured. Record the bounds used for each library.
+In addition to the bounds above, the expansion culture workflow applies a 2% mitochondrial lower bound when mitochondrial genes are measured to discard low-mitochondrial ambient droplets. Record the bounds used for each library.
 
 ### Assign lineage {data-assay="fresh expansion paired unpaired"}
 
@@ -157,7 +157,7 @@ The optional logistic method fits a ridge-regularized one-parameter model of sin
 
 Pair stimulated and control wells from the same donor. Evaluate count enrichment using a one-sided Fisher exact test on clone and other-cell counts across both wells. Apply Benjamini–Hochberg adjustment to testable clones with at least two total cells. Compute log2 fold change with a 0.5 pseudocount.
 
-Separately, subtract each clone’s control mean activation score from its stimulated mean. The documented default thresholds are adjusted P ≤ 0.1 and log2 fold change ≥ 1 for count enrichment, or paired expression change ≥ 0.5. Record which route supplied the evidence.
+Separately, normalize expression counts to 10,000 per cell, apply log1p and compute per-cell activation scores (such as AIM, AcuteActivation, Proliferation or effector cytokines) from within-stratum standardized gene expression, excluding receptor-segment genes. Subtract each clone’s control mean activation score from its stimulated mean. The documented default thresholds are adjusted P ≤ 0.1 and log2 fold change ≥ 1 for count enrichment, or paired expression change ≥ 0.5. Record which route and activation score supplied the evidence. [Signature definitions](api/signatures.md)
 
 ## Optional evidence {#optional-evidence}
 

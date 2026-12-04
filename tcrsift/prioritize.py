@@ -223,6 +223,7 @@ class PrioritizeConfig:
     auto_download: bool = False
     database_match: str = "strict_ab"
     round_robin_mode: str = "tiered"
+    prism_deflate: bool = True
     exclude_known_viral: bool = False
     exclude_known_mart1: bool = True
     exclude_trav12_2: bool = False
@@ -474,7 +475,7 @@ def signature_pass_mask(scores, signature, quantile=0.9, min_score=None, cutoff=
 def select_round_robin(clones, scores, signatures, max_clones=200, quantile=0.9,
                        min_score=None, cutoff="background", evidence="mean",
                        min_high_cells=5, min_high_fraction=0.0, max_subset_p=0.01,
-                       *, priority_signatures=None):
+                       *, priority_signatures=None, prism_deflate: bool = True):
     """Take one unseen clone per (signature, sample, lineage) list each round.
 
     One budget covers the entire run. Clone identity includes the donor;
@@ -484,6 +485,13 @@ def select_round_robin(clones, scores, signatures, max_clones=200, quantile=0.9,
     When ``priority_signatures`` is non-empty, those dedicated context
     signatures exhaust their qualifying lists first (Tier 1) before the
     remaining signatures backfill any leftover budget (Tier 2).
+    When ``prism_deflate`` is True (default), each qualifying signature list is
+    ranked by its zero-parameter PRISM-ified score:
+    ``signature_<S>_percentile / max(1, k_alpha, k_beta)`` for mean evidence
+    (and ``min(1, tail_p * max(1, k_alpha, k_beta))`` for subset evidence),
+    where ``k_alpha`` and ``k_beta`` are computed per donor on the full paired
+    repertoire before gating. Clones with unique αβ pairing (``chain_promiscuity
+    == 1``) retain their exact raw signature order.
     When the budget ends inside a round, each remaining turn goes to the
     signature, then the sample, with the fewest turns in that round.
     """
@@ -497,20 +505,84 @@ def select_round_robin(clones, scores, signatures, max_clones=200, quantile=0.9,
         result[col] = np.nan
     eligible = result[result.eligible_for_review]
     by_clone = dict(zip(zip(eligible.donor, eligible.CDR3ab), eligible.index))
+
+    # If prism_deflate is requested and scores lacks precomputed _prism_*
+    # columns, derive them on the fly from chain_exclusivity (or 1/chain_promiscuity
+    # fallback) on scores or clones (computed on the full donor repertoire).
+    scores_work = scores
+    excl_series: pd.Series | None = None
+    if prism_deflate:
+        for col_name in ("chain_exclusivity", "chain_promiscuity"):
+            if col_name not in scores_work.columns and col_name in result.columns:
+                col_map = (
+                    result[["donor", "CDR3ab", col_name]]
+                    .drop_duplicates(subset=["donor", "CDR3ab"], keep="first")
+                )
+                scores_work = scores_work.merge(
+                    col_map, on=["donor", "CDR3ab"], how="left"
+                )
+        if "chain_exclusivity" in scores_work.columns:
+            excl_series = (
+                pd.to_numeric(scores_work["chain_exclusivity"], errors="coerce")
+                .fillna(1.0)
+                .clip(lower=1e-12, upper=1.0)
+            )
+        elif "chain_promiscuity" in scores_work.columns:
+            k_max = (
+                pd.to_numeric(scores_work["chain_promiscuity"], errors="coerce")
+                .fillna(1.0)
+                .clip(lower=1.0)
+            )
+            excl_series = 1.0 / k_max
+
     lists = []
     for signature in signatures:
         col = f"signature_{signature}"
         for route in (("mean", "subset") if evidence == "either" else (evidence,)):
-            passing = scores[signature_pass_mask(
-                scores, signature, quantile, min_score, cutoff, route,
+            passing = scores_work[signature_pass_mask(
+                scores_work, signature, quantile, min_score, cutoff, route,
                 min_high_cells, min_high_fraction, max_subset_p,
             )]
+            if passing.empty:
+                continue
+            prism_mean_col = f"{col}_prism_percentile"
+            prism_sub_col = f"{col}_prism_tail_probability"
+            use_prism_mean = False
+            use_prism_sub = False
+            if prism_deflate and route == "mean":
+                if prism_mean_col in passing.columns:
+                    use_prism_mean = True
+                elif excl_series is not None and f"{col}_percentile" in passing.columns:
+                    passing = passing.copy()
+                    passing[prism_mean_col] = (
+                        passing[f"{col}_percentile"] * excl_series.loc[passing.index]
+                    )
+                    use_prism_mean = True
+            elif prism_deflate and route == "subset":
+                if prism_sub_col in passing.columns:
+                    use_prism_sub = True
+                elif excl_series is not None and f"{col}_subset_tail_probability" in passing.columns:
+                    passing = passing.copy()
+                    passing[prism_sub_col] = (
+                        passing[f"{col}_subset_tail_probability"] / excl_series.loc[passing.index]
+                    ).clip(upper=1.0)
+                    use_prism_sub = True
+
             for (donor, sample, lineage), group in passing.groupby(
                 ["donor", "sample", "lineage"], sort=True, observed=True,
             ):
-                sort_cols = ([col, "frequency", "cells", "CDR3ab"] if route == "mean" else
-                             [f"{col}_subset_tail_probability", f"{col}_high_fraction", "cells", "CDR3ab"])
-                ranked = group.sort_values(sort_cols, ascending=[route == "subset", False, False, True])
+                if route == "mean":
+                    if use_prism_mean:
+                        sort_cols = [prism_mean_col, col, "frequency", "cells", "CDR3ab"]
+                        sort_asc = [False, False, False, False, True]
+                    else:
+                        sort_cols = [col, "frequency", "cells", "CDR3ab"]
+                        sort_asc = [False, False, False, True]
+                else:
+                    tail_col = prism_sub_col if use_prism_sub else f"{col}_subset_tail_probability"
+                    sort_cols = [tail_col, f"{col}_high_fraction", "cells", "CDR3ab"]
+                    sort_asc = [True, False, False, True]
+                ranked = group.sort_values(sort_cols, ascending=sort_asc)
                 queue = deque((donor, row.CDR3ab, row_id) for row_id, row in ranked.iterrows()
                               if (donor, row.CDR3ab) in by_clone)
                 if queue:

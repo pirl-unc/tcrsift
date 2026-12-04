@@ -3,4 +3,4 @@ pulliam_blood,blood_tumor_default,1014,548,91,18,21,3,5,1,12,4
 pulliam_blood,blood_tumor_min1,1014,548,91,31,21,4,5,1,12,4
 pulliam_blood,blood_default,1014,548,91,16,21,2,5,1,12,4
 pulliam_blood,blood_tumor_excl_viral_strict,1014,548,91,18,21,3,5,1,12,4
-pulliam_blood,blood_tumor_excl_viral_partial,1014,548,91,17,21,3,5,1,12,4
+pulliam_blood,blood_tumor_excl_viral_partial,1014,548,91,16,21,3,5,1,12,4

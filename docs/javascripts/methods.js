@@ -55,6 +55,7 @@
     const features = [...form.elements.feature];
 
     function update() {
+      form.elements.origin.disabled = form.elements.assay.value !== "fresh";
       for (const input of features) {
         const section = sections.find(({heading}) => heading.dataset.feature === input.value);
         const assays = section.heading.dataset.assay?.split(" ");
@@ -95,8 +96,9 @@
     form.addEventListener("change", update);
     form.addEventListener("submit", event => event.preventDefault());
     form.querySelector("#methods-export").addEventListener("click", () => {
-      const selections = ["origin", "assay", "species"].map(field =>
-        form.elements[field].selectedOptions[0].textContent.trim());
+      const selections = ["origin", "assay", "species"]
+        .filter(field => !form.elements[field].disabled)
+        .map(field => form.elements[field].selectedOptions[0].textContent.trim());
       const active = features.filter(i => i.checked && !i.disabled)
         .map(i => i.parentElement.textContent.trim());
       const base = document.querySelector("link[rel='canonical']")?.href || location.href;
@@ -110,7 +112,10 @@
       const href = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = href;
-      a.download = "tcrsift-methods-" + form.elements.origin.value + "-" + form.elements.assay.value + ".md";
+      const suffix = form.elements.origin.disabled
+        ? form.elements.assay.value
+        : form.elements.origin.value + "-" + form.elements.assay.value;
+      a.download = "tcrsift-methods-" + suffix + ".md";
       document.body.append(a);
       a.click();
       a.remove();

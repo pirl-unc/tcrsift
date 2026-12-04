@@ -84,8 +84,9 @@ def background_floor():
     ax2.plot(sizes, [floors[n] for n in sizes], color=INK2, lw=2, marker="o", ms=4,
              label="background floor (99th pct.)")
     ax2.fill_between(sizes, [floors[n] for n in sizes], -0.2, color=GRID, lw=0)
-    examples = [(2, 1.05, True, "A"), (5, 0.42, False, "B"), (20, 0.42, True, "C"), (60, 0.08, False, "D")]
-    for n, mean, passes, tag in examples:
+    examples = [(2, 1.30, "A"), (5, 0.42, "B"), (20, 0.42, "C"), (60, 0.08, "D")]
+    for n, mean, tag in examples:
+        passes = mean > floors[n]
         ax2.scatter([n], [mean], s=70, color=AQUA if passes else SURFACE,
                     edgecolor=AQUA if passes else INK2, linewidth=1.8, zorder=3)
         ax2.annotate(f"{tag}: {'above' if passes else 'below'} floor", (n, mean),

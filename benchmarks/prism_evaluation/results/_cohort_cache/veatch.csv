@@ -1,0 +1,23 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,TumorReactive,core,28,646,0.78,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,AcuteActivation,core,28,646,0.6168,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,AIM,core,28,646,0.6466,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,AIMBroad,core,28,646,0.4311,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Differentiated,core,28,646,0.5211,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,AntigenExperienced,core,28,646,0.5287,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Cytolytic,core,28,646,0.5512,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,CirculatingMemory,core,28,646,0.3552,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Proliferation,core,28,646,0.6331,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Duhen_CD39_CD103,published,28,646,0.7254,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,VanDerLeun_TRT,published,28,646,0.7702,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,MANAscore,published,28,646,0.7487,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Hanada_CD8,published,28,646,0.6409,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Meng_TR30,published,28,646,0.7462,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Oliveira_TumorSpecific,published,28,646,0.6935,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,TRTpred,published,28,646,0.7604,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,NeoTCR8,published,28,646,0.6737,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,NeoTCR4,published,28,646,0.764,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,NeoTCR_PBL,published,28,646,0.6386,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,PRISM_legacy_4term,prism,28,646,0.5928,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,PRISM_ppost_only,prism,28,646,0.566,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,clone_size,baseline,28,646,0.6207,,,,,,,False

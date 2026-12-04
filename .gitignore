@@ -164,3 +164,6 @@ cython_debug/
 
 # Claude Code local session/runtime artifacts (scheduled task locks, etc.)
 .claude/
+
+# Derived high-DPI PNG copies of whitepaper SVGs (regenerated via scripts/whitepaper/export_pngs.py)
+docs/assets/whitepaper/figures/png/

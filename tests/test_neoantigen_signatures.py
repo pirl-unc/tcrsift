@@ -64,7 +64,19 @@ class TestNeoantigenConstants:
 class TestRegistryStructure:
     def test_registry_records_method_units_citation(self):
         reg = sm.NEOANTIGEN_SIGNATURES
-        assert set(reg) == {"MANAscore", "NeoTCR8", "NeoTCR4", "NeoTCR_PBL"}
+        expected = {
+            "MANAscore",
+            "NeoTCR8",
+            "NeoTCR4",
+            "NeoTCR_PBL",
+            "Duhen_CD39_CD103",
+            "VanDerLeun_TRT",
+            "Hanada_CD8",
+            "Oliveira_TumorSpecific",
+            "Meng_TR30",
+            "TRTpred",
+        }
+        assert set(reg) == expected
         assert reg["MANAscore"].method == "weighted_z"
         assert reg["MANAscore"].units == "log1p"
         assert "39900903" in reg["MANAscore"].citation  # PMID
@@ -76,6 +88,28 @@ class TestRegistryStructure:
         assert reg["NeoTCR_PBL"].method == "geneset_enrichment"
         assert reg["NeoTCR_PBL"].units == "log1p"
         assert "38039963" in reg["NeoTCR_PBL"].citation
+        assert reg["Duhen_CD39_CD103"].genes_up == ("ENTPD1", "ITGAE")
+        assert "30006565" in reg["Duhen_CD39_CD103"].citation
+        assert len(reg["VanDerLeun_TRT"].genes_up) == 9
+        assert "32024970" in reg["VanDerLeun_TRT"].citation
+        assert len(reg["Hanada_CD8"].genes_up) == 27
+        assert len(reg["Hanada_CD8"].genes_down) == 5
+        assert "35452604" in reg["Hanada_CD8"].citation
+        assert len(reg["Oliveira_TumorSpecific"].genes_up) == 72
+        assert len(reg["Oliveira_TumorSpecific"].genes_down) == 26
+        assert "34290406" in reg["Oliveira_TumorSpecific"].citation
+        assert len(reg["Meng_TR30"].genes_up) == 30
+        assert reg["Meng_TR30"].method == "geneset_enrichment"
+        assert "37967201" in reg["Meng_TR30"].citation
+        assert len(reg["TRTpred"].genes_up) == 90
+        assert len(reg["TRTpred"].genes_down) == 89
+        assert "38714897" in reg["TRTpred"].citation
+        # Anti-leakage guard (#144) and deduplication across all published sets.
+        for name, sig in reg.items():
+            assert len(sig.genes_up) == len(set(sig.genes_up)), name
+            assert len(sig.genes_down) == len(set(sig.genes_down)), name
+            assert not (set(sig.genes_up) & set(sig.genes_down)), name
+            assert not [g for g in sig.all_genes if sm.is_receptor_gene(g)], name
 
     def test_signature_defaults_backward_compatible(self):
         # Pre-existing signatures stay plain zscore/log1p (no behaviour change).

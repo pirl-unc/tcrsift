@@ -1,7 +1,7 @@
 {
-  "tcrsift_version": "3.40.1",
+  "tcrsift_version": "3.44.14",
   "vdjdb_release": "vdjdb-2026-11-06",
-  "elapsed_seconds": 505.7,
+  "elapsed_seconds": 38.0,
   "ground_truth_provenance": {
     "pulliam_blood": {
       "study": "Pulliam et al., Cell Reports Medicine 2024 (PMID:38340723)",
@@ -119,7 +119,7 @@
         "retained_cells": 1014,
         "total_clones": 548,
         "expanded_ge2": 91,
-        "shortlisted": 17,
+        "shortlisted": 16,
         "mcpyv_total_ge2": 21,
         "mcpyv_shortlisted": 3,
         "control_viral_total_ge2": 5,

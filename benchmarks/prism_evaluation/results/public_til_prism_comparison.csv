@@ -1,0 +1,61 @@
+cohort,cohort_label,n_clones,n_positive,n_negative,frac_promiscuous_gt1,method_id,method,auroc
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,ppost_only,"-Ppost(alpha, beta) legacy",0.4823
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,legacy_prism3,Legacy PRISM-3 (-Ppost a/b + AcuteActivation),0.5499
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,legacy_prism4_proxy,Legacy PRISM-4 proxy (+ Differentiated),0.5845
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,TumorReactive_raw,TumorReactive (raw),0.777
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,TumorReactive_legacy_ppost,"TumorReactive + legacy -Ppost(a,b)",0.6606
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,TumorReactive_prism,"TumorReactive / max(k_a, k_b) [PRISM modifier]",0.777
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,NeoTCR8_raw,NeoTCR8 (raw),0.733
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,NeoTCR8_prism,"NeoTCR8 / max(k_a, k_b) [PRISM modifier]",0.733
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,MANAscore_raw,MANAscore (raw),0.6899
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,MANAscore_prism,"MANAscore / max(k_a, k_b) [PRISM modifier]",0.6899
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,AcuteActivation_raw,AcuteActivation (raw),0.6122
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,AcuteActivation_prism,"AcuteActivation / max(k_a, k_b) [PRISM modifier]",0.6122
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,Differentiated_raw,Differentiated (raw),0.6215
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,Differentiated_prism,"Differentiated / max(k_a, k_b) [PRISM modifier]",0.6215
+chiffelle_melanoma,Chiffelle Melanoma (TR vs NTR),166,72,94,0.0,clone_size,Clone size,0.4899
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,ppost_only,"-Ppost(alpha, beta) legacy",0.5983
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,legacy_prism3,Legacy PRISM-3 (-Ppost a/b + AcuteActivation),0.703
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,legacy_prism4_proxy,Legacy PRISM-4 proxy (+ Differentiated),0.6709
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,TumorReactive_raw,TumorReactive (raw),0.6923
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,TumorReactive_legacy_ppost,"TumorReactive + legacy -Ppost(a,b)",0.6795
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,TumorReactive_prism,"TumorReactive / max(k_a, k_b) [PRISM modifier]",0.6923
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,NeoTCR8_raw,NeoTCR8 (raw),0.6026
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,NeoTCR8_prism,"NeoTCR8 / max(k_a, k_b) [PRISM modifier]",0.6026
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,MANAscore_raw,MANAscore (raw),0.7821
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,MANAscore_prism,"MANAscore / max(k_a, k_b) [PRISM modifier]",0.7821
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,AcuteActivation_raw,AcuteActivation (raw),0.7179
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,AcuteActivation_prism,"AcuteActivation / max(k_a, k_b) [PRISM modifier]",0.7179
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,Differentiated_raw,Differentiated (raw),0.5726
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,Differentiated_prism,"Differentiated / max(k_a, k_b) [PRISM modifier]",0.5726
+caushi_tumor,Caushi NSCLC Tumor (MANA vs viral),31,18,13,0.0,clone_size,Clone size,0.453
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,ppost_only,"-Ppost(alpha, beta) legacy",0.4823
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,legacy_prism3,Legacy PRISM-3 (-Ppost a/b + AcuteActivation),0.5854
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,legacy_prism4_proxy,Legacy PRISM-4 proxy (+ Differentiated),0.5625
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,TumorReactive_raw,TumorReactive (raw),0.7771
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,TumorReactive_legacy_ppost,"TumorReactive + legacy -Ppost(a,b)",0.6365
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,TumorReactive_prism,"TumorReactive / max(k_a, k_b) [PRISM modifier]",0.7854
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,NeoTCR8_raw,NeoTCR8 (raw),0.7
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,NeoTCR8_prism,"NeoTCR8 / max(k_a, k_b) [PRISM modifier]",0.7063
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,MANAscore_raw,MANAscore (raw),0.7271
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,MANAscore_prism,"MANAscore / max(k_a, k_b) [PRISM modifier]",0.7292
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,AcuteActivation_raw,AcuteActivation (raw),0.6958
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,AcuteActivation_prism,"AcuteActivation / max(k_a, k_b) [PRISM modifier]",0.6979
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,Differentiated_raw,Differentiated (raw),0.5813
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,Differentiated_prism,"Differentiated / max(k_a, k_b) [PRISM modifier]",0.5969
+caushi_other,Caushi NSCLC Other Tissue (MANA vs viral),46,16,30,0.0435,clone_size,Clone size,0.4917
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,ppost_only,"-Ppost(alpha, beta) legacy",0.0938
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,legacy_prism3,Legacy PRISM-3 (-Ppost a/b + AcuteActivation),0.3125
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,legacy_prism4_proxy,Legacy PRISM-4 proxy (+ Differentiated),0.375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,TumorReactive_raw,TumorReactive (raw),0.4375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,TumorReactive_legacy_ppost,"TumorReactive + legacy -Ppost(a,b)",0.3125
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,TumorReactive_prism,"TumorReactive / max(k_a, k_b) [PRISM modifier]",0.4375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,NeoTCR8_raw,NeoTCR8 (raw),0.25
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,NeoTCR8_prism,"NeoTCR8 / max(k_a, k_b) [PRISM modifier]",0.25
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,MANAscore_raw,MANAscore (raw),0.375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,MANAscore_prism,"MANAscore / max(k_a, k_b) [PRISM modifier]",0.375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,AcuteActivation_raw,AcuteActivation (raw),0.4375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,AcuteActivation_prism,"AcuteActivation / max(k_a, k_b) [PRISM modifier]",0.4375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,Differentiated_raw,Differentiated (raw),0.4375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,Differentiated_prism,"Differentiated / max(k_a, k_b) [PRISM modifier]",0.4375
+pulliam_mcc,Pulliam MCC TIL (MCPyV vs viral),10,8,2,0.0,clone_size,Clone size,0.4062

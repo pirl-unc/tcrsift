@@ -1,0 +1,23 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+caushi_lung,Caushi Lung,chronic_til,TumorReactive,core,18,13,0.6923,0.6624,-0.0299,0.6624,-0.0299,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,AcuteActivation,core,18,13,0.7179,0.7265,0.0085,0.7265,0.0085,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,AIM,core,18,13,0.8611,0.844,-0.0171,0.8697,0.0085,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,AIMBroad,core,18,13,0.7051,0.6538,-0.0513,0.594,-0.1111,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Differentiated,core,18,13,0.5726,0.5855,0.0128,0.5085,-0.0641,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,AntigenExperienced,core,18,13,0.5769,0.5855,0.0085,0.5556,-0.0214,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Cytolytic,core,18,13,0.4872,0.5256,0.0385,0.5128,0.0256,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,CirculatingMemory,core,18,13,0.1282,0.1838,0.0556,0.2949,0.1667,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Proliferation,core,18,13,0.344,0.5021,0.1581,0.4765,0.1325,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Duhen_CD39_CD103,published,18,13,0.547,0.5513,0.0043,0.5556,0.0085,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,VanDerLeun_TRT,published,18,13,0.7179,0.7009,-0.0171,0.688,-0.0299,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,MANAscore,published,18,13,0.7821,0.765,-0.0171,0.7436,-0.0385,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Hanada_CD8,published,18,13,0.7479,0.7265,-0.0214,0.6838,-0.0641,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Meng_TR30,published,18,13,0.7179,0.6923,-0.0256,0.6923,-0.0256,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Oliveira_TumorSpecific,published,18,13,0.6923,0.6709,-0.0214,0.6239,-0.0684,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,TRTpred,published,18,13,0.7564,0.7393,-0.0171,0.7051,-0.0513,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,NeoTCR8,published,18,13,0.6026,0.5684,-0.0342,0.5427,-0.0598,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,NeoTCR4,published,18,13,0.7949,0.7692,-0.0256,0.7094,-0.0855,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,NeoTCR_PBL,published,18,13,0.4145,0.3974,-0.0171,0.4017,-0.0128,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,PRISM_legacy_4term,prism,18,13,0.6068,,,,,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,PRISM_ppost_only,prism,18,13,0.562,,,,,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,clone_size,baseline,18,13,0.453,,,,,0.3548,0.9313,True

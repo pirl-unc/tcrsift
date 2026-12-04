@@ -70,10 +70,12 @@ markdown_extensions:
 extra_javascript:
   - javascripts/mathjax.js
   - javascripts/methods.js
+  - javascripts/whitepaper.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
 extra_css:
   - stylesheets/methods.css
+  - stylesheets/whitepaper.css
 
 nav:
   - Home: index.md
@@ -90,6 +92,7 @@ nav:
     - Infectious Disease & Blood: benchmarks-infectious.md
     - Blood-Tumor, Post-ACT & CD4+ TIL: benchmarks-blood-cd4.md
     - Murine Models (--species mouse): benchmarks-mouse.md
+    - PRISM Evaluation & Modifier: prism-evaluation.md
   - Workflows:
     - Culture Pipeline: user-guide/pipeline.md
     - Filtering Strategies: user-guide/filtering.md

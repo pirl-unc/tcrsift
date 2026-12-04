@@ -2094,18 +2094,25 @@ def run_codon_opt_vs_dnachisel(inf_work_dir: Path, cache_dir: Path) -> list[dict
 
 
 def main() -> None:
+    from benchmarks.cohorts import suite_data_dir, suite_work_dir
+    from tcrsift.datacache import resolve_cache_dir
+
+    bench_env_bin = Path("/tmp/tcrsift-bench-env/bin")
+    default_thimble = bench_env_bin / "thimble" if (bench_env_bin / "thimble").exists() else Path(sys.executable).parent / "thimble"
+    default_tcrdist_py = bench_env_bin / "python" if (bench_env_bin / "python").exists() else Path(sys.executable)
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--til-data-dir", type=Path, default=Path("/tmp/tcrsift_bench_til"))
-    parser.add_argument("--til-work-dir", type=Path, default=Path("/tmp/tcrsift_bench_til_runs"))
-    parser.add_argument("--inf-data-dir", type=Path, default=Path("/tmp/tcrsift_bench_inf"))
-    parser.add_argument("--inf-work-dir", type=Path, default=Path("/tmp/tcrsift_bench_inf_runs"))
-    parser.add_argument("--blood-cd4-data-dir", type=Path, default=Path("/tmp/tcrsift_bench_blood_cd4"))
-    parser.add_argument("--blood-cd4-work-dir", type=Path, default=Path("/tmp/tcrsift_bench_blood_cd4/runs"))
-    parser.add_argument("--mouse-data-dir", type=Path, default=Path("/tmp/tcrsift_bench_mouse"))
-    parser.add_argument("--mouse-work-dir", type=Path, default=Path("/tmp/tcrsift_bench_mouse/runs"))
-    parser.add_argument("--cache-dir", type=Path, default=Path("/tmp/tcrsift_cache_vdjdb_germline"))
-    parser.add_argument("--thimble-bin", type=Path, default=Path("/tmp/h2h_venv/bin/thimble"))
-    parser.add_argument("--tcrdist-python", type=Path, default=Path("/tmp/tcrdist_env/bin/python"))
+    parser.add_argument("--til-data-dir", type=Path, default=suite_data_dir("public_til"))
+    parser.add_argument("--til-work-dir", type=Path, default=suite_work_dir("public_til"))
+    parser.add_argument("--inf-data-dir", type=Path, default=suite_data_dir("public_infectious"))
+    parser.add_argument("--inf-work-dir", type=Path, default=suite_work_dir("public_infectious"))
+    parser.add_argument("--blood-cd4-data-dir", type=Path, default=suite_data_dir("public_blood_cd4"))
+    parser.add_argument("--blood-cd4-work-dir", type=Path, default=suite_work_dir("public_blood_cd4"))
+    parser.add_argument("--mouse-data-dir", type=Path, default=suite_data_dir("public_mouse"))
+    parser.add_argument("--mouse-work-dir", type=Path, default=suite_work_dir("public_mouse"))
+    parser.add_argument("--cache-dir", type=Path, default=resolve_cache_dir())
+    parser.add_argument("--thimble-bin", type=Path, default=default_thimble)
+    parser.add_argument("--tcrdist-python", type=Path, default=default_tcrdist_py)
     parser.add_argument("--stage", choices=("all", "1", "2", "3", "4", "5", "6"), default="all")
     args = parser.parse_args()
 

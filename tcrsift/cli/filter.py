@@ -224,16 +224,38 @@ def cmd_select(args):
                 "feature table.",
                 hint="It must be present in --clone-scores or the long table.",
             )
+        prism_mode = getattr(args, "prism_mode", "legacy") or "legacy"
+        prism_terms = None
+        raw_sigs = getattr(args, "prism_signatures", None)
+        if raw_sigs:
+            prism_terms = []
+            for item in raw_sigs.split(","):
+                item = item.strip()
+                if not item:
+                    continue
+                if ":" in item:
+                    col_name, direction = item.rsplit(":", 1)
+                    col_name, direction = col_name.strip(), direction.strip().lower()
+                else:
+                    col_name, direction = item, "high"
+                if direction not in ("high", "low"):
+                    raise TCRsiftValidationError(
+                        f"--prism-signatures direction must be 'high' or 'low'; got {item!r}",
+                        hint="Use 'col' (high) or 'col:high'/'col:low'.",
+                    )
+                prism_terms.append({"col": col_name, "direction": direction, "weight": 1.0})
         sel = select_freq_prism_per_condition(
             feat,
             condition_col=cond_col,
             freq_col="frequency",
+            score_terms=prism_terms,
             gate=args.gate,
             top_freq=args.top_freq,
             top_prism=args.top_prism,
             tie_break=tie_break,
             rescue_target=rescue_target,
             rescue_rank_col=rescue_rank_col,
+            prism_mode=prism_mode,
         )
         if rescue_target > 0 and "rescued" in sel.columns:
             n_rescued = int(sel["rescued"].sum())
@@ -256,10 +278,12 @@ def cmd_select(args):
                 feat,
                 condition_col=cond_col,
                 freq_col="frequency",
+                score_terms=prism_terms,
                 gate=args.gate,
                 top_freq=args.top_freq,
                 top_prism=args.top_prism,
                 tie_break=tie_break,
+                prism_mode=prism_mode,
             )
             scatter_png = Path(args.output).with_name("freq_prism_scatter.png")
             if plot_freq_prism_scatter(
@@ -278,7 +302,12 @@ def cmd_select(args):
             from ..selection import freq_prism_grid
 
             grid = freq_prism_grid(
-                feat, condition_col=cond_col, freq_col="frequency", gate=args.gate
+                feat,
+                condition_col=cond_col,
+                freq_col="frequency",
+                score_terms=prism_terms,
+                gate=args.gate,
+                prism_mode=prism_mode,
             )
             grid_csv = Path(args.output).with_name("freq_prism_grid.csv")
             grid.to_csv(grid_csv, index=False)
@@ -555,6 +584,21 @@ def register_select(subparsers) -> None:
         action="store_true",
         help="Per-condition top-K freq ∪ top-K PRISM recipe (needs --clone-scores), "
         "matching the validated selection_analysis (#193)",
+    )
+    p_select.add_argument(
+        "--prism-mode",
+        choices=("legacy", "promiscuity"),
+        default="legacy",
+        help="PRISM scoring mode: 'legacy' (default, standalone 4-term Ppost+GEX "
+        "PRISM) or 'promiscuity' (zero-parameter abundance-weighted "
+        "S_GEX * min(w_ab/w_a, w_ab/w_b) computed per donor on the full unfiltered "
+        "table before gating).",
+    )
+    p_select.add_argument(
+        "--prism-signatures",
+        help="Comma-separated GEX score column(s) for --prism (e.g. 'Differentiated' "
+        "or 'antigen_response_score:high,naive_score:low'). Defaults to PRISM_TERMS "
+        "in legacy mode or GEX-only terms in promiscuity mode.",
     )
     p_select.add_argument(
         "--condition-col",

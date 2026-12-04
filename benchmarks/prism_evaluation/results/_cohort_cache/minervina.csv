@@ -1,0 +1,23 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+minervina_vax_recall,Minervina Vax Recall,acute_recall,TumorReactive,core,46,603,0.7351,0.6949,-0.0401,0.6998,-0.0352,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,AcuteActivation,core,46,603,0.6367,0.6323,-0.0044,0.6378,0.0011,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,AIM,core,46,603,0.5433,0.55,0.0067,0.5642,0.0208,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,AIMBroad,core,46,603,0.5908,0.5919,0.0011,0.5981,0.0074,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Differentiated,core,46,603,0.6303,0.6349,0.0046,0.6324,0.0021,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,AntigenExperienced,core,46,603,0.523,0.5439,0.0209,0.5507,0.0277,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Cytolytic,core,46,603,0.6138,0.6172,0.0033,0.6173,0.0035,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,CirculatingMemory,core,46,603,0.3405,0.3875,0.047,0.3995,0.059,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Proliferation,core,46,603,0.6185,0.6156,-0.0029,0.6329,0.0144,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Duhen_CD39_CD103,published,46,603,0.6305,0.6319,0.0015,0.6375,0.007,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,VanDerLeun_TRT,published,46,603,0.6739,0.6379,-0.036,0.6395,-0.0344,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,MANAscore,published,46,603,0.7776,0.7344,-0.0433,0.7341,-0.0435,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Hanada_CD8,published,46,603,0.8481,0.7891,-0.059,0.7866,-0.0614,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Meng_TR30,published,46,603,0.8846,0.8102,-0.0745,0.8101,-0.0746,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Oliveira_TumorSpecific,published,46,603,0.8942,0.8176,-0.0766,0.8146,-0.0796,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,TRTpred,published,46,603,0.8351,0.7789,-0.0562,0.7755,-0.0596,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,NeoTCR8,published,46,603,0.8465,0.788,-0.0585,0.7874,-0.0591,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,NeoTCR4,published,46,603,0.8173,0.7671,-0.0502,0.7667,-0.0506,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,NeoTCR_PBL,published,46,603,0.808,0.7745,-0.0336,0.7801,-0.0279,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,PRISM_legacy_4term,prism,46,603,0.6612,,,,,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,PRISM_ppost_only,prism,46,603,0.4882,,,,,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,clone_size,baseline,46,603,0.5635,,,,,0.3374,0.8336,True

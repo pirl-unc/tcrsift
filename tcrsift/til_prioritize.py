@@ -61,8 +61,14 @@ def _score_within_samples(adata, name: str) -> np.ndarray:
     from .signature_methods import NEOANTIGEN_SIGNATURES, score_by_name
 
     sp = getattr(adata, "uns", {}).get("species", "human")
+    is_broad_published = (
+        name in NEOANTIGEN_SIGNATURES
+        and len(NEOANTIGEN_SIGNATURES[name].all_genes) >= 15
+    )
     missing_policy = (
-        "warn" if (sp == "mouse" and name in NEOANTIGEN_SIGNATURES) else "error"
+        "warn"
+        if (name in NEOANTIGEN_SIGNATURES and (sp == "mouse" or is_broad_published))
+        else "error"
     )
     scores = np.full(adata.n_obs, np.nan, dtype=float)
     for (_, lineage), positions in adata.obs.groupby(["sample", "lineage"], observed=True).indices.items():
@@ -324,6 +330,47 @@ def run_til_prioritize(
         build_clone_sample_long,
         min_umi=args.min_vdj_umis,
     )
+    # Compute symmetric α/β pairing promiscuity and abundance-weighted chain
+    # exclusivity per donor on the FULL paired clonotype repertoire BEFORE any
+    # abundance/frequency/eligibility filtering so a public chain's lower-count
+    # partners remain visible while 1-cell droplet doublets never penalize large
+    # expanded clones.
+    clonotypes = add_pairing_promiscuity(clonotypes, group_col="donor", weight_col="cell_count")
+    prom_cols = [
+        c for c in (
+            "alpha_beta_promiscuity",
+            "beta_alpha_promiscuity",
+            "chain_promiscuity",
+            "alpha_exclusivity",
+            "beta_exclusivity",
+            "chain_exclusivity",
+        )
+        if c in clonotypes.columns
+    ]
+    if prom_cols:
+        clone_sample = clone_sample.merge(
+            clonotypes[["donor", "CDR3ab", *prom_cols]].drop_duplicates(
+                subset=["donor", "CDR3ab"], keep="first"
+            ),
+            on=["donor", "CDR3ab"],
+            how="left",
+            validate="many_to_one",
+        )
+        clone_sample["chain_promiscuity"] = (
+            pd.to_numeric(clone_sample["chain_promiscuity"], errors="coerce")
+            .fillna(1)
+            .clip(lower=1)
+            .astype(int)
+        )
+        clone_sample["chain_exclusivity"] = (
+            pd.to_numeric(clone_sample["chain_exclusivity"], errors="coerce")
+            .fillna(1.0)
+            .clip(lower=0.0, upper=1.0)
+            .astype(float)
+        )
+    else:
+        clone_sample["chain_promiscuity"] = 1
+        clone_sample["chain_exclusivity"] = 1.0
 
     # score_genes expects log-normalized expression. Using a copy preserves the
     # raw-count matrix used by the rest of the workflow.
@@ -353,6 +400,12 @@ def run_til_prioritize(
         validate="one_to_one",
     )
     signature_percentile_cols = []
+    signature_prism_percentile_cols = []
+    excl_sample = (
+        pd.to_numeric(clone_sample["chain_exclusivity"], errors="coerce")
+        .fillna(1.0)
+        .clip(lower=1e-12, upper=1.0)
+    )
     for col in signature_cols:
         percentile_col = f"{col}_percentile"
         clone_sample[percentile_col] = clone_sample.groupby(
@@ -360,12 +413,21 @@ def run_til_prioritize(
             observed=True,
         )[col].rank(method="average", pct=True)
         signature_percentile_cols.append(percentile_col)
+        prism_pct_col = f"{col}_prism_percentile"
+        clone_sample[prism_pct_col] = clone_sample[percentile_col] * excl_sample
+        signature_prism_percentile_cols.append(prism_pct_col)
     if args.signature_cutoff == "background":
         clone_sample, calibration = calibrate_signature_background(
             clone_sample, per_cell_scores, names, quantile=args.signature_background_quantile,
             draws=args.signature_background_draws, seed=args.signature_background_seed,
             high_quantile=args.signature_high_quantile,
         )
+        for col in signature_cols:
+            sub_col = f"{col}_subset_tail_probability"
+            if sub_col in clone_sample.columns:
+                clone_sample[f"{col}_prism_tail_probability"] = (
+                    clone_sample[sub_col] / excl_sample
+                ).clip(upper=1.0)
         calibration.to_csv(args.output_dir / "signature_background.csv", index=False)
     else:
         # A rerun in the same output directory must not leave a previous run's
@@ -392,7 +454,7 @@ def run_til_prioritize(
     # the long table above shows which sample supplied it.
     signature_max = (
         clone_sample.groupby(["donor", "CDR3ab"], observed=True)[
-            [*signature_cols, *signature_percentile_cols, *pass_cols, *evidence_cols]
+            [*signature_cols, *signature_percentile_cols, *signature_prism_percentile_cols, *pass_cols, *evidence_cols]
         ]
         .max()
         .add_suffix("_max")
@@ -407,7 +469,6 @@ def run_til_prioritize(
 
     clonotypes = add_pgen_ppost(clonotypes, backend="kmer", species=resolved_species)
     clonotypes = add_paired_ppost(clonotypes)
-    clonotypes = add_pairing_promiscuity(clonotypes)
     cache_dir = getattr(args, "cache_dir", None)
     auto_dl = bool(getattr(args, "auto_download", False))
     vdjdb_path = args.vdjdb or ensure_cached("vdjdb", cache_dir, auto_download=auto_dl)
@@ -589,6 +650,7 @@ def run_til_prioritize(
         args.min_signature_score, args.signature_cutoff,
         evidence, args.min_signature_high_cells, args.min_signature_high_fraction, args.signature_subset_pvalue,
         priority_signatures=priority_sigs or None,
+        prism_deflate=bool(args.prism_deflate),
     )
     candidates = clonotypes[clonotypes["selected_for_review"]].copy()
 
@@ -766,6 +828,7 @@ def run_til_prioritize(
         "resolved_signatures": names,
         "priority_signatures": priority_sigs,
         "round_robin_mode": args.round_robin_mode,
+        "prism_deflate": bool(args.prism_deflate),
         "database_match": args.database_match,
         "signature_lineages": SIGNATURE_LINEAGE,
         "cell_filters": cell_filters, "sample_cell_counts": sample_counts,
