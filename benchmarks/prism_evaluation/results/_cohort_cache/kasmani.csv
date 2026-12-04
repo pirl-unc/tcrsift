@@ -1,0 +1,23 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,TumorReactive,core,59,75,0.9666,0.4913,-0.4753,0.5157,-0.4508,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,AcuteActivation,core,59,75,0.9689,0.525,-0.444,0.5642,-0.4047,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,AIM,core,59,75,0.9738,0.5081,-0.4656,0.5603,-0.4134,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,AIMBroad,core,59,75,0.8814,0.5051,-0.3763,0.5485,-0.3329,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Differentiated,core,59,75,0.5092,0.4267,-0.0825,0.4072,-0.1019,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,AntigenExperienced,core,59,75,0.2696,0.3973,0.1277,0.3489,0.0793,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Cytolytic,core,59,75,0.4805,0.4063,-0.0741,0.3901,-0.0904,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,CirculatingMemory,core,59,75,0.1512,0.3754,0.2242,0.301,0.1498,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Proliferation,core,59,75,0.6388,0.4656,-0.1731,0.4419,-0.1968,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Duhen_CD39_CD103,published,59,75,0.7537,0.4621,-0.2915,0.4733,-0.2803,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,VanDerLeun_TRT,published,59,75,0.9975,0.5336,-0.464,0.5903,-0.4072,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,MANAscore,published,59,75,0.9199,0.5223,-0.3976,0.5705,-0.3494,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Hanada_CD8,published,59,75,0.9392,0.4841,-0.4551,0.5191,-0.4201,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Meng_TR30,published,59,75,0.9977,0.5058,-0.492,0.5388,-0.459,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Oliveira_TumorSpecific,published,59,75,0.9401,0.4635,-0.4766,0.4793,-0.4608,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,TRTpred,published,59,75,0.9916,0.5864,-0.4052,0.6567,-0.3349,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,NeoTCR8,published,59,75,0.56,0.4294,-0.1306,0.4102,-0.1498,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,NeoTCR4,published,59,75,0.9679,0.4768,-0.4911,0.5003,-0.4676,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,NeoTCR_PBL,published,59,75,0.289,0.4034,0.1144,0.3516,0.0626,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,PRISM_legacy_4term,prism,59,75,0.7497,,,,,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,PRISM_ppost_only,prism,59,75,0.3899,,,,,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,clone_size,baseline,59,75,0.1256,,,,,0.8806,0.319,True

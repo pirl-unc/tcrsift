@@ -100,14 +100,14 @@ class TestPrismDeflateScores:
         assert (out["TumorReactive_prism"] > 0).all()
 
     def test_full_repertoire_promiscuity_survives_frequency_gating(self):
-        # Full donor repertoire has A_PUB paired with 4 distinct betas, 3 of
-        # which are below the frequency gate. Gated table only contains A_PUB_B1
-        # and private clone A_PRIV_B9.
+        # Full donor repertoire has A_PUB paired with 4 comparable β partners,
+        # 3 of which sit just below the frequency gate. Gated table only
+        # contains A_PUB_B1 and private clone A_PRIV_B9.
         full = pd.DataFrame({
             "donor": ["D1"] * 5,
             "CDR3_alpha": ["A_PUB", "A_PUB", "A_PUB", "A_PUB", "A_PRIV"],
             "CDR3_beta": ["B1", "B2", "B3", "B4", "B9"],
-            "frequency": [0.05, 0.0002, 0.0002, 0.0002, 0.01],
+            "frequency": [0.0012, 0.0009, 0.0009, 0.0009, 0.01],
             "TumorReactive": [2.0, 0.0, 0.0, 0.0, 1.0],
         })
         gated = full[full["frequency"] > 0.001].copy()
@@ -116,8 +116,30 @@ class TestPrismDeflateScores:
         priv_row = out[out["CDR3_alpha"] == "A_PRIV"].iloc[0]
         assert pub_row["chain_promiscuity"] == 4
         assert priv_row["chain_promiscuity"] == 1
-        # A_PUB had pct=1.0 -> 1.0/4 = 0.25; A_PRIV had pct=0.5 -> 0.5/1 = 0.50.
+        assert np.isclose(pub_row["chain_exclusivity"], 0.0012 / 0.0039)
+        assert np.isclose(priv_row["chain_exclusivity"], 1.0)
         assert priv_row["TumorReactive_prism"] > pub_row["TumorReactive_prism"]
+
+    def test_exclusivity_immune_to_singleton_doublets(self):
+        # A 500-cell expanded private clone with 3 random 1-cell droplet
+        # doublets sharing its α or β chain must NOT be divided by 4:
+        # chain_exclusivity = 500 / 503 ≈ 0.994 while each 1-cell doublet is
+        # crushed to 1 / 503 ≈ 0.002.
+        df = pd.DataFrame({
+            "donor": ["D1"] * 5,
+            "CDR3_alpha": ["A_BIG", "A_BIG", "A_D1", "A_D2", "A_PRIV"],
+            "CDR3_beta": ["B_BIG", "B_D1", "B_BIG", "B_BIG", "B_PRIV"],
+            "cell_count": [500, 1, 1, 1, 50],
+            "TumorReactive": [3.0, 0.5, 0.5, 0.5, 2.0],
+        })
+        out = prism_deflate_scores(df, "TumorReactive")
+        big = out[out["CDR3_alpha"] == "A_BIG"].iloc[0]
+        doublet = out[out["CDR3_alpha"] == "A_D1"].iloc[0]
+        assert big["chain_promiscuity"] == 3  # 3 α partners on B_BIG
+        assert np.isclose(big["chain_exclusivity"], 500.0 / 502.0)
+        assert np.isclose(doublet["chain_exclusivity"], 1.0 / 502.0)
+        # Expanded clone stays #1 above the lower-scoring private clone!
+        assert out.sort_values("TumorReactive_prism", ascending=False).iloc[0]["CDR3_alpha"] == "A_BIG"
 
     def test_multi_signature_combined_with_direction_and_standalone_prism_preserved(self):
         df = pd.DataFrame({
@@ -329,7 +351,7 @@ class TestSelectPrismPromiscuityMode:
             ],
             "CDR3_alpha": ["A_PUB", "A_PUB", "A_PUB", "A_PUB", "A_PRIV1", "A_PRIV2"],
             "CDR3_beta": ["B1", "B2", "B3", "B4", "B9", "B10"],
-            "frequency": [0.05, 0.0002, 0.0002, 0.0002, 0.02, 0.01],
+            "frequency": [0.0012, 0.0009, 0.0009, 0.0009, 0.02, 0.01],
             "ppost_alpha": [-4.0, -4.0, -4.0, -4.0, -12.0, -15.0],
             "ppost_beta": [-5.0, -6.0, -7.0, -8.0, -12.0, -14.0],
             "antigen_response_score": [3.0, 0.0, 0.0, 0.0, 2.5, 1.0],

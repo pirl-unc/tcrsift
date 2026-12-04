@@ -1,5 +1,5 @@
 {
-  "tcrsift_version": "3.40.1",
+  "tcrsift_version": "3.44.14",
   "vdjdb_release": "vdjdb-2026-11-06",
   "vdjdb_entries": 280894,
   "vdjdb_paired_ab_entries": 200180,
@@ -76,7 +76,7 @@
           "tumor",
           "mettumor"
         ],
-        "seconds": 215,
+        "seconds": 439,
         "cells_after_gex_qc": 248332,
         "cells_retained": 46625,
         "cell_filters": [
@@ -130,8 +130,8 @@
           "viral": 2
         },
         "labelled_selected": {
-          "untested": 196,
-          "MANA": 4
+          "untested": 197,
+          "MANA": 3
         }
       },
       "tumor_cd3_10": {
@@ -145,7 +145,7 @@
           "tumor",
           "mettumor"
         ],
-        "seconds": 202,
+        "seconds": 1053,
         "cells_after_gex_qc": 248332,
         "cells_retained": 19739,
         "cell_filters": [
@@ -215,7 +215,7 @@
           "tumor",
           "mettumor"
         ],
-        "seconds": 297,
+        "seconds": 920,
         "cells_after_gex_qc": 248332,
         "cells_retained": 49619,
         "cell_filters": [
@@ -281,7 +281,7 @@
           "tumor",
           "mettumor"
         ],
-        "seconds": 158,
+        "seconds": 249,
         "cells_after_gex_qc": 69487,
         "cells_retained": 17934,
         "cell_filters": [
@@ -343,7 +343,7 @@
           "LN",
           "normal"
         ],
-        "seconds": 132,
+        "seconds": 182,
         "cells_after_gex_qc": 144214,
         "cells_retained": 25714,
         "cell_filters": [
@@ -397,9 +397,9 @@
           "viral": 5
         },
         "labelled_selected": {
-          "untested": 190,
+          "untested": 191,
           "MANA": 7,
-          "viral": 2
+          "viral": 1
         }
       },
       "other_tissue_cd3_10": {
@@ -413,7 +413,7 @@
           "LN",
           "normal"
         ],
-        "seconds": 101,
+        "seconds": 141,
         "cells_after_gex_qc": 144214,
         "cells_retained": 8087,
         "cell_filters": [
@@ -668,12 +668,12 @@
         },
         "labelled_eligible": {
           "untested": 181,
-          "TR": 25,
+          "TR": 26,
           "NTR": 19
         },
         "labelled_selected": {
-          "untested": 159,
-          "TR": 24,
+          "untested": 157,
+          "TR": 26,
           "NTR": 17
         },
         "labelled_top10_tumor_reactive_per_patient": {
@@ -829,12 +829,12 @@
         },
         "labelled_eligible": {
           "untested": 173,
-          "TR": 23,
+          "TR": 24,
           "NTR": 19
         },
         "labelled_selected": {
-          "untested": 159,
-          "TR": 22,
+          "untested": 158,
+          "TR": 23,
           "NTR": 18
         },
         "labelled_top10_tumor_reactive_per_patient": {
@@ -891,7 +891,7 @@
           }
         ],
         "clones_scored": 6203,
-        "candidates": 119,
+        "candidates": 120,
         "labelled_scored": {
           "untested": 6004,
           "NTR": 94,
@@ -914,12 +914,12 @@
         },
         "labelled_eligible": {
           "untested": 89,
-          "TR": 18,
+          "TR": 19,
           "NTR": 12
         },
         "labelled_selected": {
           "untested": 89,
-          "TR": 18,
+          "TR": 19,
           "NTR": 12
         },
         "labelled_top10_tumor_reactive_per_patient": {

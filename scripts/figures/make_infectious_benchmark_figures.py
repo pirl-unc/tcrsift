@@ -212,7 +212,7 @@ def blood_signature_aurocs() -> None:
         "viral_memory_vs_naive_mart1",
         "Resting blood: viral memory (Flu/EBV/CMV) vs naive MART-1 clones",
         "benchmark_infectious_auroc_memory_vs_naive",
-        xlim=(0.0, 1.0),
+        xlim=(0.3, 1.0),
     )
     paired_donor_forest(
         df,

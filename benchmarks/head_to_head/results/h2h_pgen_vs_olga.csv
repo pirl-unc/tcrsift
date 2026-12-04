@@ -1,9 +1,9 @@
 cohort,model,n_clones,n_public_ge2_donors,pearson_r_vs_olga_beta,spearman_rho_vs_olga_beta,pearson_r_vs_olga_alpha,spearman_rho_vs_olga_alpha,public_sharing_auroc,auroc_low,auroc_high,elapsed_sec,clones_per_sec
-human_blood_donors_1500,tcrsift_kmer_pgen_beta,1500,420,0.9542,0.9569,0.7628,0.755,0.7348,0.7041,0.7655,0.0497,30181.6
-human_blood_donors_1500,tcrsift_kmer_ppost_beta,1500,420,,,,,0.7388,0.7081,0.7695,0.0497,30181.6
-human_blood_donors_1500,olga_exact_vdj_pgen_beta,1500,420,1.0,1.0,,,0.7435,0.7123,0.7739,16.1622,92.8
-human_blood_donors_1500,sonia_v0.4_ppost_beta,1500,420,0.9801,0.9734,,,0.7399,0.7087,0.7698,46.8445,32.0
-mouse_khatun_gp66_1781,tcrsift_kmer_pgen_beta,1781,72,0.9097,0.9043,0.665,0.6483,0.6002,0.5278,0.6672,0.0439,40529.1
-mouse_khatun_gp66_1781,tcrsift_kmer_ppost_beta,1781,72,,,,,0.6129,0.5496,0.6736,0.0439,40529.1
-mouse_khatun_gp66_1781,olga_exact_vdj_pgen_beta,1781,72,1.0,1.0,,,0.6172,0.5415,0.6858,11.679,152.5
-mouse_khatun_gp66_1781,sonia_v0.4_ppost_beta,1781,72,0.877,0.8279,,,0.5827,0.5136,0.6486,37.1438,47.9
+human_blood_donors_1500,tcrsift_kmer_pgen_beta,1500,420,0.9542,0.9569,0.7628,0.755,0.7348,0.7041,0.7655,0.0403,37230.5
+human_blood_donors_1500,tcrsift_kmer_ppost_beta,1500,420,,,,,0.7388,0.7081,0.7695,0.0403,37230.5
+human_blood_donors_1500,olga_exact_vdj_pgen_beta,1500,420,1.0,1.0,,,0.7435,0.7123,0.7739,16.6349,90.2
+human_blood_donors_1500,sonia_v0.4_ppost_beta,1500,420,0.9801,0.9734,,,0.7399,0.7087,0.7698,53.8478,27.9
+mouse_khatun_gp66_1781,tcrsift_kmer_pgen_beta,1781,72,0.9097,0.9043,0.665,0.6483,0.6002,0.5277,0.6673,0.0408,43626.2
+mouse_khatun_gp66_1781,tcrsift_kmer_ppost_beta,1781,72,,,,,0.6129,0.5496,0.6736,0.0408,43626.2
+mouse_khatun_gp66_1781,olga_exact_vdj_pgen_beta,1781,72,1.0,1.0,,,0.6172,0.5415,0.6857,11.455,155.5
+mouse_khatun_gp66_1781,sonia_v0.4_ppost_beta,1781,72,0.877,0.8279,,,0.5827,0.5138,0.6485,39.9182,44.6

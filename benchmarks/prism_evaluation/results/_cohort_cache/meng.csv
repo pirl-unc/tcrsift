@@ -1,0 +1,23 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+meng_pdac,Meng PDAC,chronic_til,TumorReactive,core,94,55,0.8126,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,AcuteActivation,core,94,55,0.7049,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,AIM,core,94,55,0.6444,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,AIMBroad,core,94,55,0.7217,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Differentiated,core,94,55,0.7012,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,AntigenExperienced,core,94,55,0.6766,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Cytolytic,core,94,55,0.6917,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,CirculatingMemory,core,94,55,0.3609,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Proliferation,core,94,55,0.507,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Duhen_CD39_CD103,published,94,55,0.7083,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,VanDerLeun_TRT,published,94,55,0.7809,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,MANAscore,published,94,55,0.8001,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Hanada_CD8,published,94,55,0.7898,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Meng_TR30,published,94,55,0.7995,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Oliveira_TumorSpecific,published,94,55,0.805,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,TRTpred,published,94,55,0.8091,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,NeoTCR8,published,94,55,0.7927,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,NeoTCR4,published,94,55,0.8205,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,NeoTCR_PBL,published,94,55,0.7085,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,PRISM_legacy_4term,prism,94,55,,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,PRISM_ppost_only,prism,94,55,,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,clone_size,baseline,94,55,0.3446,,,,,,,False

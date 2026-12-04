@@ -1,0 +1,23 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+pulliam_mcc,Pulliam MCC,viral_til,TumorReactive,core,5,53,0.5774,0.5849,0.0075,0.3887,-0.1887,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,AcuteActivation,core,5,53,0.6981,0.6377,-0.0604,0.4226,-0.2755,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,AIM,core,5,53,0.6943,0.6906,-0.0038,0.4453,-0.2491,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,AIMBroad,core,5,53,0.6226,0.6226,0.0,0.4189,-0.2038,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Differentiated,core,5,53,0.3547,0.3981,0.0434,0.2189,-0.1358,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,AntigenExperienced,core,5,53,0.3547,0.4038,0.0491,0.1925,-0.1623,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Cytolytic,core,5,53,0.4264,0.4415,0.0151,0.2321,-0.1943,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,CirculatingMemory,core,5,53,0.4113,0.4302,0.0189,0.2528,-0.1585,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Proliferation,core,5,53,0.7623,0.7208,-0.0415,0.4849,-0.2774,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Duhen_CD39_CD103,published,5,53,0.5057,0.5623,0.0566,0.3547,-0.1509,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,VanDerLeun_TRT,published,5,53,0.6226,0.6113,-0.0113,0.4189,-0.2038,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,MANAscore,published,5,53,0.5698,0.5585,-0.0113,0.3717,-0.1981,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Hanada_CD8,published,5,53,0.6906,0.6491,-0.0415,0.383,-0.3075,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Meng_TR30,published,5,53,0.5132,0.517,0.0038,0.317,-0.1962,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Oliveira_TumorSpecific,published,5,53,0.6226,0.617,-0.0057,0.3887,-0.234,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,TRTpred,published,5,53,0.6755,0.6868,0.0113,0.4302,-0.2453,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,NeoTCR8,published,5,53,0.4377,0.4491,0.0113,0.2566,-0.1811,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,NeoTCR4,published,5,53,0.5962,0.5717,-0.0245,0.4094,-0.1868,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,NeoTCR_PBL,published,5,53,0.4981,0.4981,0.0,0.2943,-0.2038,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,PRISM_legacy_4term,prism,5,53,0.6509,,,,,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,PRISM_ppost_only,prism,5,53,0.6358,,,,,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,clone_size,baseline,5,53,0.734,,,,,0.5862,0.7811,True

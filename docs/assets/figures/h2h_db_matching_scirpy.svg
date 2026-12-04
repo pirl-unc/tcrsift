@@ -231,8 +231,8 @@ z
    <g id="patch_9">
     <path d="M 192.54994 267.362968 
 L 226.970054 267.362968 
-L 226.970054 81.736398 
-L 192.54994 81.736398 
+L 226.970054 82.034482 
+L 192.54994 82.034482 
 z
 " clip-path="url(#p89c5e75efb)" style="fill: #2a78d6; stroke: #fcfcfb; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
@@ -289,7 +289,7 @@ L 618.95952 267.362968
    <g id="text_11">
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(87.921293 65.799244)">92%</text>
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(83.779441 72.425819)">(35/38)</text>
-    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(91.277152 80.116283)">7s</text>
+    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(91.277152 80.165096)">8s</text>
    </g>
    <g id="text_12">
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(375.678756 50.112838)">100%</text>
@@ -299,37 +299,37 @@ L 618.95952 267.362968
    <g id="text_13">
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(126.165864 64.184046)">93%</text>
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(118.075746 70.816167)">(210/226)</text>
-    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(127.809403 78.537695)">11s</text>
+    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(127.54759 78.557109)">12s</text>
    </g>
    <g id="text_14">
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(415.89746 51.922876)">99%</text>
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(408.069155 58.554997)">(109/110)</text>
-    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(417.540999 66.276524)">11s</text>
+    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(417.279186 66.287063)">10s</text>
    </g>
    <g id="text_15">
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(164.410434 65.93835)">92%</text>
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(156.320317 72.564924)">(208/226)</text>
-    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(163.818028 80.305866)">200s</text>
+    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(163.818028 80.305866)">208s</text>
    </g>
    <g id="text_16">
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(454.142031 51.922876)">99%</text>
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(446.313726 58.554997)">(109/110)</text>
-    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(455.523757 66.294274)">14s</text>
+    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(455.523757 66.297602)">16s</text>
    </g>
    <g id="text_17">
-    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(202.655005 63.255791)">93%</text>
-    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(194.564888 69.895678)">(567/607)</text>
-    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(203.837599 77.624416)">13s</text>
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(202.655005 63.553875)">93%</text>
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(194.564888 70.193761)">(567/608)</text>
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(203.837599 77.910296)">14s</text>
    </g>
    <g id="text_18">
     <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(492.386601 52.902355)">99%</text>
     <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(484.296484 59.542242)">(143/145)</text>
-    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(495.543328 67.269316)">8s</text>
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a78d6" transform="translate(495.543328 67.271535)">9s</text>
    </g>
    <g id="text_19">
     <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a9d8f" transform="translate(240.899576 63.15643)">93%</text>
     <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a9d8f" transform="translate(232.809459 69.796317)">(557/596)</text>
-    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a9d8f" transform="translate(240.108037 77.530602)">204s</text>
+    <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a9d8f" transform="translate(240.108037 77.523391)">183s</text>
    </g>
    <g id="text_20">
     <text style="font-weight: 700; font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #2a9d8f" transform="translate(530.631172 51.531171)">99%</text>
@@ -344,7 +344,7 @@ L 618.95952 267.362968
    <g id="text_22">
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(568.875743 63.071201)">93%</text>
     <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(560.785626 69.703322)">(129/138)</text>
-    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(572.231602 77.438717)">9s</text>
+    <text style="font-size: 7.1px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(572.231602 77.442599)">8s</text>
    </g>
    <g id="text_23">
     <text style="font-weight: 700; font-size: 9.6px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="52.0475" y="12.96" transform="rotate(-0 52.0475 12.96)">Held-out VDJdb matching precision, hits, and runtime: TCRsift vs scirpy 0.26 &amp; tcrdist3 0.3</text>

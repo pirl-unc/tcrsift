@@ -507,30 +507,33 @@ def select_round_robin(clones, scores, signatures, max_clones=200, quantile=0.9,
     by_clone = dict(zip(zip(eligible.donor, eligible.CDR3ab), eligible.index))
 
     # If prism_deflate is requested and scores lacks precomputed _prism_*
-    # columns, derive them on the fly when chain_promiscuity is available on
-    # scores or clones (computed on the full donor repertoire).
+    # columns, derive them on the fly from chain_exclusivity (or 1/chain_promiscuity
+    # fallback) on scores or clones (computed on the full donor repertoire).
     scores_work = scores
+    excl_series: pd.Series | None = None
     if prism_deflate:
-        has_prom_on_scores = "chain_promiscuity" in scores_work.columns
-        if not has_prom_on_scores and "chain_promiscuity" in result.columns:
-            prom_map = (
-                result[["donor", "CDR3ab", "chain_promiscuity"]]
-                .drop_duplicates(subset=["donor", "CDR3ab"], keep="first")
+        for col_name in ("chain_exclusivity", "chain_promiscuity"):
+            if col_name not in scores_work.columns and col_name in result.columns:
+                col_map = (
+                    result[["donor", "CDR3ab", col_name]]
+                    .drop_duplicates(subset=["donor", "CDR3ab"], keep="first")
+                )
+                scores_work = scores_work.merge(
+                    col_map, on=["donor", "CDR3ab"], how="left"
+                )
+        if "chain_exclusivity" in scores_work.columns:
+            excl_series = (
+                pd.to_numeric(scores_work["chain_exclusivity"], errors="coerce")
+                .fillna(1.0)
+                .clip(lower=1e-12, upper=1.0)
             )
-            scores_work = scores_work.merge(
-                prom_map, on=["donor", "CDR3ab"], how="left"
-            )
-            has_prom_on_scores = True
-        if has_prom_on_scores:
+        elif "chain_promiscuity" in scores_work.columns:
             k_max = (
                 pd.to_numeric(scores_work["chain_promiscuity"], errors="coerce")
                 .fillna(1.0)
                 .clip(lower=1.0)
             )
-        else:
-            k_max = None
-    else:
-        k_max = None
+            excl_series = 1.0 / k_max
 
     lists = []
     for signature in signatures:
@@ -549,19 +552,19 @@ def select_round_robin(clones, scores, signatures, max_clones=200, quantile=0.9,
             if prism_deflate and route == "mean":
                 if prism_mean_col in passing.columns:
                     use_prism_mean = True
-                elif k_max is not None and f"{col}_percentile" in passing.columns:
+                elif excl_series is not None and f"{col}_percentile" in passing.columns:
                     passing = passing.copy()
                     passing[prism_mean_col] = (
-                        passing[f"{col}_percentile"] / k_max.loc[passing.index]
+                        passing[f"{col}_percentile"] * excl_series.loc[passing.index]
                     )
                     use_prism_mean = True
             elif prism_deflate and route == "subset":
                 if prism_sub_col in passing.columns:
                     use_prism_sub = True
-                elif k_max is not None and f"{col}_subset_tail_probability" in passing.columns:
+                elif excl_series is not None and f"{col}_subset_tail_probability" in passing.columns:
                     passing = passing.copy()
                     passing[prism_sub_col] = (
-                        passing[f"{col}_subset_tail_probability"] * k_max.loc[passing.index]
+                        passing[f"{col}_subset_tail_probability"] / excl_series.loc[passing.index]
                     ).clip(upper=1.0)
                     use_prism_sub = True
 

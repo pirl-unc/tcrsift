@@ -1,0 +1,111 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,TumorReactive,core,164,159,0.6894,0.6247,-0.0647,0.5969,-0.0924,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,AcuteActivation,core,164,159,,,,,,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,AIM,core,164,159,0.4954,0.4789,-0.0165,0.4744,-0.021,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,AIMBroad,core,164,159,0.7833,0.7438,-0.0394,0.7075,-0.0758,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,Differentiated,core,164,159,0.4895,0.4687,-0.0208,0.4633,-0.0263,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,AntigenExperienced,core,164,159,0.4315,0.4282,-0.0033,0.4376,0.0061,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,Cytolytic,core,164,159,0.415,0.4095,-0.0055,0.3988,-0.0162,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,CirculatingMemory,core,164,159,0.5137,0.4859,-0.0279,0.4684,-0.0454,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,Proliferation,core,164,159,,,,,,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,Duhen_CD39_CD103,published,164,159,0.6088,0.5625,-0.0462,0.5475,-0.0613,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,VanDerLeun_TRT,published,164,159,0.6984,0.6337,-0.0648,0.6033,-0.0952,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,MANAscore,published,164,159,0.5686,0.5236,-0.045,0.5152,-0.0534,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,Hanada_CD8,published,164,159,0.67,0.6065,-0.0635,0.5726,-0.0974,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,Meng_TR30,published,164,159,0.5192,0.4842,-0.035,0.4822,-0.037,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,Oliveira_TumorSpecific,published,164,159,0.6412,0.5947,-0.0464,0.5667,-0.0745,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,TRTpred,published,164,159,0.7312,0.6765,-0.0546,0.6412,-0.09,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,NeoTCR8,published,164,159,0.5041,0.4769,-0.0272,0.4743,-0.0298,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,NeoTCR4,published,164,159,0.7461,0.6791,-0.067,0.6327,-0.1134,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,NeoTCR_PBL,published,164,159,0.239,0.2461,0.0071,0.2666,0.0276,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,PRISM_legacy_4term,prism,164,159,0.535,,,,,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,PRISM_ppost_only,prism,164,159,0.5279,,,,,0.3808,0.8811,True
+boland_colon_trm_vs_blood,Boland Colon TRM/Blood,chronic_trm,clone_size,baseline,164,159,0.4086,,,,,0.3808,0.8811,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,TumorReactive,core,109,60,0.5861,0.5881,0.002,0.5526,-0.0335,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,AcuteActivation,core,109,60,,,,,,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,AIM,core,109,60,0.5376,0.5302,-0.0074,0.5339,-0.0037,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,AIMBroad,core,109,60,0.6102,0.5968,-0.0135,0.5759,-0.0343,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,Differentiated,core,109,60,0.5607,0.5411,-0.0196,0.4895,-0.0712,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,AntigenExperienced,core,109,60,0.6798,0.654,-0.0258,0.5862,-0.0937,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,Cytolytic,core,109,60,0.5622,0.5743,0.0122,0.5477,-0.0144,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,CirculatingMemory,core,109,60,0.4388,0.449,0.0102,0.4426,0.0037,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,Proliferation,core,109,60,,,,,,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,Duhen_CD39_CD103,published,109,60,0.4565,0.4708,0.0143,0.4703,0.0138,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,VanDerLeun_TRT,published,109,60,0.5982,0.6031,0.0048,0.5663,-0.032,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,MANAscore,published,109,60,0.7041,0.6743,-0.0298,0.627,-0.0771,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,Hanada_CD8,published,109,60,0.67,0.6594,-0.0106,0.611,-0.059,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,Meng_TR30,published,109,60,0.7459,0.7164,-0.0295,0.6697,-0.0761,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,Oliveira_TumorSpecific,published,109,60,0.4963,0.506,0.0097,0.4656,-0.0307,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,TRTpred,published,109,60,0.4211,0.4521,0.031,0.4419,0.0208,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,NeoTCR8,published,109,60,0.5382,0.5755,0.0373,0.5297,-0.0086,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,NeoTCR4,published,109,60,0.5913,0.5751,-0.0162,0.5563,-0.035,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,NeoTCR_PBL,published,109,60,0.4997,0.5165,0.0168,0.4997,0.0,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,PRISM_legacy_4term,prism,109,60,0.5252,,,,,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,PRISM_ppost_only,prism,109,60,0.5742,,,,,0.4142,0.8595,True
+boland_uc_vs_healthy_trm,Boland UC vs Healthy TRM,chronic_trm,clone_size,baseline,109,60,0.4972,,,,,0.4142,0.8595,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,TumorReactive,core,16,30,0.7771,0.7042,-0.0729,0.6625,-0.1146,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,AcuteActivation,core,16,30,0.6958,0.6646,-0.0312,0.6365,-0.0594,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,AIM,core,16,30,0.774,0.7188,-0.0552,0.7167,-0.0573,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,AIMBroad,core,16,30,0.7135,0.6469,-0.0667,0.6073,-0.1062,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,Differentiated,core,16,30,0.5813,0.5563,-0.025,0.5625,-0.0188,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,AntigenExperienced,core,16,30,0.5823,0.5219,-0.0604,0.5385,-0.0437,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,Cytolytic,core,16,30,0.5781,0.5375,-0.0406,0.5375,-0.0406,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,CirculatingMemory,core,16,30,0.4562,0.4896,0.0333,0.5188,0.0625,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,Proliferation,core,16,30,0.6125,0.6229,0.0104,0.5635,-0.049,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,Duhen_CD39_CD103,published,16,30,0.6073,0.5312,-0.076,0.5646,-0.0427,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,VanDerLeun_TRT,published,16,30,0.7896,0.725,-0.0646,0.6604,-0.1292,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,MANAscore,published,16,30,0.7271,0.7,-0.0271,0.6208,-0.1062,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,Hanada_CD8,published,16,30,0.7083,0.6521,-0.0563,0.5625,-0.1458,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,Meng_TR30,published,16,30,0.7521,0.6521,-0.1,0.5479,-0.2042,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,Oliveira_TumorSpecific,published,16,30,0.8229,0.7625,-0.0604,0.6625,-0.1604,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,TRTpred,published,16,30,0.6833,0.6479,-0.0354,0.5896,-0.0938,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,NeoTCR8,published,16,30,0.7,0.6083,-0.0917,0.5156,-0.1844,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,NeoTCR4,published,16,30,0.7708,0.6917,-0.0792,0.6542,-0.1167,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,NeoTCR_PBL,published,16,30,0.7229,0.6438,-0.0792,0.5917,-0.1312,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,PRISM_legacy_4term,prism,16,30,0.5656,,,,,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,PRISM_ppost_only,prism,16,30,0.524,,,,,0.3696,0.8953,True
+caushi_normal_ln,Caushi Normal/LN,chronic_trm,clone_size,baseline,16,30,0.4917,,,,,0.3696,0.8953,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,TumorReactive,core,32,14,0.7857,0.731,-0.0547,0.7098,-0.0759,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,AcuteActivation,core,32,14,0.7132,0.6942,-0.019,0.6295,-0.0837,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,AIM,core,32,14,0.6719,0.6663,-0.0056,0.5971,-0.0748,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,AIMBroad,core,32,14,0.7232,0.6797,-0.0435,0.6484,-0.0748,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,Differentiated,core,32,14,0.5045,0.5614,0.0569,0.4844,-0.0201,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,AntigenExperienced,core,32,14,0.5982,0.6652,0.067,0.5893,-0.0089,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,Cytolytic,core,32,14,0.6551,0.721,0.0658,0.6551,0.0,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,CirculatingMemory,core,32,14,0.327,0.2991,-0.0279,0.3002,-0.0268,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,Proliferation,core,32,14,0.5837,0.5536,-0.0301,0.5324,-0.0513,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,Duhen_CD39_CD103,published,32,14,0.7835,0.7567,-0.0268,0.7254,-0.058,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,VanDerLeun_TRT,published,32,14,0.8426,0.7891,-0.0536,0.7366,-0.106,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,MANAscore,published,32,14,0.8661,0.8739,0.0078,0.8203,-0.0458,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,Hanada_CD8,published,32,14,0.8549,0.8326,-0.0223,0.8069,-0.048,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,Meng_TR30,published,32,14,0.8158,0.8438,0.0279,0.8125,-0.0033,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,Oliveira_TumorSpecific,published,32,14,0.6752,0.6741,-0.0011,0.5993,-0.0759,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,TRTpred,published,32,14,0.8237,0.7935,-0.0301,0.7667,-0.0569,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,NeoTCR8,published,32,14,0.6596,0.7299,0.0703,0.7042,0.0446,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,NeoTCR4,published,32,14,0.8571,0.8717,0.0145,0.8192,-0.0379,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,NeoTCR_PBL,published,32,14,0.8203,0.8036,-0.0167,0.7533,-0.067,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,PRISM_legacy_4term,prism,32,14,0.548,,,,,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,PRISM_ppost_only,prism,32,14,0.5893,,,,,0.2609,0.8996,True
+pulliam_mcc_blood,Pulliam MCC Blood,blood_memory,clone_size,baseline,32,14,0.7165,,,,,0.2609,0.8996,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,TumorReactive,core,163,218,0.5036,0.5745,0.0709,0.5857,0.0821,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,AcuteActivation,core,163,218,0.5034,0.5723,0.0688,0.5734,0.0699,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,AIM,core,163,218,0.4641,0.5201,0.056,0.5237,0.0596,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,AIMBroad,core,163,218,0.3867,0.5143,0.1277,0.5307,0.1441,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,Differentiated,core,163,218,0.6266,0.6295,0.0028,0.633,0.0064,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,AntigenExperienced,core,163,218,0.6385,0.6421,0.0036,0.6443,0.0058,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,Cytolytic,core,163,218,0.6689,0.6644,-0.0046,0.6697,0.0008,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,CirculatingMemory,core,163,218,0.3066,0.4933,0.1867,0.5144,0.2078,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,Proliferation,core,163,218,0.5511,0.6137,0.0626,0.6229,0.0718,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,Duhen_CD39_CD103,published,163,218,0.5577,0.6144,0.0566,0.6281,0.0704,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,VanDerLeun_TRT,published,163,218,0.4813,0.5614,0.0802,0.5754,0.0941,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,MANAscore,published,163,218,0.6366,0.6363,-0.0004,0.6362,-0.0004,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,Hanada_CD8,published,163,218,0.6155,0.6173,0.0017,0.6209,0.0053,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,Meng_TR30,published,163,218,0.555,0.5832,0.0282,0.588,0.033,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,Oliveira_TumorSpecific,published,163,218,0.6387,0.6675,0.0288,0.6742,0.0355,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,TRTpred,published,163,218,0.6234,0.6327,0.0094,0.636,0.0126,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,NeoTCR8,published,163,218,0.675,0.6623,-0.0127,0.6621,-0.0129,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,NeoTCR4,published,163,218,0.6076,0.6394,0.0319,0.6439,0.0364,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,NeoTCR_PBL,published,163,218,0.6976,0.7267,0.0291,0.731,0.0334,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,PRISM_legacy_4term,prism,163,218,0.6507,,,,,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,PRISM_ppost_only,prism,163,218,0.6197,,,,,0.273,0.8541,True
+ramaswamy_misc_blood,Ramaswamy MIS-C Blood,acute_recall,clone_size,baseline,163,218,0.4988,,,,,0.273,0.8541,True

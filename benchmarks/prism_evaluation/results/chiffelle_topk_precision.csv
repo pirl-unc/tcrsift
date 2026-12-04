@@ -1,0 +1,19 @@
+cohort,top_k,method_id,method,hits,precision,base_rate
+chiffelle_melanoma,20,legacy_prism3,Legacy PRISM-3 (-Ppost a/b + AcuteActivation),9,0.45,0.4337
+chiffelle_melanoma,20,legacy_prism4_proxy,Legacy PRISM-4 proxy (+ Differentiated),11,0.55,0.4337
+chiffelle_melanoma,20,TumorReactive_raw,TumorReactive (raw),14,0.7,0.4337
+chiffelle_melanoma,20,TumorReactive_legacy_ppost,"TumorReactive + legacy -Ppost(a,b)",13,0.65,0.4337
+chiffelle_melanoma,20,TumorReactive_prism,"TumorReactive / max(k_a, k_b) [PRISM modifier]",14,0.7,0.4337
+chiffelle_melanoma,20,NeoTCR8_raw,NeoTCR8 (raw),13,0.65,0.4337
+chiffelle_melanoma,20,NeoTCR8_prism,"NeoTCR8 / max(k_a, k_b) [PRISM modifier]",13,0.65,0.4337
+chiffelle_melanoma,20,AcuteActivation_raw,AcuteActivation (raw),11,0.55,0.4337
+chiffelle_melanoma,20,clone_size,Clone size,8,0.4,0.4337
+chiffelle_melanoma,40,legacy_prism3,Legacy PRISM-3 (-Ppost a/b + AcuteActivation),21,0.525,0.4337
+chiffelle_melanoma,40,legacy_prism4_proxy,Legacy PRISM-4 proxy (+ Differentiated),25,0.625,0.4337
+chiffelle_melanoma,40,TumorReactive_raw,TumorReactive (raw),30,0.75,0.4337
+chiffelle_melanoma,40,TumorReactive_legacy_ppost,"TumorReactive + legacy -Ppost(a,b)",23,0.575,0.4337
+chiffelle_melanoma,40,TumorReactive_prism,"TumorReactive / max(k_a, k_b) [PRISM modifier]",30,0.75,0.4337
+chiffelle_melanoma,40,NeoTCR8_raw,NeoTCR8 (raw),26,0.65,0.4337
+chiffelle_melanoma,40,NeoTCR8_prism,"NeoTCR8 / max(k_a, k_b) [PRISM modifier]",26,0.65,0.4337
+chiffelle_melanoma,40,AcuteActivation_raw,AcuteActivation (raw),18,0.45,0.4337
+chiffelle_melanoma,40,clone_size,Clone size,17,0.425,0.4337

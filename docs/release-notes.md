@@ -8,6 +8,19 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.45.0
+
+Abundance-weighted PRISM chain exclusivity, ten primary-source-verified published tumor-reactive signatures, unified 15-cohort `datacache` benchmarks, and Nature/Cell-style preprint whitepaper overhaul:
+
+- **Abundance-weighted PRISM chain exclusivity (`tcrsift.annotate_tcrs`, `selection`, `prioritize`, `til_prioritize`, `cli`)**:
+  Replaced unweighted `1 / max(k_α, k_β)` promiscuity deflation with zero-parameter abundance-weighted `chain_exclusivity = min(w_αβ / w_α, w_αβ / w_β)` computed per donor on the full paired repertoire before gating (`--prism-deflate` / `--no-prism-deflate`, `select --prism-mode promiscuity`). Eliminates the raw 10x droplet-doublet clone-size confound (`r = +0.40 → −0.03`), cuts single-cell TIL/TRM AUROC drops 2–5×, and reduces identically to `1 / k_max` on clean gated sorts.
+- **Ten primary-source-verified published tumor-reactive signatures (`tcrsift.signatures`, `signature_methods`)**:
+  Unified `TRTpred`, `NeoTCR4`, `NeoTCR8`, `NeoTCR_PBL`, `MANAscore`, `VanDerLeun_TRT`, `Oliveira_TumorSpecific`, `Meng_TR30`, `Hanada_CD8`, and `Duhen_CD39_CD103` alongside TCRsift's core state panels under one stratified scoring interface.
+- **Unified 15-cohort `datacache` benchmark suite (`benchmarks/cohorts.py`, `benchmarks/run_all.py`, `benchmarks/setup_bench_env.sh`, `benchmarks/REANALYSIS_METHODS.md`)**:
+  Re-ran all six benchmark suites (`public_til`, `public_blood_cd4`, `public_infectious`, `public_mouse`, `prism_evaluation`, `head_to_head`) on one unified codebase and `vdjdb-2026-11-06`, with strict VDJdb study holdout and a harmonized SQLite/CSV catalog.
+- **Preprint whitepaper (PDF, Word, and online MkDocs edition)**:
+  Reorganized into Nature/Cell order (Results starting Page 2 with the 15-cohort taxonomy and 21×16 five-axis × six-regime heatmap), added numbered table captions, a 7-regime context-to-axis decision guide, 17 formatted academic references, and scoped preprint web styling (`docs/stylesheets/whitepaper.css`, `docs/javascripts/whitepaper.js`).
+
 ## 3.44.14
 
 The [illustrated whitepaper](whitepaper.md) combines the selection guide, methods

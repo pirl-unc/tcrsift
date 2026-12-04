@@ -81,32 +81,39 @@ def auroc_by_dataset():
     tested negatives (positives against unlabeled clones) are drawn hollow."""
     table = pd.read_csv(RESULTS / "signature_auroc.csv")
     table = table[table.signature.eq("TumorReactive")]
-    # (dataset, run, tissue, label, has tested negatives)
-    wanted = [("meng", "default", "tumor", "Pancreatic (Meng 2023)", True),
-              ("chiffelle", "default", "tumor", "Melanoma (Chiffelle 2024)", True),
-              ("caushi", "tumor_default", "all", "Lung (Caushi 2021)", True),
-              ("eberhardt", "default", "all", "Head and neck, HPV+ (Eberhardt 2021)", False),
-              ("pulliam", "default", "tumor", "Merkel cell (Pulliam 2024)", False)]
-    fig, ax = plt.subplots(figsize=(8.2, 3.6), constrained_layout=True)
-    for i, (dataset, run, tissue, label, tested) in enumerate(reversed(wanted)):
+    # (dataset, run, tissue, label, has labeled comparator, negative-group descriptor)
+    wanted = [("meng", "default", "tumor", "Pancreatic (Meng 2023)", True, "tested negatives"),
+              ("chiffelle", "default", "tumor", "Melanoma (Chiffelle 2024)", True, "tested negatives"),
+              ("caushi", "tumor_default", "all", "Lung (Caushi 2021)", True, "viral clones"),
+              ("eberhardt", "default", "all", "Head & neck, HPV+ PD-1+ sort (Eberhardt 2021)", False, "unlabeled PD-1+"),
+              ("pulliam", "default", "tumor", "Merkel cell (Pulliam 2024)", False, "unlabeled")]
+    fig, ax = plt.subplots(figsize=(8.2, 3.8), constrained_layout=True)
+    for i, (dataset, run, tissue, label, tested, versus) in enumerate(reversed(wanted)):
         row = table[table.dataset.eq(dataset) & table.run.eq(run) & table.tissue.eq(tissue)].iloc[0]
         color = BLUE if tested else INK2
         ax.plot([row.auroc_low, row.auroc_high], [i, i], color=color, lw=2, solid_capstyle="round")
         ax.scatter([row.auroc], [i], s=55, color=color if tested else SURFACE, edgecolor=SURFACE if tested else color,
                    linewidth=1.5 if tested else 1.8, zorder=3)
-        versus = "tested negatives" if tested else "unlabeled"
         ax.text(1.03, i, f"{row.auroc:.2f}  ({row.n_positive} vs {row.n_negative} {versus})", va="center",
                 fontsize=9, color=INK)
     ax.axvline(0.5, color=INK2, lw=1, ls=(0, (4, 3)))
     ax.set_yticks(range(len(wanted)), [w[3] for w in reversed(wanted)])
     ax.set_xlim(0.1, 1.0)
-    ax.set_ylim(-0.6, len(wanted) - 0.4)
+    ax.set_ylim(-0.7, len(wanted) - 0.35)
     ax.set_xlabel("TumorReactive AUROC (95% bootstrap interval)")
     ax.set_title("TumorReactive across the five datasets")
     ax.grid(axis="x", lw=0.6)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
+    handles = [
+        matplotlib.lines.Line2D([0], [0], color=BLUE, marker="o", lw=2, ms=6,
+                                markerfacecolor=BLUE, markeredgecolor=SURFACE, label="Labeled comparator"),
+        matplotlib.lines.Line2D([0], [0], color=INK2, marker="o", lw=2, ms=6,
+                                markerfacecolor=SURFACE, markeredgecolor=INK2, markeredgewidth=1.6,
+                                label="Unlabeled background"),
+    ]
+    ax.legend(handles=handles, frameon=False, fontsize=8.3, loc="lower left")
     save(fig, "benchmark_auroc_by_dataset")
 
 

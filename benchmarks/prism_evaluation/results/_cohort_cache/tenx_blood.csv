@@ -1,0 +1,23 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,TumorReactive,core,2157,161,0.7738,0.4007,-0.373,0.4017,-0.3721,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,AcuteActivation,core,2157,161,0.5306,0.2947,-0.2359,0.2719,-0.2586,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,AIM,core,2157,161,0.5506,0.3003,-0.2503,0.2758,-0.2747,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,AIMBroad,core,2157,161,0.7202,0.3888,-0.3313,0.3897,-0.3304,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Differentiated,core,2157,161,0.8882,0.4834,-0.4048,0.5446,-0.3436,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,AntigenExperienced,core,2157,161,0.878,0.4545,-0.4236,0.4771,-0.401,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Cytolytic,core,2157,161,0.7566,0.3826,-0.3739,0.372,-0.3846,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,CirculatingMemory,core,2157,161,0.8434,0.4551,-0.3883,0.5005,-0.3429,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Proliferation,core,2157,161,0.4915,0.273,-0.2185,0.251,-0.2404,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Duhen_CD39_CD103,published,2157,161,0.5561,0.3145,-0.2416,0.2905,-0.2656,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,VanDerLeun_TRT,published,2157,161,0.7064,0.3759,-0.3305,0.3639,-0.3424,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,MANAscore,published,2157,161,0.5588,0.3141,-0.2447,0.3084,-0.2505,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Hanada_CD8,published,2157,161,0.7639,0.4017,-0.3623,0.4086,-0.3553,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Meng_TR30,published,2157,161,0.8811,0.4696,-0.4117,0.5211,-0.3601,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Oliveira_TumorSpecific,published,2157,161,0.5679,0.3238,-0.244,0.3286,-0.2393,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,TRTpred,published,2157,161,0.4131,0.2564,-0.1568,0.2544,-0.1589,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,NeoTCR8,published,2157,161,0.8663,0.4555,-0.4108,0.486,-0.3803,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,NeoTCR4,published,2157,161,0.6261,0.3487,-0.2773,0.3533,-0.2728,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,NeoTCR_PBL,published,2157,161,0.7504,0.3989,-0.3514,0.4083,-0.3419,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,PRISM_legacy_4term,prism,2157,161,0.7015,,,,,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,PRISM_ppost_only,prism,2157,161,0.5338,,,,,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,clone_size,baseline,2157,161,0.6293,,,,,0.6504,0.462,True

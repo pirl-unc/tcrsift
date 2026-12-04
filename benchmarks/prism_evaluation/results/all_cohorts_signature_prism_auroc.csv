@@ -1,0 +1,243 @@
+cohort_id,cohort_label,regime,signature,category,n_pos,n_neg,auroc_raw,auroc_prism_deflated,delta_prism,auroc_prism_unweighted,delta_prism_unweighted,frac_promiscuous,mean_exclusivity,has_paired_cdr3
+meng_pdac,Meng PDAC,chronic_til,TumorReactive,core,94,55,0.8126,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,AcuteActivation,core,94,55,0.7049,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,AIM,core,94,55,0.6444,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,AIMBroad,core,94,55,0.7217,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Differentiated,core,94,55,0.7012,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,AntigenExperienced,core,94,55,0.6766,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Cytolytic,core,94,55,0.6917,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,CirculatingMemory,core,94,55,0.3609,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Proliferation,core,94,55,0.507,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Duhen_CD39_CD103,published,94,55,0.7083,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,VanDerLeun_TRT,published,94,55,0.7809,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,MANAscore,published,94,55,0.8001,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Hanada_CD8,published,94,55,0.7898,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Meng_TR30,published,94,55,0.7995,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,Oliveira_TumorSpecific,published,94,55,0.805,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,TRTpred,published,94,55,0.8091,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,NeoTCR8,published,94,55,0.7927,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,NeoTCR4,published,94,55,0.8205,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,NeoTCR_PBL,published,94,55,0.7085,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,PRISM_legacy_4term,prism,94,55,,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,PRISM_ppost_only,prism,94,55,,,,,,,,False
+meng_pdac,Meng PDAC,chronic_til,clone_size,baseline,94,55,0.3446,,,,,,,False
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,TumorReactive,core,72,94,0.777,0.7612,-0.0158,0.7326,-0.0445,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,AcuteActivation,core,72,94,0.6122,0.624,0.0118,0.5966,-0.0157,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,AIM,core,72,94,0.6376,0.6345,-0.0031,0.6093,-0.0283,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,AIMBroad,core,72,94,0.5898,0.5836,-0.0062,0.5754,-0.0145,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,Differentiated,core,72,94,0.6215,0.6188,-0.0027,0.6091,-0.0123,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,AntigenExperienced,core,72,94,0.6204,0.6152,-0.0052,0.6067,-0.0137,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,Cytolytic,core,72,94,0.61,0.6148,0.0048,0.6101,0.0001,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,CirculatingMemory,core,72,94,0.407,0.4155,0.0085,0.4413,0.0344,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,Proliferation,core,72,94,0.563,0.5785,0.0155,0.5541,-0.0089,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,Duhen_CD39_CD103,published,72,94,0.5683,0.5653,-0.003,0.5601,-0.0083,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,VanDerLeun_TRT,published,72,94,0.7377,0.7264,-0.0114,0.6998,-0.038,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,MANAscore,published,72,94,0.6899,0.6763,-0.0136,0.6531,-0.0368,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,Hanada_CD8,published,72,94,0.703,0.6868,-0.0163,0.6627,-0.0403,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,Meng_TR30,published,72,94,0.6761,0.6695,-0.0066,0.65,-0.0262,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,Oliveira_TumorSpecific,published,72,94,0.7473,0.734,-0.0133,0.7212,-0.0262,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,TRTpred,published,72,94,0.8098,0.7998,-0.01,0.793,-0.0168,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,NeoTCR8,published,72,94,0.733,0.7173,-0.0157,0.6876,-0.0454,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,NeoTCR4,published,72,94,0.7352,0.7228,-0.0124,0.6946,-0.0406,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,NeoTCR_PBL,published,72,94,0.6303,0.6265,-0.0038,0.5999,-0.0304,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,PRISM_legacy_4term,prism,72,94,0.6249,,,,,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,PRISM_ppost_only,prism,72,94,0.5008,,,,,0.2771,0.9487,True
+chiffelle_melanoma,Chiffelle Melanoma,chronic_til,clone_size,baseline,72,94,0.4899,,,,,0.2771,0.9487,True
+caushi_lung,Caushi Lung,chronic_til,TumorReactive,core,18,13,0.6923,0.6624,-0.0299,0.6624,-0.0299,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,AcuteActivation,core,18,13,0.7179,0.7265,0.0085,0.7265,0.0085,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,AIM,core,18,13,0.8611,0.844,-0.0171,0.8697,0.0085,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,AIMBroad,core,18,13,0.7051,0.6538,-0.0513,0.594,-0.1111,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Differentiated,core,18,13,0.5726,0.5855,0.0128,0.5085,-0.0641,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,AntigenExperienced,core,18,13,0.5769,0.5855,0.0085,0.5556,-0.0214,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Cytolytic,core,18,13,0.4872,0.5256,0.0385,0.5128,0.0256,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,CirculatingMemory,core,18,13,0.1282,0.1838,0.0556,0.2949,0.1667,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Proliferation,core,18,13,0.344,0.5021,0.1581,0.4765,0.1325,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Duhen_CD39_CD103,published,18,13,0.547,0.5513,0.0043,0.5556,0.0085,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,VanDerLeun_TRT,published,18,13,0.7179,0.7009,-0.0171,0.688,-0.0299,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,MANAscore,published,18,13,0.7821,0.765,-0.0171,0.7436,-0.0385,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Hanada_CD8,published,18,13,0.7479,0.7265,-0.0214,0.6838,-0.0641,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Meng_TR30,published,18,13,0.7179,0.6923,-0.0256,0.6923,-0.0256,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,Oliveira_TumorSpecific,published,18,13,0.6923,0.6709,-0.0214,0.6239,-0.0684,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,TRTpred,published,18,13,0.7564,0.7393,-0.0171,0.7051,-0.0513,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,NeoTCR8,published,18,13,0.6026,0.5684,-0.0342,0.5427,-0.0598,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,NeoTCR4,published,18,13,0.7949,0.7692,-0.0256,0.7094,-0.0855,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,NeoTCR_PBL,published,18,13,0.4145,0.3974,-0.0171,0.4017,-0.0128,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,PRISM_legacy_4term,prism,18,13,0.6068,,,,,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,PRISM_ppost_only,prism,18,13,0.562,,,,,0.3548,0.9313,True
+caushi_lung,Caushi Lung,chronic_til,clone_size,baseline,18,13,0.453,,,,,0.3548,0.9313,True
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,TumorReactive,core,28,646,0.78,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,AcuteActivation,core,28,646,0.6168,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,AIM,core,28,646,0.6466,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,AIMBroad,core,28,646,0.4311,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Differentiated,core,28,646,0.5211,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,AntigenExperienced,core,28,646,0.5287,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Cytolytic,core,28,646,0.5512,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,CirculatingMemory,core,28,646,0.3552,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Proliferation,core,28,646,0.6331,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Duhen_CD39_CD103,published,28,646,0.7254,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,VanDerLeun_TRT,published,28,646,0.7702,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,MANAscore,published,28,646,0.7487,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Hanada_CD8,published,28,646,0.6409,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Meng_TR30,published,28,646,0.7462,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,Oliveira_TumorSpecific,published,28,646,0.6935,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,TRTpred,published,28,646,0.7604,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,NeoTCR8,published,28,646,0.6737,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,NeoTCR4,published,28,646,0.764,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,NeoTCR_PBL,published,28,646,0.6386,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,PRISM_legacy_4term,prism,28,646,0.5928,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,PRISM_ppost_only,prism,28,646,0.566,,,,,,,False
+veatch_cd4_til,Veatch CD4 TIL,chronic_til,clone_size,baseline,28,646,0.6207,,,,,,,False
+minervina_vax_recall,Minervina Vax Recall,acute_recall,TumorReactive,core,46,603,0.7351,0.6949,-0.0401,0.6998,-0.0352,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,AcuteActivation,core,46,603,0.6367,0.6323,-0.0044,0.6378,0.0011,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,AIM,core,46,603,0.5433,0.55,0.0067,0.5642,0.0208,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,AIMBroad,core,46,603,0.5908,0.5919,0.0011,0.5981,0.0074,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Differentiated,core,46,603,0.6303,0.6349,0.0046,0.6324,0.0021,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,AntigenExperienced,core,46,603,0.523,0.5439,0.0209,0.5507,0.0277,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Cytolytic,core,46,603,0.6138,0.6172,0.0033,0.6173,0.0035,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,CirculatingMemory,core,46,603,0.3405,0.3875,0.047,0.3995,0.059,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Proliferation,core,46,603,0.6185,0.6156,-0.0029,0.6329,0.0144,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Duhen_CD39_CD103,published,46,603,0.6305,0.6319,0.0015,0.6375,0.007,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,VanDerLeun_TRT,published,46,603,0.6739,0.6379,-0.036,0.6395,-0.0344,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,MANAscore,published,46,603,0.7776,0.7344,-0.0433,0.7341,-0.0435,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Hanada_CD8,published,46,603,0.8481,0.7891,-0.059,0.7866,-0.0614,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Meng_TR30,published,46,603,0.8846,0.8102,-0.0745,0.8101,-0.0746,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,Oliveira_TumorSpecific,published,46,603,0.8942,0.8176,-0.0766,0.8146,-0.0796,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,TRTpred,published,46,603,0.8351,0.7789,-0.0562,0.7755,-0.0596,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,NeoTCR8,published,46,603,0.8465,0.788,-0.0585,0.7874,-0.0591,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,NeoTCR4,published,46,603,0.8173,0.7671,-0.0502,0.7667,-0.0506,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,NeoTCR_PBL,published,46,603,0.808,0.7745,-0.0336,0.7801,-0.0279,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,PRISM_legacy_4term,prism,46,603,0.6612,,,,,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,PRISM_ppost_only,prism,46,603,0.4882,,,,,0.3374,0.8336,True
+minervina_vax_recall,Minervina Vax Recall,acute_recall,clone_size,baseline,46,603,0.5635,,,,,0.3374,0.8336,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,TumorReactive,core,59,75,0.9666,0.4913,-0.4753,0.5157,-0.4508,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,AcuteActivation,core,59,75,0.9689,0.525,-0.444,0.5642,-0.4047,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,AIM,core,59,75,0.9738,0.5081,-0.4656,0.5603,-0.4134,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,AIMBroad,core,59,75,0.8814,0.5051,-0.3763,0.5485,-0.3329,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Differentiated,core,59,75,0.5092,0.4267,-0.0825,0.4072,-0.1019,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,AntigenExperienced,core,59,75,0.2696,0.3973,0.1277,0.3489,0.0793,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Cytolytic,core,59,75,0.4805,0.4063,-0.0741,0.3901,-0.0904,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,CirculatingMemory,core,59,75,0.1512,0.3754,0.2242,0.301,0.1498,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Proliferation,core,59,75,0.6388,0.4656,-0.1731,0.4419,-0.1968,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Duhen_CD39_CD103,published,59,75,0.7537,0.4621,-0.2915,0.4733,-0.2803,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,VanDerLeun_TRT,published,59,75,0.9975,0.5336,-0.464,0.5903,-0.4072,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,MANAscore,published,59,75,0.9199,0.5223,-0.3976,0.5705,-0.3494,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Hanada_CD8,published,59,75,0.9392,0.4841,-0.4551,0.5191,-0.4201,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Meng_TR30,published,59,75,0.9977,0.5058,-0.492,0.5388,-0.459,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,Oliveira_TumorSpecific,published,59,75,0.9401,0.4635,-0.4766,0.4793,-0.4608,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,TRTpred,published,59,75,0.9916,0.5864,-0.4052,0.6567,-0.3349,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,NeoTCR8,published,59,75,0.56,0.4294,-0.1306,0.4102,-0.1498,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,NeoTCR4,published,59,75,0.9679,0.4768,-0.4911,0.5003,-0.4676,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,NeoTCR_PBL,published,59,75,0.289,0.4034,0.1144,0.3516,0.0626,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,PRISM_legacy_4term,prism,59,75,0.7497,,,,,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,PRISM_ppost_only,prism,59,75,0.3899,,,,,0.8806,0.319,True
+kasmani_islet_spleen,Kasmani Islet/Spl.,acute_recall,clone_size,baseline,59,75,0.1256,,,,,0.8806,0.319,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,TumorReactive,core,2157,161,0.7738,0.4007,-0.373,0.4017,-0.3721,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,AcuteActivation,core,2157,161,0.5306,0.2947,-0.2359,0.2719,-0.2586,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,AIM,core,2157,161,0.5506,0.3003,-0.2503,0.2758,-0.2747,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,AIMBroad,core,2157,161,0.7202,0.3888,-0.3313,0.3897,-0.3304,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Differentiated,core,2157,161,0.8882,0.4834,-0.4048,0.5446,-0.3436,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,AntigenExperienced,core,2157,161,0.878,0.4545,-0.4236,0.4771,-0.401,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Cytolytic,core,2157,161,0.7566,0.3826,-0.3739,0.372,-0.3846,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,CirculatingMemory,core,2157,161,0.8434,0.4551,-0.3883,0.5005,-0.3429,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Proliferation,core,2157,161,0.4915,0.273,-0.2185,0.251,-0.2404,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Duhen_CD39_CD103,published,2157,161,0.5561,0.3145,-0.2416,0.2905,-0.2656,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,VanDerLeun_TRT,published,2157,161,0.7064,0.3759,-0.3305,0.3639,-0.3424,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,MANAscore,published,2157,161,0.5588,0.3141,-0.2447,0.3084,-0.2505,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Hanada_CD8,published,2157,161,0.7639,0.4017,-0.3623,0.4086,-0.3553,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Meng_TR30,published,2157,161,0.8811,0.4696,-0.4117,0.5211,-0.3601,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,Oliveira_TumorSpecific,published,2157,161,0.5679,0.3238,-0.244,0.3286,-0.2393,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,TRTpred,published,2157,161,0.4131,0.2564,-0.1568,0.2544,-0.1589,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,NeoTCR8,published,2157,161,0.8663,0.4555,-0.4108,0.486,-0.3803,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,NeoTCR4,published,2157,161,0.6261,0.3487,-0.2773,0.3533,-0.2728,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,NeoTCR_PBL,published,2157,161,0.7504,0.3989,-0.3514,0.4083,-0.3419,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,PRISM_legacy_4term,prism,2157,161,0.7015,,,,,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,PRISM_ppost_only,prism,2157,161,0.5338,,,,,0.6504,0.462,True
+tenx_blood_mart1,10x Blood Mem/MART1*,blood_memory,clone_size,baseline,2157,161,0.6293,,,,,0.6504,0.462,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,TumorReactive,core,163,163,0.5878,0.5579,-0.0299,0.5368,-0.051,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,AcuteActivation,core,163,163,0.3245,0.3346,0.0101,0.4107,0.0862,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,AIM,core,163,163,0.1614,0.2438,0.0825,0.3302,0.1688,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,AIMBroad,core,163,163,0.1821,0.249,0.067,0.3282,0.1462,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,Differentiated,core,163,163,0.8259,0.7497,-0.0762,0.6898,-0.1362,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,AntigenExperienced,core,163,163,0.8576,0.7748,-0.0828,0.7265,-0.1311,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,Cytolytic,core,163,163,0.7178,0.6743,-0.0435,0.6535,-0.0642,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,CirculatingMemory,core,163,163,0.6359,0.6103,-0.0256,0.5767,-0.0592,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,Proliferation,core,163,163,0.4917,0.5245,0.0328,0.519,0.0273,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,Duhen_CD39_CD103,published,163,163,0.411,0.4329,0.0219,0.4595,0.0485,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,VanDerLeun_TRT,published,163,163,0.5336,0.5138,-0.0198,0.5088,-0.0248,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,MANAscore,published,163,163,0.6017,0.5811,-0.0206,0.5717,-0.03,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,Hanada_CD8,published,163,163,0.5358,0.5074,-0.0284,0.5053,-0.0304,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,Meng_TR30,published,163,163,0.4325,0.4428,0.0103,0.4661,0.0336,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,Oliveira_TumorSpecific,published,163,163,0.5295,0.4946,-0.0348,0.4994,-0.0301,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,TRTpred,published,163,163,0.434,0.4316,-0.0024,0.4377,0.0037,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,NeoTCR8,published,163,163,0.5928,0.5607,-0.0321,0.5493,-0.0435,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,NeoTCR4,published,163,163,0.5022,0.4944,-0.0078,0.4965,-0.0056,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,NeoTCR_PBL,published,163,163,0.3913,0.4381,0.0468,0.4613,0.07,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,PRISM_legacy_4term,prism,163,163,0.5167,,,,,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,PRISM_ppost_only,prism,163,163,0.5126,,,,,0.5644,0.7949,True
+oh_cd4_vs_treg,Oh CD4 vs Treg,blood_memory,clone_size,baseline,163,163,0.5653,,,,,0.5644,0.7949,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,TumorReactive,core,56,710,0.465,0.3589,-0.1061,0.2678,-0.1972,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,AcuteActivation,core,56,710,0.5066,0.388,-0.1187,0.2891,-0.2175,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,AIM,core,56,710,0.5698,0.4301,-0.1397,0.3111,-0.2587,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,AIMBroad,core,56,710,0.5943,0.4519,-0.1423,0.3272,-0.2671,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,Differentiated,core,56,710,0.3409,0.2887,-0.0522,0.2129,-0.1281,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,AntigenExperienced,core,56,710,0.3498,0.2993,-0.0505,0.2203,-0.1295,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,Cytolytic,core,56,710,0.3646,0.3099,-0.0548,0.2266,-0.138,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,CirculatingMemory,core,56,710,0.4377,0.3483,-0.0895,0.2565,-0.1813,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,Proliferation,core,56,710,0.5991,0.4165,-0.1826,0.2902,-0.3089,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,Duhen_CD39_CD103,published,56,710,0.4809,0.4011,-0.0798,0.3033,-0.1776,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,VanDerLeun_TRT,published,56,710,0.4644,0.3691,-0.0953,0.2739,-0.1904,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,MANAscore,published,56,710,0.4072,0.3437,-0.0635,0.2614,-0.1459,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,Hanada_CD8,published,56,710,0.4341,0.356,-0.0781,0.2685,-0.1656,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,Meng_TR30,published,56,710,0.3678,0.3159,-0.0519,0.2363,-0.1316,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,Oliveira_TumorSpecific,published,56,710,0.3649,0.3115,-0.0534,0.239,-0.1259,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,TRTpred,published,56,710,0.4003,0.3347,-0.0656,0.2543,-0.146,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,NeoTCR8,published,56,710,0.3962,0.3384,-0.0577,0.2539,-0.1423,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,NeoTCR4,published,56,710,0.5376,0.4059,-0.1317,0.2889,-0.2487,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,NeoTCR_PBL,published,56,710,0.6029,0.458,-0.1449,0.3284,-0.2745,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,PRISM_legacy_4term,prism,56,710,0.3481,,,,,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,PRISM_ppost_only,prism,56,710,0.3785,,,,,0.5444,0.8066,True
+eberhardt_hpv_hn,Eberhardt HPV+ HN,viral_til,clone_size,baseline,56,710,0.7382,,,,,0.5444,0.8066,True
+pulliam_mcc,Pulliam MCC,viral_til,TumorReactive,core,5,53,0.5774,0.5849,0.0075,0.3887,-0.1887,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,AcuteActivation,core,5,53,0.6981,0.6377,-0.0604,0.4226,-0.2755,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,AIM,core,5,53,0.6943,0.6906,-0.0038,0.4453,-0.2491,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,AIMBroad,core,5,53,0.6226,0.6226,0.0,0.4189,-0.2038,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Differentiated,core,5,53,0.3547,0.3981,0.0434,0.2189,-0.1358,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,AntigenExperienced,core,5,53,0.3547,0.4038,0.0491,0.1925,-0.1623,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Cytolytic,core,5,53,0.4264,0.4415,0.0151,0.2321,-0.1943,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,CirculatingMemory,core,5,53,0.4113,0.4302,0.0189,0.2528,-0.1585,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Proliferation,core,5,53,0.7623,0.7208,-0.0415,0.4849,-0.2774,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Duhen_CD39_CD103,published,5,53,0.5057,0.5623,0.0566,0.3547,-0.1509,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,VanDerLeun_TRT,published,5,53,0.6226,0.6113,-0.0113,0.4189,-0.2038,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,MANAscore,published,5,53,0.5698,0.5585,-0.0113,0.3717,-0.1981,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Hanada_CD8,published,5,53,0.6906,0.6491,-0.0415,0.383,-0.3075,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Meng_TR30,published,5,53,0.5132,0.517,0.0038,0.317,-0.1962,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,Oliveira_TumorSpecific,published,5,53,0.6226,0.617,-0.0057,0.3887,-0.234,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,TRTpred,published,5,53,0.6755,0.6868,0.0113,0.4302,-0.2453,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,NeoTCR8,published,5,53,0.4377,0.4491,0.0113,0.2566,-0.1811,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,NeoTCR4,published,5,53,0.5962,0.5717,-0.0245,0.4094,-0.1868,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,NeoTCR_PBL,published,5,53,0.4981,0.4981,0.0,0.2943,-0.2038,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,PRISM_legacy_4term,prism,5,53,0.6509,,,,,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,PRISM_ppost_only,prism,5,53,0.6358,,,,,0.5862,0.7811,True
+pulliam_mcc,Pulliam MCC,viral_til,clone_size,baseline,5,53,0.734,,,,,0.5862,0.7811,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,TumorReactive,core,121,99,0.6629,0.6422,-0.0207,0.6407,-0.0222,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,AcuteActivation,core,121,99,0.5316,0.5355,0.004,0.5429,0.0113,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,AIM,core,121,99,0.6064,0.6084,0.002,0.6085,0.0021,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,AIMBroad,core,121,99,0.665,0.6538,-0.0113,0.6508,-0.0143,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,Differentiated,core,121,99,0.5856,0.5692,-0.0164,0.5691,-0.0165,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,AntigenExperienced,core,121,99,0.6025,0.5834,-0.0191,0.5835,-0.0189,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,Cytolytic,core,121,99,0.6352,0.6085,-0.0267,0.6087,-0.0265,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,CirculatingMemory,core,121,99,0.4711,0.4745,0.0033,0.4746,0.0035,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,Proliferation,core,121,99,0.5102,0.5179,0.0077,0.5179,0.0077,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,Duhen_CD39_CD103,published,121,99,0.5567,0.5522,-0.0045,0.5529,-0.0038,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,VanDerLeun_TRT,published,121,99,0.688,0.6622,-0.0258,0.6578,-0.0302,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,MANAscore,published,121,99,0.5312,0.5289,-0.0023,0.5299,-0.0013,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,Hanada_CD8,published,121,99,0.5413,0.5411,-0.0002,0.542,0.0008,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,Meng_TR30,published,121,99,0.5449,0.5338,-0.0111,0.5339,-0.0109,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,Oliveira_TumorSpecific,published,121,99,0.5164,0.5137,-0.0027,0.5133,-0.0031,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,TRTpred,published,121,99,0.5683,0.567,-0.0013,0.5667,-0.0017,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,NeoTCR8,published,121,99,0.5267,0.5182,-0.0085,0.5194,-0.0073,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,NeoTCR4,published,121,99,0.6644,0.6509,-0.0135,0.6479,-0.0165,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,NeoTCR_PBL,published,121,99,0.5126,0.5134,0.0007,0.5124,-0.0003,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,PRISM_legacy_4term,prism,121,99,0.5807,,,,,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,PRISM_ppost_only,prism,121,99,0.4896,,,,,0.0727,0.9653,True
+fischer_16h_stim,Fischer 16h Stim,invitro_stim,clone_size,baseline,121,99,0.5004,,,,,0.0727,0.9653,True

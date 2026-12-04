@@ -1,9 +1,9 @@
 {
-  "tcrsift_version": "3.40.1",
+  "tcrsift_version": "3.44.14",
   "vdjdb_release": "vdjdb-2026-11-06",
   "vdjdb_mus_musculus_trb_entries": 14008,
   "vdjdb_mus_musculus_paired_ab_entries": 9647,
-  "elapsed_seconds": 365.5,
+  "elapsed_seconds": 177.7,
   "ground_truth_provenance": {
     "mc38": {
       "study": "Multi-tissue murine MC38 colon adenocarcinoma (GEO GSE168944)",
@@ -97,11 +97,11 @@
     "presorted_expanded_clones": 693,
     "shortlisted_candidates": 60,
     "shortlisted_by_signature": {
-      "CirculatingMemory": 15,
+      "CirculatingMemory": 16,
       "Differentiated": 14,
-      "AntigenExperienced": 8,
-      "Cytolytic": 8,
-      "AcuteActivation": 7,
+      "AcuteActivation": 8,
+      "AntigenExperienced": 7,
+      "Cytolytic": 7,
       "Proliferation": 4,
       "AIM": 4
     },

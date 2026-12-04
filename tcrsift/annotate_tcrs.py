@@ -280,9 +280,10 @@ def add_pairing_promiscuity(
     alpha_col: str = "CDR3_alpha",
     beta_col: str = "CDR3_beta",
     group_col: str | None = None,
+    weight_col: str | None = None,
     promiscuous_min_partners: int = 3,
 ) -> pd.DataFrame:
-    """Add symmetric αβ chain-pairing promiscuity as a publicness proxy (#148).
+    """Add symmetric αβ chain-pairing promiscuity & abundance-weighted exclusivity (#148).
 
     Counts distinct partner chains over confidently paired clonotypes
     (computed **within each group** — e.g. per donor via ``group_col="donor"``
@@ -294,8 +295,17 @@ def add_pairing_promiscuity(
       as Melan-A/TRAV12-2 pair with many βs).
     - ``beta_alpha_promiscuity`` ($k_\\beta$): number of distinct CDR3α chains
       paired with this clone's CDR3β.
-    - ``chain_promiscuity``: ``max(1, k_alpha, k_beta)`` — always ≥ 1, ready
-      for zero-parameter PRISM deflation (:func:`prism_deflate_scores`).
+    - ``chain_promiscuity``: ``max(1, k_alpha, k_beta)`` — always ≥ 1.
+    - ``alpha_exclusivity`` ($w_{\\alpha\\beta} / w_\\alpha$), ``beta_exclusivity``
+      ($w_{\\alpha\\beta} / w_\\beta$), and ``chain_exclusivity``
+      ($\\min(w_{\\alpha\\beta}/w_\\alpha,\\, w_{\\alpha\\beta}/w_\\beta) \\in (0, 1]$):
+      zero-parameter abundance-weighted pairing exclusivity. When an abundance
+      column (``weight_col``, or auto-detected from ``cell_count``, ``cells``,
+      ``max_frequency_per_method``, ``frequency``) is present, a 500-cell
+      expanded clone with 3 random 1-cell droplet doublets retains
+      ``chain_exclusivity = 500/503 ≈ 0.994`` while each 1-cell doublet is
+      crushed to ``1/503 ≈ 0.002``; when no abundance column is present,
+      ``chain_exclusivity`` reduces identically to ``1 / max(1, k_alpha, k_beta)``.
     - ``alpha_promiscuous``: ``alpha_beta_promiscuity >= promiscuous_min_partners``
       (default 3).
     - ``alpha_cdr3_length``: CDR3α amino-acid length.
@@ -319,28 +329,70 @@ def add_pairing_promiscuity(
     valid_b = _valid(b)
     pair_ok = valid_a & valid_b
 
-    # Distinct partners per chain, counted over confidently paired clones only
-    # (multi-chain ambiguity would otherwise inflate counts, #148). When
-    # group_col is present (e.g. donor), count strictly within each group so
-    # two patients sharing a chain do not inflate intra-donor promiscuity.
-    if group_col is not None and group_col in out.columns:
-        g = out[group_col].astype("string").fillna("")
-        paired = pd.DataFrame({"g": g[pair_ok], "a": a[pair_ok], "b": b[pair_ok]})
-        if paired.empty:
-            k_alpha = pd.Series(0, index=out.index, dtype=int)
-            k_beta = pd.Series(0, index=out.index, dtype=int)
-        else:
-            ab_map = paired.groupby(["g", "a"], observed=True)["b"].nunique()
-            ba_map = paired.groupby(["g", "b"], observed=True)["a"].nunique()
-            idx_a = pd.MultiIndex.from_arrays([g, a])
-            idx_b = pd.MultiIndex.from_arrays([g, b])
-            k_alpha = pd.Series(idx_a.map(ab_map), index=out.index).fillna(0).astype(int)
-            k_beta = pd.Series(idx_b.map(ba_map), index=out.index).fillna(0).astype(int)
+    w_col = weight_col
+    if w_col is None:
+        for cand in ("cell_count", "cells", "max_frequency_per_method", "frequency"):
+            if cand in out.columns:
+                w_col = cand
+                break
+
+    if w_col is not None and w_col in out.columns:
+        raw_w = pd.to_numeric(out[w_col], errors="coerce").fillna(0.0).clip(lower=0.0)
+        has_weights = bool((raw_w[pair_ok] > 0).any())
     else:
-        ab_partners = b[pair_ok].groupby(a[pair_ok], observed=True).nunique()
-        ba_partners = a[pair_ok].groupby(b[pair_ok], observed=True).nunique()
-        k_alpha = a.map(ab_partners).fillna(0).astype(int)
-        k_beta = b.map(ba_partners).fillna(0).astype(int)
+        raw_w = pd.Series(1.0, index=out.index, dtype=float)
+        has_weights = False
+
+    # Distinct partners and abundance-weighted exclusivity per chain, counted
+    # over confidently paired clones only (#148). When group_col is present
+    # (e.g. donor), count strictly within each group so two patients sharing a
+    # chain do not inflate intra-donor promiscuity. Repeated clone×sample rows
+    # collapse to one clone weight via sum (for cell counts) or max (for
+    # frequency) before computing chain totals.
+    use_group = group_col is not None and group_col in out.columns
+    g = (
+        out[group_col].astype("string").fillna("")
+        if use_group
+        else pd.Series("", index=out.index, dtype="string")
+    )
+    paired = pd.DataFrame({"g": g[pair_ok], "a": a[pair_ok], "b": b[pair_ok], "w": raw_w[pair_ok]})
+    if paired.empty:
+        k_alpha = pd.Series(0, index=out.index, dtype=int)
+        k_beta = pd.Series(0, index=out.index, dtype=int)
+        p_alpha = pd.Series(1.0, index=out.index, dtype=float)
+        p_beta = pd.Series(1.0, index=out.index, dtype=float)
+    else:
+        if has_weights and w_col in ("cell_count", "cells"):
+            # Repeated clone rows in a clonotype table carry the same donor cell_count,
+            # whereas clone×sample rows carry per-sample cells. Use max if all rows of a
+            # (g, a, b) share identical cell_count (clonotypes table), else sum.
+            if w_col == "cell_count":
+                clone_w = paired.groupby(["g", "a", "b"], observed=True)["w"].max().reset_index()
+            else:
+                clone_w = paired.groupby(["g", "a", "b"], observed=True)["w"].sum().reset_index()
+        elif has_weights:
+            clone_w = paired.groupby(["g", "a", "b"], observed=True)["w"].max().reset_index()
+        else:
+            clone_w = paired.drop_duplicates(["g", "a", "b"])[["g", "a", "b"]].assign(w=1.0)
+
+        clone_w["w"] = clone_w["w"].clip(lower=0.0)
+        ab_map = clone_w.groupby(["g", "a"], observed=True)["b"].nunique()
+        ba_map = clone_w.groupby(["g", "b"], observed=True)["a"].nunique()
+        w_a_sum = clone_w.groupby(["g", "a"], observed=True)["w"].transform("sum")
+        w_b_sum = clone_w.groupby(["g", "b"], observed=True)["w"].transform("sum")
+        clone_w["p_a"] = np.where(w_a_sum > 0, clone_w["w"] / w_a_sum, 1.0)
+        clone_w["p_b"] = np.where(w_b_sum > 0, clone_w["w"] / w_b_sum, 1.0)
+
+        pa_map = clone_w.set_index(["g", "a", "b"])["p_a"]
+        pb_map = clone_w.set_index(["g", "a", "b"])["p_b"]
+
+        idx_a = pd.MultiIndex.from_arrays([g, a])
+        idx_b = pd.MultiIndex.from_arrays([g, b])
+        idx_ab = pd.MultiIndex.from_arrays([g, a, b])
+        k_alpha = pd.Series(idx_a.map(ab_map), index=out.index).fillna(0).astype(int)
+        k_beta = pd.Series(idx_b.map(ba_map), index=out.index).fillna(0).astype(int)
+        p_alpha = pd.Series(idx_ab.map(pa_map), index=out.index).fillna(1.0).clip(lower=0.0, upper=1.0)
+        p_beta = pd.Series(idx_ab.map(pb_map), index=out.index).fillna(1.0).clip(lower=0.0, upper=1.0)
 
     out["alpha_beta_promiscuity"] = k_alpha.where(valid_a, 0).astype(int)
     out["beta_alpha_promiscuity"] = k_beta.where(valid_b, 0).astype(int)
@@ -351,6 +403,12 @@ def add_pairing_promiscuity(
             out["beta_alpha_promiscuity"].to_numpy(dtype=int),
         ),
     ).astype(int)
+    out["alpha_exclusivity"] = p_alpha.where(pair_ok, 1.0).astype(float)
+    out["beta_exclusivity"] = p_beta.where(pair_ok, 1.0).astype(float)
+    out["chain_exclusivity"] = np.minimum(
+        out["alpha_exclusivity"].to_numpy(dtype=float),
+        out["beta_exclusivity"].to_numpy(dtype=float),
+    ).clip(0.0, 1.0)
     out["alpha_promiscuous"] = out["alpha_beta_promiscuity"] >= promiscuous_min_partners
     out["alpha_cdr3_length"] = a.str.len().where(valid_a).astype("Int64")
     return out
@@ -364,6 +422,8 @@ def prism_deflate_scores(
     group_col: str | list[str] | tuple[str, ...] | None = None,
     donor_col: str | None = None,
     promiscuity_col: str = "chain_promiscuity",
+    exclusivity_col: str = "chain_exclusivity",
+    weight_col: str | None = None,
     alpha_col: str = "CDR3_alpha",
     beta_col: str = "CDR3_beta",
     suffix: str = "_prism",
@@ -371,32 +431,40 @@ def prism_deflate_scores(
     require_complete: bool = True,
     full_repertoire: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Zero-parameter PRISM modifier for any GEX signature column(s).
+    """Zero-parameter PRISM chain-exclusivity modifier for any GEX signature(s).
 
     Computes each signature's within-group percentile $F_S(i) \\in (0, 1]$
-    (``1`` = best; sign-safe even when raw z-scores are negative) and divides
-    by symmetric per-donor pairing promiscuity $k_{\\max}(i) = \\max(1, k_\\alpha, k_\\beta)$:
+    (``1`` = best; sign-safe even when raw z-scores are negative) and
+    multiplies by per-donor abundance-weighted chain exclusivity:
 
     .. math::
 
-        \\text{Score}_{\\text{PRISM}}(i;\\, S) = \\frac{F_S(i)}{\\max(1,\\, k_\\alpha(i),\\, k_\\beta(i))}
+        \\text{Score}_{\\text{PRISM}}(i;\\, S) = F_S(i) \\times
+        \\min\\!\\left(\\frac{w_{\\alpha\\beta}}{w_\\alpha},\\;
+        \\frac{w_{\\alpha\\beta}}{w_\\beta}\\right)
+
+    When no abundance column (``cell_count``, ``cells``, ``frequency``) is
+    present—or all partners of a chain have equal abundance—this reduces
+    identically to $F_S(i) / \\max(1, k_\\alpha(i), k_\\beta(i))$.
 
     Properties:
 
     - **Zero free parameters** (no weights, hinges, caps, or external Ppost model).
     - **Exact identity** ($F_S(i)$) on every clone with unique αβ pairing
-      ($k_\\alpha = k_\\beta = 1$), so it leaves non-promiscuous TIL / blood
-      signature rankings completely untouched.
+      ($k_\\alpha = k_\\beta = 1$).
+    - **Doublet-immune on 10x single-cell data**: a 500-cell expanded clone
+      with 3 random 1-cell droplet doublets retains $500/503 \\approx 0.994$,
+      while each 1-cell doublet is crushed to $1/503 \\approx 0.002$.
     - **Self-activating in public-chain traps** (e.g. germline TRAV12-2 pools),
       smoothly deflating clones whose α or β chain pairs across multiple
-      independent partners without introducing CDR3-length bias.
+      comparable partners without introducing CDR3-length bias.
 
-    When ``full_repertoire`` is provided, $k_\\alpha$ and $k_\\beta$ are
+    When ``full_repertoire`` is provided, exclusivity and promiscuity are
     computed per donor on ``full_repertoire`` (the unfiltered paired clonotype
     table) and mapped onto ``df`` so upstream frequency/eligibility gating
-    cannot hide a public chain's partners. If ``promiscuity_col`` is already
-    present on ``df`` (and ``full_repertoire`` is omitted), those precomputed
-    values are reused directly.
+    cannot hide a public chain's partners. If ``exclusivity_col`` (or
+    ``promiscuity_col``) is already present on ``df`` and ``full_repertoire``
+    is omitted, those precomputed values are reused directly.
     """
     cols = [score_cols] if isinstance(score_cols, str) else list(score_cols)
     if not cols:
@@ -430,9 +498,11 @@ def prism_deflate_scores(
             alpha_col=alpha_col,
             beta_col=beta_col,
             group_col=rep_donor,
+            weight_col=weight_col,
         )
         if promiscuity_col not in rep.columns:
             out[promiscuity_col] = 1
+            out[exclusivity_col] = 1.0
         elif (
             rep_donor is not None
             and eff_donor_col is not None
@@ -443,7 +513,15 @@ def prism_deflate_scores(
         ):
             key_cols = [rep_donor, alpha_col, beta_col]
             prom_lookup = (
-                rep[[*key_cols, "alpha_beta_promiscuity", "beta_alpha_promiscuity", promiscuity_col]]
+                rep[[
+                    *key_cols,
+                    "alpha_beta_promiscuity",
+                    "beta_alpha_promiscuity",
+                    promiscuity_col,
+                    "alpha_exclusivity",
+                    "beta_exclusivity",
+                    exclusivity_col,
+                ]]
                 .drop_duplicates(subset=key_cols, keep="first")
             )
             key_df = pd.DataFrame({
@@ -458,14 +536,29 @@ def prism_deflate_scores(
                 "alpha_beta_promiscuity": prom_lookup["alpha_beta_promiscuity"].to_numpy(),
                 "beta_alpha_promiscuity": prom_lookup["beta_alpha_promiscuity"].to_numpy(),
                 promiscuity_col: prom_lookup[promiscuity_col].to_numpy(),
+                "alpha_exclusivity": prom_lookup["alpha_exclusivity"].to_numpy(),
+                "beta_exclusivity": prom_lookup["beta_exclusivity"].to_numpy(),
+                exclusivity_col: prom_lookup[exclusivity_col].to_numpy(),
             }).drop_duplicates(subset=["_g", "_a", "_b"], keep="first")
             merged = key_df.merge(lk, on=["_g", "_a", "_b"], how="left")
             out["alpha_beta_promiscuity"] = merged["alpha_beta_promiscuity"].fillna(1).astype(int).to_numpy()
             out["beta_alpha_promiscuity"] = merged["beta_alpha_promiscuity"].fillna(1).astype(int).to_numpy()
             out[promiscuity_col] = merged[promiscuity_col].fillna(1).astype(int).to_numpy()
+            out["alpha_exclusivity"] = merged["alpha_exclusivity"].fillna(1.0).astype(float).to_numpy()
+            out["beta_exclusivity"] = merged["beta_exclusivity"].fillna(1.0).astype(float).to_numpy()
+            out[exclusivity_col] = merged[exclusivity_col].fillna(1.0).astype(float).to_numpy()
         elif alpha_col in out.columns and beta_col in out.columns:
             prom_lookup = (
-                rep[[alpha_col, beta_col, "alpha_beta_promiscuity", "beta_alpha_promiscuity", promiscuity_col]]
+                rep[[
+                    alpha_col,
+                    beta_col,
+                    "alpha_beta_promiscuity",
+                    "beta_alpha_promiscuity",
+                    promiscuity_col,
+                    "alpha_exclusivity",
+                    "beta_exclusivity",
+                    exclusivity_col,
+                ]]
                 .drop_duplicates(subset=[alpha_col, beta_col], keep="first")
             )
             key_df = pd.DataFrame({
@@ -478,24 +571,41 @@ def prism_deflate_scores(
                 "alpha_beta_promiscuity": prom_lookup["alpha_beta_promiscuity"].to_numpy(),
                 "beta_alpha_promiscuity": prom_lookup["beta_alpha_promiscuity"].to_numpy(),
                 promiscuity_col: prom_lookup[promiscuity_col].to_numpy(),
+                "alpha_exclusivity": prom_lookup["alpha_exclusivity"].to_numpy(),
+                "beta_exclusivity": prom_lookup["beta_exclusivity"].to_numpy(),
+                exclusivity_col: prom_lookup[exclusivity_col].to_numpy(),
             }).drop_duplicates(subset=["_a", "_b"], keep="first")
             merged = key_df.merge(lk, on=["_a", "_b"], how="left")
             out["alpha_beta_promiscuity"] = merged["alpha_beta_promiscuity"].fillna(1).astype(int).to_numpy()
             out["beta_alpha_promiscuity"] = merged["beta_alpha_promiscuity"].fillna(1).astype(int).to_numpy()
             out[promiscuity_col] = merged[promiscuity_col].fillna(1).astype(int).to_numpy()
+            out["alpha_exclusivity"] = merged["alpha_exclusivity"].fillna(1.0).astype(float).to_numpy()
+            out["beta_exclusivity"] = merged["beta_exclusivity"].fillna(1.0).astype(float).to_numpy()
+            out[exclusivity_col] = merged[exclusivity_col].fillna(1.0).astype(float).to_numpy()
         else:
             out[promiscuity_col] = 1
-    elif promiscuity_col not in out.columns:
+            out[exclusivity_col] = 1.0
+    elif exclusivity_col not in out.columns and promiscuity_col not in out.columns:
         out = add_pairing_promiscuity(
             out,
             alpha_col=alpha_col,
             beta_col=beta_col,
             group_col=eff_donor_col,
+            weight_col=weight_col,
         )
         if promiscuity_col not in out.columns:
             out[promiscuity_col] = 1
+            out[exclusivity_col] = 1.0
 
-    k_max = pd.to_numeric(out[promiscuity_col], errors="coerce").fillna(1.0).clip(lower=1.0)
+    if exclusivity_col in out.columns:
+        exclusivity = (
+            pd.to_numeric(out[exclusivity_col], errors="coerce")
+            .fillna(1.0)
+            .clip(lower=0.0, upper=1.0)
+        )
+    else:
+        k_max = pd.to_numeric(out[promiscuity_col], errors="coerce").fillna(1.0).clip(lower=1.0)
+        exclusivity = 1.0 / k_max
 
     group_keys: list[str] | None = None
     if group_col is not None:
@@ -514,13 +624,13 @@ def prism_deflate_scores(
             ).rank(method="average", pct=True, ascending=asc)
         else:
             pct = vals.rank(method="average", pct=True, ascending=asc)
-        out[f"{col}{suffix}"] = pct / k_max
+        out[f"{col}{suffix}"] = pct * exclusivity
         pct_parts.append(pct)
 
     if combined_col is not None:
         mat = pd.concat(pct_parts, axis=1)
         mean_pct = mat.mean(axis=1, skipna=not require_complete)
-        out[combined_col] = mean_pct / k_max
+        out[combined_col] = mean_pct * exclusivity
 
     return out
 

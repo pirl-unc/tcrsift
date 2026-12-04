@@ -133,8 +133,8 @@ def run_tenx_dextramer(data_dir: Path, work_dir: Path, vdjdb_full: pd.DataFrame)
         ~vdjdb_full["reference"].fillna("").astype(str).str.contains("10xgenomics|tenx", case=False)
     ].copy()
     heldout_10x_tsv = work_dir / "vdjdb_heldout_no_10x.tsv"
-    if not heldout_10x_tsv.exists():
-        # Emit a paired-format TSV so unmodified CLI `prioritize --vdjdb ...` can consume study-held-out VDJdb
+    if True:
+        # Always regenerate so a refreshed VDJdb release is never shadowed by a stale TSV.
         export_df = pd.DataFrame(
             {
                 "cdr3.alpha": db_no_10x["cdr3_alpha"],
@@ -670,7 +670,8 @@ def run_minervina(data_dir: Path, work_dir: Path, vdjdb_full: pd.DataFrame):
 
     # Also evaluate unmodified default `prioritize --context blood` viral-exclusion false-drop rate on Minervina SARS-CoV-2 clones
     heldout_min_tsv = work_dir / "vdjdb_heldout_no_minervina.tsv"
-    if not heldout_min_tsv.exists():
+    if True:
+        # Always regenerate so a refreshed VDJdb release is never shadowed by a stale TSV.
         pd.DataFrame(
             {
                 "cdr3.alpha": db_no_minervina["cdr3_alpha"],

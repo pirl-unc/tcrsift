@@ -22,7 +22,7 @@ from make_figures import AQUA, BLUE, INK, INK2, NEUTRAL, ORANGE, OUT, SURFACE
 RESULTS = Path(__file__).resolve().parents[2] / "benchmarks" / "public_mouse" / "results"
 SIG_LABELS = {
     "clone_size": "Clone size (baseline)",
-    "TumorReactive": "TumorReactive (MGI)",
+    "TumorReactive": "TumorReactive (mouse)",
     "TumorReactive_HumanCXCL13": "TumorReactive (human CXCL13)",
     "Differentiated": "Differentiated",
     "AntigenExperienced": "AntigenExperienced",
@@ -146,50 +146,94 @@ def dataset_designs() -> None:
 
 def mouse_auroc_forests() -> None:
     df = pd.read_csv(RESULTS / "auroc_mouse.csv")
-    specs = [
-        (
-            df[df["dataset"].eq("mc38") & df["contrast"].eq("tumor_til_vs_dln_spleen_nontumor")],
-            "MC38: tumor TILs vs matched dLN & spleen",
-            "mouse_auroc_mc38",
-        ),
-        (
-            df[df["dataset"].eq("kasmani") & df["contrast"].eq("islet_tet_pos_vs_spleen_tet_pos")],
-            "Kasmani IGRP Tet+: pancreatic islet vs spleen",
-            "mouse_auroc_kasmani",
-        ),
+    # MC38 single-contrast forest plot
+    sub = df[df["dataset"].eq("mc38") & df["contrast"].eq("tumor_til_vs_dln_spleen_nontumor")]
+    fig, ax = plt.subplots(figsize=(7.2, 4.6), constrained_layout=True)
+    sub = sub.sort_values("auroc").reset_index(drop=True)
+    y_trans = ax.get_yaxis_transform()
+    for i, row in sub.iterrows():
+        is_base = row["signature"] == "clone_size"
+        is_hcx = row["signature"] == "TumorReactive_HumanCXCL13"
+        color = NEUTRAL if is_base else ORANGE if is_hcx else BLUE
+        ax.plot([row["auroc_low"], row["auroc_high"]], [i, i], color=color, lw=2, solid_capstyle="round")
+        ax.scatter(
+            [row["auroc"]],
+            [i],
+            s=52,
+            color=SURFACE if is_hcx else color,
+            edgecolor=color if is_hcx else SURFACE,
+            linewidth=1.6 if is_hcx else 1.3,
+            zorder=3,
+        )
+        ax.text(1.02, i, f"{row['auroc']:.2f}", transform=y_trans, va="center", fontsize=8.8, color=INK)
+    ax.axvline(0.5, color=INK2, lw=1, ls=(0, (4, 3)))
+    ax.text(0.49, len(sub) - 0.4, "chance", ha="right", va="center", fontsize=8.4, color=INK2)
+    r0 = sub.iloc[0]
+    ax.set_yticks(range(len(sub)), [SIG_LABELS.get(s, s) for s in sub["signature"]])
+    ax.set_xlim(0.04, 1.02)
+    ax.set_ylim(-0.6, len(sub) - 0.3)
+    ax.set_xlabel("AUROC (95% bootstrap interval)")
+    ax.set_title(
+        f"MC38: tumor TILs vs matched dLN & spleen ({int(r0['n_positive'])} vs {int(r0['n_negative'])} clones)",
+        fontsize=10.2,
+    )
+    ax.grid(axis="x", lw=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    save_tight(fig, "mouse_auroc_mc38")
+
+    # Kasmani dual-contrast forest plot: islet vs spleen AND within-islet Tet+ vs Tet-
+    k_spleen = (
+        df[df["dataset"].eq("kasmani") & df["contrast"].eq("islet_tet_pos_vs_spleen_tet_pos")]
+        .set_index("signature")
+    )
+    k_islet = (
+        df[df["dataset"].eq("kasmani") & df["contrast"].eq("islet_tet_pos_vs_islet_tet_neg")]
+        .set_index("signature")
+    )
+    order = sorted(k_spleen.index, key=lambda s: float(k_spleen.loc[s, "auroc"]))
+    fig, ax = plt.subplots(figsize=(7.6, 4.8), constrained_layout=True)
+    offset = 0.14
+    y_trans = ax.get_yaxis_transform()
+    for i, sig in enumerate(order):
+        r1, r2 = k_spleen.loc[sig], k_islet.loc[sig]
+        c1 = NEUTRAL if sig == "clone_size" else BLUE
+        c2 = INK2 if sig == "clone_size" else AQUA
+        ax.plot([r1.auroc_low, r1.auroc_high], [i + offset, i + offset], color=c1, lw=2, solid_capstyle="round")
+        ax.scatter([r1.auroc], [i + offset], s=48, color=c1, edgecolor=SURFACE, linewidth=1.3, zorder=3)
+        ax.plot([r2.auroc_low, r2.auroc_high], [i - offset, i - offset], color=c2, lw=2, solid_capstyle="round")
+        ax.scatter([r2.auroc], [i - offset], s=48, marker="s", color=c2, edgecolor=SURFACE, linewidth=1.3, zorder=3)
+        ax.text(
+            1.02,
+            i,
+            f"{r1.auroc:.2f} / {r2.auroc:.2f}",
+            transform=y_trans,
+            va="center",
+            fontsize=8.6,
+            color=INK,
+        )
+    ax.axvline(0.5, color=INK2, lw=1, ls=(0, (4, 3)))
+    ax.text(0.49, len(order) - 0.4, "chance", ha="right", va="center", fontsize=8.4, color=INK2)
+    ax.set_yticks(range(len(order)), [SIG_LABELS.get(s, s) for s in order])
+    ax.set_xlim(0.04, 1.02)
+    ax.set_ylim(-0.6, len(order) - 0.3)
+    ax.set_xlabel("AUROC (95% bootstrap interval)")
+    ax.set_title("Kasmani IGRP Tet+: islet vs spleen and within-islet comparisons", fontsize=10.2)
+    ax.grid(axis="x", lw=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    n1p, n1n = int(k_spleen.iloc[0]["n_positive"]), int(k_spleen.iloc[0]["n_negative"])
+    n2p, n2n = int(k_islet.iloc[0]["n_positive"]), int(k_islet.iloc[0]["n_negative"])
+    handles = [
+        matplotlib.lines.Line2D([0], [0], color=BLUE, marker="o", lw=2, ms=6,
+                                label=f"Islet Tet+ vs spleen Tet+ ({n1p} vs {n1n})"),
+        matplotlib.lines.Line2D([0], [0], color=AQUA, marker="s", lw=2, ms=6,
+                                label=f"Islet Tet+ vs islet Tet- ({n2p} vs {n2n})"),
     ]
-    for sub, title, out_name in specs:
-        fig, ax = plt.subplots(figsize=(7.2, 4.6), constrained_layout=True)
-        sub = sub.sort_values("auroc").reset_index(drop=True)
-        y_trans = ax.get_yaxis_transform()
-        for i, row in sub.iterrows():
-            is_base = row["signature"] == "clone_size"
-            is_hcx = row["signature"] == "TumorReactive_HumanCXCL13"
-            color = NEUTRAL if is_base else ORANGE if is_hcx else BLUE
-            ax.plot([row["auroc_low"], row["auroc_high"]], [i, i], color=color, lw=2, solid_capstyle="round")
-            ax.scatter(
-                [row["auroc"]],
-                [i],
-                s=52,
-                color=SURFACE if is_hcx else color,
-                edgecolor=color if is_hcx else SURFACE,
-                linewidth=1.6 if is_hcx else 1.3,
-                zorder=3,
-            )
-            ax.text(1.02, i, f"{row['auroc']:.2f}", transform=y_trans, va="center", fontsize=8.8, color=INK)
-        ax.axvline(0.5, color=INK2, lw=1, ls=(0, (4, 3)))
-        ax.text(0.49, len(sub) - 0.4, "chance", ha="right", va="center", fontsize=8.4, color=INK2)
-        r0 = sub.iloc[0]
-        ax.set_yticks(range(len(sub)), [SIG_LABELS.get(s, s) for s in sub["signature"]])
-        ax.set_xlim(0.04, 1.02)
-        ax.set_ylim(-0.6, len(sub) - 0.3)
-        ax.set_xlabel("AUROC (95% bootstrap interval)")
-        ax.set_title(f"{title} ({int(r0['n_positive'])} vs {int(r0['n_negative'])} clones)", fontsize=10.2)
-        ax.grid(axis="x", lw=0.6)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="y", length=0)
-        ax.spines["left"].set_visible(False)
-        save_tight(fig, out_name)
+    ax.legend(handles=handles, frameon=False, fontsize=8.3, loc="lower right")
+    save_tight(fig, "mouse_auroc_kasmani")
 
 
 def mouse_vdjdb_recovery() -> None:

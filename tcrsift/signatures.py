@@ -186,6 +186,94 @@ NEOTCRPBL_GENES_HGNC: tuple[str, ...] = (
     "TRAPPC5", "AC119396.1", "SLC16A3", "CD3D",
 )
 
+# Duhen CD39+CD103+ (Duhen et al., Nat Commun 2018; PMID 30006565) — 2-gene DP TIL marker pair.
+DUHEN_CD39_CD103_HGNC: tuple[str, ...] = ("ENTPD1", "ITGAE")
+
+# van der Leun / Thommen / Schumacher pan-cancer dysfunctional/tumor-reactive core
+# (Nat Rev Cancer 2020; PMID 32024970) — 9-gene CD8 TIL core.
+VANDERLEUN_TRT_HGNC: tuple[str, ...] = (
+    "CXCL13", "TNFRSF9", "LAG3", "PDCD1", "HAVCR2",
+    "ITGAE", "ENTPD1", "TNFRSF4", "MKI67",
+)
+
+# Hanada/Yang NSCLC CD8 transcriptome signature (Cancer Cell 2022; PMID 35452604, Fig. S4D).
+HANADA_CD8_UP_HGNC: tuple[str, ...] = (
+    "CXCL13", "ENTPD1", "BATF", "GZMB", "CD27", "TIGIT", "PHLDA1",
+    "CD74", "HLA-DMA", "HLA-DRA", "HLA-DRB1", "HLA-DPB1", "CD3D", "CD82",
+    "ARL3", "HMOX1", "ALOX5AP", "DUSP4", "CARS", "LSP1", "CCND2",
+    "TPI1", "GAPDH", "ITM2A", "HMGN3", "CHST12", "NAP1L4",
+)
+HANADA_CD8_DOWN_HGNC: tuple[str, ...] = (
+    "IL7R", "TPT1", "RPS12", "RPS16", "S100A10",
+)
+
+# Oliveira/Wu Melanoma tumor-specific vs virus-specific CD8 TIL signature
+# (Nature 2021; PMID 34290406, Table S6: p_val_adj < 1e-4, |avg_logFC| > 1;
+# TCR V-genes TRAV21 and TRBV11-2 removed per anti-leakage guard #144).
+OLIVEIRA_TUMORSPECIFIC_UP_HGNC: tuple[str, ...] = (
+    "KRT86", "RDH10", "TYMS", "HMOX1", "GNG4", "CXCL13", "AFAP1L2",
+    "ACP5", "MYO1E", "LAYN", "TNS3", "TNFSF4", "AKAP5", "HAVCR2",
+    "ENTPD1", "SLC2A8", "AC243829.4", "ZBED2", "MCM5", "CAV1", "GOLIM4",
+    "VCAM1", "PON2", "MTSS1", "CD38", "MS4A6A", "TOX2", "CSF1",
+    "GALNT2", "FXYD2", "PLPP1", "LMCD1", "MYL6B", "LAG3", "HLA-DRA",
+    "IGFLR1", "CCDC50", "CD27", "KIAA1324", "CDKN2A", "CD70", "ABHD6",
+    "CTLA4", "PDCD1", "GEM", "NUSAP1", "TOX", "CXCR6", "NMB",
+    "HOPX", "CLIC3", "INPP5F", "SNAP47", "TSHZ2", "HLA-DMA", "SIT1",
+    "HLA-DRB1", "TUBB", "PYCARD", "ADGRG1", "HLA-DQA1", "PRF1", "HLA-DPA1",
+    "PTMS", "CKS1B", "HIPK2", "CHST12", "LSP1", "FAM3C", "SLC1A4",
+    "NUDT1", "DNPH1",
+)
+OLIVEIRA_TUMORSPECIFIC_DOWN_HGNC: tuple[str, ...] = (
+    "RARA", "GADD45B", "C1orf21", "AOAH", "MATK", "SATB1", "MBP",
+    "ANTXR2", "RORA", "CCR7", "ANXA1", "BACH2", "GLUL", "TNFSF14",
+    "AUTS2", "PERP", "EPHA4", "TCF7", "SELL", "MYC", "IL7R",
+    "CD300A", "ITGA5", "GPR183", "KLF3", "S1PR1",
+)
+
+# Meng/Offringa TR30 PDAC CD8 tumor-reactive signature
+# (Sci Transl Med 2023; PMID 37967201; patent WO2022200456A1) — 30 genes.
+MENG_TR30_GENES_HGNC: tuple[str, ...] = (
+    "TNFRSF9", "VCAM1", "TIGIT", "HAVCR2", "GZMB", "ACP5", "NKG7",
+    "KRT86", "LAYN", "HLA-DRB5", "CTLA4", "HLA-DRB1", "IGFLR1", "HLA-DRA",
+    "LAG3", "GEM", "CXCL13", "LYST", "GAPDH", "CD74", "HMOX1",
+    "HLA-DPA1", "DUSP4", "CD27", "ENTPD1", "AC243829.4", "HLA-DPB1", "GZMH",
+    "KIR2DL4", "CARD16",
+)
+
+# Pétremand/Coukos/Harari TRTpred pan-cancer CD8 TIL signature
+# (Nat Biotechnol 2024/2025; PMID 38714897, Table S4: 90 up + 89 non-Ig down;
+# Ig V-gene IGLV2-14 removed from down-set per anti-leakage guard #144).
+TRTPRED_UP_HGNC: tuple[str, ...] = (
+    "CXCL13", "KIR2DL4", "TIGIT", "ZBED2", "TNFRSF9", "PHLDA1", "LAG3",
+    "LINC01480", "CTLA4", "TOX", "PDCD1", "HAVCR2", "PRF1", "KLRC2",
+    "CD7", "DUSP4", "PARK7", "PON2", "TNS3", "RIN3", "UBE2F",
+    "RBPJ", "DRAIC", "VCAM1", "CCL3", "LINC01943", "SNX9", "LYST",
+    "KLHDC7B", "IGFLR1", "FAM49A", "RBM23", "AC243829.4", "HAPLN3", "TIAM2",
+    "KLRC1", "CD27", "TSHZ2", "SNAP47", "MTSS1", "ITGAE", "MIR155HG",
+    "TNFRSF1B", "SRP54", "RYR2", "UHMK1", "AFAP1L2", "ALDH3A2", "ANKRD35",
+    "TRUB2", "AC243960.1", "FAM3C", "NBL1", "AC016747.1", "PHC1", "CTU2",
+    "CD226", "CLNK", "DGKH", "ADGRG1", "G6PD", "AHI1", "TRAF5",
+    "AIP", "PLPP1", "KIR2DL3", "PRKAG2", "STAT3", "PKM", "SIRPG",
+    "JARID2", "SARDH", "ZNF79", "CDK14", "NOTCH1", "RGS1", "BTNL8",
+    "PRIM2", "PMAIP1", "SEMA7A", "MCM6", "IFI16", "APAF1", "RPA3",
+    "WARS", "EPHX2", "CBLB", "FUT8", "CTSD", "SSRP1",
+)
+TRTPRED_DOWN_HGNC: tuple[str, ...] = (
+    "SORL1", "AOAH", "PTGDR", "LTB", "IL7R", "TC2N", "SELL",
+    "ANXA1", "ENC1", "FGR", "PDLIM1", "SLC2A3", "ITM2C", "PLXDC1",
+    "GZMK", "PLEK", "TCF7", "BIN2", "ITGA5", "RIPOR2", "S100A10",
+    "GLUL", "MATK", "EPHA4", "KLRG1", "MCUB", "EPHA1-AS1", "BTG2",
+    "LAT", "GPR183", "MS4A1", "CXCR5", "LYAR", "AHNAK", "TNF",
+    "CAMK4", "RASSF3", "GLIPR2", "GIMAP7", "MGAT4A", "C1orf162", "TPRG1",
+    "DPP4", "TMEM123", "FCRL6", "P2RY8", "DKK3", "UPP1", "ADAM19",
+    "GRAP2", "PPP2R2B", "ADRB2", "FOS", "AC004585.1", "LINC02273", "NPC1",
+    "GIMAP5", "AUTS2", "AC034238.1", "PIP4K2B", "CD40LG", "PBXIP1", "KCNA3",
+    "MBP", "AC013264.1", "SATB1", "KLF3", "MYBL1", "CRYBG1", "S1PR1",
+    "DIP2A", "KLF2", "DNAJB1", "OTUD6B-AS1", "CXCR4", "RERE", "CD300A",
+    "LINC00402", "GYG1", "CCDC57", "S1PR5", "RCAN2", "UBR2", "NLRP1",
+    "SLC39A10", "ZFP36L2", "RFFL", "GZMM", "JUNB",
+)
+
 
 # --------------------------------------------------------------------------- #
 # Cell-type / T-state / B-state registries for per-cell annotation (#312)

@@ -1,0 +1,16 @@
+donor,n_gated,method_id,method,n_selected,trav12_2_fraction,promiscuous_alpha_gt1_fraction,promiscuous_alpha_ge3_fraction,mean_cdr3_alpha_len,mean_cdr3_beta_len,mean_antigen_response,mean_naive_expr
+B1-2,734,all_gated,All gated clones (baseline),734,0.4564,0.3719,0.2112,12.73,14.59,0.058,-0.019
+B1-2,734,top20_freq,Top-20 by frequency,20,0.2,0.75,0.55,12.55,13.7,0.189,-0.191
+B1-2,734,top20_gex,Top-20 GEX-only (Act + -Naive),20,0.1,0.3,0.2,12.65,14.85,0.579,-0.42
+B1-2,734,top20_legacy_prism,Top-20 legacy 4-term PRISM,20,0.1,0.15,0.05,13.95,15.65,0.4,-0.313
+B1-2,734,top20_promiscuity_prism,"Top-20 GEX / max(k_a, k_b) [PRISM modifier]",20,0.1,0.0,0.0,12.8,14.85,0.558,-0.402
+B1-3,1333,all_gated,All gated clones (baseline),1333,0.5979,0.3316,0.2326,12.71,14.69,-0.003,0.009
+B1-3,1333,top20_freq,Top-20 by frequency,20,0.25,0.45,0.35,13.05,14.45,0.329,-0.228
+B1-3,1333,top20_gex,Top-20 GEX-only (Act + -Naive),20,0.4,0.35,0.25,13.85,14.65,0.947,-0.582
+B1-3,1333,top20_legacy_prism,Top-20 legacy 4-term PRISM,20,0.05,0.2,0.1,14.45,15.5,0.61,-0.37
+B1-3,1333,top20_promiscuity_prism,"Top-20 GEX / max(k_a, k_b) [PRISM modifier]",20,0.15,0.0,0.0,13.8,14.15,0.856,-0.547
+B1-4,923,all_gated,All gated clones (baseline),923,0.6479,0.3846,0.2752,12.56,14.7,0.067,-0.038
+B1-4,923,top20_freq,Top-20 by frequency,20,0.9,0.7,0.5,12.7,14.35,0.111,-0.02
+B1-4,923,top20_gex,Top-20 GEX-only (Act + -Naive),20,0.45,0.25,0.15,13.4,15.1,0.903,-0.757
+B1-4,923,top20_legacy_prism,Top-20 legacy 4-term PRISM,20,0.35,0.05,0.0,14.6,15.85,0.723,-0.515
+B1-4,923,top20_promiscuity_prism,"Top-20 GEX / max(k_a, k_b) [PRISM modifier]",20,0.3,0.0,0.0,12.75,15.1,0.864,-0.683

@@ -98,10 +98,10 @@ def add_til_prioritize_args(parser: argparse.ArgumentParser, *, context: str = "
         "--prism-deflate",
         action=argparse.BooleanOptionalAction,
         default=True,
-        help="Rank each GEX signature by its zero-parameter PRISM-ified score "
-        "(percentile / max(1, k_alpha, k_beta) for mean evidence, tail_p * k_max "
-        "for subset evidence) using per-donor pairing promiscuity computed on the "
-        "full paired repertoire before gating (default: enabled; pass "
+        help="Rank each GEX signature by its zero-parameter abundance-weighted "
+        "chain-exclusivity score (percentile * min(w_ab/w_a, w_ab/w_b) for mean "
+        "evidence, tail_p / chain_exclusivity for subset evidence) computed per donor "
+        "on the full paired repertoire before gating (default: enabled; pass "
         "--no-prism-deflate for raw unadjusted signature ranking).",
     )
     parser.add_argument(

@@ -785,11 +785,20 @@ def build_signature_methods(
 # dispatcher below routes each to the matching scorer so a caller can just say
 # ``score_by_name(adata, "manascore")`` and get the right thing.
 from .signatures import (  # noqa: E402  (deferred: pure-data module, no cycle)
+    DUHEN_CD39_CD103_HGNC,
+    HANADA_CD8_DOWN_HGNC,
+    HANADA_CD8_UP_HGNC,
     MANASCORE_DOWN_HGNC,
     MANASCORE_UP_HGNC,
+    MENG_TR30_GENES_HGNC,
     NEOTCR4_GENES_HGNC,
     NEOTCR8_GENES_HGNC,
     NEOTCRPBL_GENES_HGNC,
+    OLIVEIRA_TUMORSPECIFIC_DOWN_HGNC,
+    OLIVEIRA_TUMORSPECIFIC_UP_HGNC,
+    TRTPRED_DOWN_HGNC,
+    TRTPRED_UP_HGNC,
+    VANDERLEUN_TRT_HGNC,
 )
 
 NEOANTIGEN_SIGNATURES: dict[str, Signature] = {
@@ -845,6 +854,75 @@ NEOANTIGEN_SIGNATURES: dict[str, Signature] = {
         "S2D). An unweighted gene set scored here with Scanpy's expression-matched "
         "control subtraction. Distinct from "
         "Lowery's TIL-derived NeoTCR8/4 — a separate blood-derived signature.",
+    ),
+    "Duhen_CD39_CD103": Signature(
+        "Duhen_CD39_CD103",
+        DUHEN_CD39_CD103_HGNC,
+        panel="focal",
+        units="log1p",
+        method="zscore",
+        citation="Duhen et al., Nat Commun 2018 (PMID 30006565)",
+        description="Transcriptional readout of the canonical CD39+ CD103+ "
+        "(ENTPD1 + ITGAE) double-positive tumor-reactive CD8 TIL gate. "
+        "Meaningful in fresh solid-tumor TILs; omits CXCL13 and exhaustion checkpoints.",
+    ),
+    "VanDerLeun_TRT": Signature(
+        "VanDerLeun_TRT",
+        VANDERLEUN_TRT_HGNC,
+        panel="broad",
+        units="log1p",
+        method="zscore",
+        citation="van der Leun/Thommen/Schumacher, Nat Rev Cancer 2020 (PMID 32024970)",
+        description="9-gene pan-cancer dysfunctional/tumor-reactive CD8 TIL core "
+        "(CXCL13, TNFRSF9, LAG3, PDCD1, HAVCR2, ITGAE, ENTPD1, TNFRSF4, MKI67). "
+        "Differs from TCRsift's TumorReactive by including AIM/proliferation "
+        "(TNFRSF9, TNFRSF4, MKI67) instead of TIGIT, TOX, CTLA4.",
+    ),
+    "Hanada_CD8": Signature(
+        "Hanada_CD8",
+        HANADA_CD8_UP_HGNC,
+        HANADA_CD8_DOWN_HGNC,
+        panel="broad",
+        units="log1p",
+        method="zscore",
+        citation="Hanada/Yang, Cancer Cell 2022 (PMID 35452604)",
+        description="Signed 32-gene (27 up / 5 down) NSCLC neoantigen-reactive "
+        "CD8 TIL transcriptome signature (Fig. S4D; scored as mean_z(up) - mean_z(down)).",
+    ),
+    "Oliveira_TumorSpecific": Signature(
+        "Oliveira_TumorSpecific",
+        OLIVEIRA_TUMORSPECIFIC_UP_HGNC,
+        OLIVEIRA_TUMORSPECIFIC_DOWN_HGNC,
+        panel="broad",
+        units="log1p",
+        method="zscore",
+        citation="Oliveira/Wu, Nature 2021 (PMID 34290406)",
+        description="Signed 98-gene (72 non-TCR up / 26 virus-specific down) "
+        "melanoma tumor-specific vs virus-specific CD8 TIL signature (Table S6; "
+        "TRAV21 and TRBV11-2 stripped per anti-leakage guard #144).",
+    ),
+    "Meng_TR30": Signature(
+        "Meng_TR30",
+        MENG_TR30_GENES_HGNC,
+        panel="broad",
+        units="log1p",
+        method="geneset_enrichment",
+        citation="Meng/Offringa, Sci Transl Med 2023 (PMID 37967201)",
+        description="30-gene PDAC tumor-reactive CD8 TIL signature (TR30). "
+        "Scored here with Scanpy's expression-matched control subtraction "
+        "(UCell in the original paper).",
+    ),
+    "TRTpred": Signature(
+        "TRTpred",
+        TRTPRED_UP_HGNC,
+        TRTPRED_DOWN_HGNC,
+        panel="broad",
+        units="log1p",
+        method="zscore",
+        citation="Pétremand/Coukos/Harari, Nat Biotechnol 2025 (PMID 38714897)",
+        description="Signed 179-gene (90 up / 89 non-Ig down) pan-cancer CD8 "
+        "tumor-reactive TIL signature (Table S4; IGLV2-14 stripped per #144). "
+        "Scored here as signed mean_z(up) - mean_z(down) (Singscore in paper).",
     ),
 }
 

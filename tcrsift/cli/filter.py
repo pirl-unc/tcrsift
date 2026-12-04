@@ -590,8 +590,9 @@ def register_select(subparsers) -> None:
         choices=("legacy", "promiscuity"),
         default="legacy",
         help="PRISM scoring mode: 'legacy' (default, standalone 4-term Ppost+GEX "
-        "PRISM) or 'promiscuity' (zero-parameter S_GEX / max(1, k_alpha, k_beta) "
-        "computed per donor on the full unfiltered table before gating).",
+        "PRISM) or 'promiscuity' (zero-parameter abundance-weighted "
+        "S_GEX * min(w_ab/w_a, w_ab/w_b) computed per donor on the full unfiltered "
+        "table before gating).",
     )
     p_select.add_argument(
         "--prism-signatures",

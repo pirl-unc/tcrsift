@@ -1087,8 +1087,18 @@ def _attach_full_repertoire_promiscuity(
     clone_col: str,
     donor_col: str | None,
 ) -> pd.DataFrame:
-    """Ensure ``chain_promiscuity`` is populated on the FULL unfiltered ``feat`` table
-    per donor BEFORE frequency gating so lower-count partners remain visible."""
+    """Ensure ``chain_exclusivity`` and ``chain_promiscuity`` are populated on
+    the FULL unfiltered ``feat`` table per donor BEFORE frequency gating so
+    lower-count partners remain visible."""
+    if "chain_exclusivity" in feat.columns and feat["chain_exclusivity"].notna().any():
+        out = feat.copy()
+        out["chain_exclusivity"] = (
+            pd.to_numeric(out["chain_exclusivity"], errors="coerce")
+            .fillna(1.0)
+            .clip(lower=0.0, upper=1.0)
+            .astype(float)
+        )
+        return out
     if "chain_promiscuity" in feat.columns and feat["chain_promiscuity"].notna().any():
         out = feat.copy()
         out["chain_promiscuity"] = (
@@ -1097,6 +1107,7 @@ def _attach_full_repertoire_promiscuity(
             .clip(lower=1)
             .astype(int)
         )
+        out["chain_exclusivity"] = 1.0 / out["chain_promiscuity"].astype(float)
         return out
 
     from .annotate_tcrs import add_pairing_promiscuity
@@ -1124,6 +1135,7 @@ def _attach_full_repertoire_promiscuity(
             )
             return out.drop(columns=["_tmp_cdr3_a", "_tmp_cdr3_b"], errors="ignore")
     out["chain_promiscuity"] = 1
+    out["chain_exclusivity"] = 1.0
     return out
 
 
@@ -1149,15 +1161,23 @@ def _score_and_rank_condition_prism(
     )
     raw_score = cand[clone_col].astype(str).map(composite)
     if prism_mode == "promiscuity":
-        k_max = (
-            pd.to_numeric(cand.get("chain_promiscuity", 1), errors="coerce")
-            .fillna(1.0)
-            .clip(lower=1.0)
-        )
+        if "chain_exclusivity" in cand.columns:
+            excl = (
+                pd.to_numeric(cand["chain_exclusivity"], errors="coerce")
+                .fillna(1.0)
+                .clip(lower=0.0, upper=1.0)
+            )
+        else:
+            k_max = (
+                pd.to_numeric(cand.get("chain_promiscuity", 1), errors="coerce")
+                .fillna(1.0)
+                .clip(lower=1.0)
+            )
+            excl = 1.0 / k_max
         # Convert lower-is-better GEX rank in [0, 1] to higher-is-better S_GEX
-        # in [0, 1], deflate by max(1, k_alpha, k_beta), and map back to
-        # lower-is-better prism_score in [0, 1].
-        cand["prism_score"] = 1.0 - ((1.0 - raw_score) / k_max)
+        # in [0, 1], weight by abundance-weighted chain_exclusivity, and map
+        # back to lower-is-better prism_score in [0, 1].
+        cand["prism_score"] = 1.0 - ((1.0 - raw_score) * excl)
     else:
         cand["prism_score"] = raw_score
     tb_cols, tb_asc = _tie_break_sort(
