@@ -25,6 +25,7 @@ import re
 import warnings
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -102,8 +103,8 @@ def extract_feature_barcodes(
 
     sub = adata[:, mask].copy()
     sub.var_names_make_unique()
-    toarray = getattr(sub.X, "toarray", None)
-    mat = toarray() if callable(toarray) else np.asarray(sub.X)
+    sub_x: Any = sub.X
+    mat = sub_x.toarray() if hasattr(sub_x, "toarray") else np.asarray(sub_x)
     cols = sub.var_names.astype(str)
     out = pd.DataFrame(
         np.asarray(mat, dtype=float),
