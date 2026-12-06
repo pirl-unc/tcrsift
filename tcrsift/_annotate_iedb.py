@@ -226,9 +226,9 @@ def _load_iedb_v3(path: Path) -> pd.DataFrame:
         return pd.Series([pd.NA] * len(raw), index=raw.index, dtype="object")
 
     def _coalesce(primary: pd.Series | None, fallback: pd.Series | None) -> pd.Series:
-        if primary is None and fallback is None:
-            return pd.Series([pd.NA] * len(raw), index=raw.index, dtype="object")
         if primary is None:
+            if fallback is None:
+                return pd.Series([pd.NA] * len(raw), index=raw.index, dtype="object")
             return fallback
         if fallback is None:
             return primary

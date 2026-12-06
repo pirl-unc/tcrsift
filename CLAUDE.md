@@ -13,5 +13,5 @@
 
 - Per-PR version bump; squash-merge title is `X.Y.Z: <summary> (#PR)`.
 - Tag `vX.Y.Z` after merge; publish wheel + sdist to PyPI (`~/.pypirc` is configured).
-- CI (tests 3.9–3.12, lint, build) must be green. Coveralls is informational (no branch protection).
+- CI (tests 3.11–3.12, lint with ruff + ty + pylint, build) must be green. Run `./lint.sh` locally (`ruff check` + `ty check --error-on-warning`). Coveralls is informational (no branch protection).
 - `gh pr edit`/`gh issue view` hit a deprecated projects-classic GraphQL bug — use `gh api` (REST) for PR/issue edits.

@@ -497,7 +497,7 @@ def reconstruct_germline_vdj(
         src_out: list[str | None] = []
         allele_out: list[str | None] = []
 
-        for row_pos, (_, row) in enumerate(df.iterrows()):
+        for row_pos, row in enumerate(df.to_dict(orient="records")):
             vdj_aa, vdj_nt, src, g_allele = reconstruct_germline_vdj_chain(
                 row,
                 chain,

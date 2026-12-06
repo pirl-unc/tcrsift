@@ -370,7 +370,7 @@ def plot_annotations(clonotypes: pd.DataFrame, output_dir: str | Path):
         species_counts = clonotypes["db_species"].dropna().value_counts().head(10)
         if len(species_counts) > 0:
             fig, ax = plt.subplots(figsize=(12, 6))
-            ax.barh(range(len(species_counts)), species_counts.values)
+            ax.barh(range(len(species_counts)), species_counts.to_numpy())
             ax.set_yticks(range(len(species_counts)))
             ax.set_yticklabels(species_counts.index)
             ax.set_xlabel("Number of Clonotypes")

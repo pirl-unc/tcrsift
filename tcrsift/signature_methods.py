@@ -431,7 +431,9 @@ def _combine_block(
         return pd.Series(0.0, index=expr.index)
     sub = expr[genes].astype(float)
     if log1p:
-        sub = np.log1p(sub)  # log(1 + TPM)
+        sub = pd.DataFrame(
+            np.log1p(sub.to_numpy(dtype=float)), index=sub.index, columns=sub.columns
+        )  # log(1 + TPM)
     if combine == "zscore":
         # Standardize each gene across cells against the BACKGROUND
         # population's mean/sd (default: the input cells themselves), then
@@ -440,7 +442,9 @@ def _combine_block(
         # dataset, a control population, or per-sample).
         ref = (background if background is not None else expr)[genes].astype(float)
         if log1p:
-            ref = np.log1p(ref)
+            ref = pd.DataFrame(
+                np.log1p(ref.to_numpy(dtype=float)), index=ref.index, columns=ref.columns
+            )
         mu = ref.mean(axis=0)
         sd = ref.std(axis=0, ddof=0).replace(0.0, 1.0)
         sub = (sub - mu) / sd
@@ -1002,8 +1006,12 @@ def score_weighted_z(
     sub = expr[genes].astype(float)
     ref = (background if background is not None else expr)[genes].astype(float)
     if log1p:
-        sub = np.log1p(sub)
-        ref = np.log1p(ref)
+        sub = pd.DataFrame(
+            np.log1p(sub.to_numpy(dtype=float)), index=sub.index, columns=sub.columns
+        )
+        ref = pd.DataFrame(
+            np.log1p(ref.to_numpy(dtype=float)), index=ref.index, columns=ref.columns
+        )
     mu = ref.mean(axis=0)
     sd = ref.std(axis=0, ddof=0).replace(0.0, 1.0)
     z = (sub - mu) / sd

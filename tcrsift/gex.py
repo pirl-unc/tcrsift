@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
@@ -147,20 +147,21 @@ def augment_with_gex(
         logger.info(f"  Found {len(duplicated)} duplicated gene symbols")
 
     # Compute per-cell QC metrics
-    if issparse(adata.X):
-        total_counts = np.asarray(adata.X.sum(axis=1)).ravel().astype(int)
-        n_genes_detected = np.asarray((adata.X > 0).sum(axis=1)).ravel().astype(int)
+    X: Any = adata.X
+    if issparse(X):
+        total_counts = np.asarray(X.sum(axis=1)).ravel().astype(int)
+        n_genes_detected = np.asarray((X > 0).sum(axis=1)).ravel().astype(int)
     else:
-        total_counts = adata.X.sum(axis=1).astype(int)
-        n_genes_detected = (adata.X > 0).sum(axis=1).astype(int)
+        total_counts = X.sum(axis=1).astype(int)
+        n_genes_detected = (X > 0).sum(axis=1).astype(int)
 
     # Mitochondrial percentage (supports human MT-*, mouse mt-*, and Ensembl IDs)
     mito_mask = adata_mito_mask(adata)
     if mito_mask.any():
         mito_counts = (
-            np.asarray(adata.X[:, mito_mask].sum(axis=1)).ravel()
-            if issparse(adata.X)
-            else adata.X[:, mito_mask].sum(axis=1)
+            np.asarray(X[:, mito_mask].sum(axis=1)).ravel()
+            if issparse(X)
+            else X[:, mito_mask].sum(axis=1)
         )
         pct_mito = mito_counts / np.maximum(total_counts, 1) * 100
     else:
@@ -186,7 +187,7 @@ def augment_with_gex(
             gene_to_idx[gene] = int(locs[0])
             available_genes.append(gene)
         else:
-            sub_x = adata.X[:, locs]
+            sub_x = X[:, locs]
             if issparse(sub_x):
                 means = np.asarray(sub_x.mean(axis=0)).ravel()
             else:
@@ -234,9 +235,10 @@ def augment_with_gex(
 
     if matched_barcodes > 0:
         gene_cols_idx = [gene_to_idx[g] for g in available_genes]
-        sub_mat = adata.X[matched_adata_idx, :][:, gene_cols_idx]
-        if hasattr(sub_mat, "toarray"):
-            sub_mat = sub_mat.toarray()
+        sub_mat = X[matched_adata_idx, :][:, gene_cols_idx]
+        toarray = getattr(sub_mat, "toarray", None)
+        if callable(toarray):
+            sub_mat = toarray()
         sub_mat = np.asarray(sub_mat, dtype=float)
         for j, gene in enumerate(available_genes):
             vals = np.full(n_rows, np.nan, dtype=float)
@@ -920,7 +922,7 @@ def annotate_chosen(
         }
         keyset = {(a, b) for (a, b) in keyset if a and b}
         tbl_alpha = _normalize_cdr3_series(table[alpha_col])
-        pairs = pd.Series(zip(tbl_alpha, tbl_beta), index=table.index)
+        pairs = pd.Series(list(zip(tbl_alpha, tbl_beta)), index=table.index)
         mask = pairs.isin(keyset)
 
     return pd.Series(

@@ -707,10 +707,10 @@ def _warn_constant_allele_divergence(df: pd.DataFrame, *, clone_col: str = "CDR3
         if cnt_col not in df.columns:
             continue
         mask = df[cnt_col] > 0
-        for idx in df.index[mask]:
+        for idx, count in df.loc[mask, cnt_col].items():
             clone = str(df.at[idx, clone_col]) if clone_col in df.columns else str(idx)
             diverged.append(
-                (clone, chain, int(df.at[idx, cnt_col]),
+                (clone, chain, int(count),
                  str(df.at[idx, pos_col]) if pos_col in df.columns else "")
             )
     if not diverged:

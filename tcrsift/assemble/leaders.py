@@ -257,8 +257,8 @@ def _leader_nt_index(species: str = "human") -> dict[tuple[str, str], str]:
     return nt_idx
 
 
-_load_reference.cache_clear = clear_reference_cache  # type: ignore[attr-defined]
-_leader_nt_index.cache_clear = clear_reference_cache  # type: ignore[attr-defined]
+setattr(_load_reference, "cache_clear", clear_reference_cache)
+setattr(_leader_nt_index, "cache_clear", clear_reference_cache)
 
 
 def germline_leader_nt(
@@ -439,6 +439,8 @@ def germline_compare_leader(
         identity = matches / max(len(leader_aa), len(g_aa))
         if best is None or identity > best[0]:
             best = (identity, allele, g_aa)
+    if best is None:
+        return None
     identity, allele, g_aa = best
     diff = characterize_divergence(leader_aa, g_aa)
     return allele, g_aa, round(identity, 3), diff

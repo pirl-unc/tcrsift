@@ -40,6 +40,8 @@ selected ~33% / 45% condition-private clones vs 6% / 17% for frequency.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -241,7 +243,7 @@ def add_paired_ppost(
     beta_col: str = "ppost_beta",
     paired_col: str = "ppost_paired",
     either_col: str = "ppost_either",
-    pmi: callable | None = None,
+    pmi: Callable[[Any, Any], float] | None = None,
     pmi_weight: float = 0.0,
 ) -> pd.DataFrame:
     """Add integrated αβ publicness columns — two distinct, both exposed.
@@ -259,8 +261,10 @@ def add_paired_ppost(
     rare/unseen pairs contribute nothing. Returns a copy.
     """
     out = df.copy()
-    a = out[alpha_col] if alpha_col in out.columns else np.nan
-    b = out[beta_col] if beta_col in out.columns else np.nan
+    has_a = alpha_col in out.columns
+    has_b = beta_col in out.columns
+    a = out[alpha_col] if has_a else np.nan
+    b = out[beta_col] if has_b else np.nan
     out[paired_col] = a + b
     if pmi is not None and pmi_weight:
         va = out.get("alpha_v_gene")
@@ -268,9 +272,10 @@ def add_paired_ppost(
         if va is not None and vb is not None:
             out[paired_col] = out[paired_col] + pmi_weight * pd.Series(
                 [pmi(x, y) for x, y in zip(va, vb)], index=out.index)
-    out[either_col] = pd.concat([a, b], axis=1).max(axis=1) \
-        if (alpha_col in out.columns and beta_col in out.columns) \
-        else (a if beta_col not in out.columns else b)
+    if has_a and has_b:
+        out[either_col] = pd.concat([out[alpha_col], out[beta_col]], axis=1).max(axis=1)
+    else:
+        out[either_col] = a if not has_b else b
     return out
 
 
@@ -393,10 +398,10 @@ def add_pairing_promiscuity(
         idx_a = pd.MultiIndex.from_arrays([g, a])
         idx_b = pd.MultiIndex.from_arrays([g, b])
         idx_ab = pd.MultiIndex.from_arrays([g, a, b])
-        k_alpha = pd.Series(idx_a.map(ab_map), index=out.index).fillna(0).astype(int)
-        k_beta = pd.Series(idx_b.map(ba_map), index=out.index).fillna(0).astype(int)
-        p_alpha = pd.Series(idx_ab.map(pa_map), index=out.index).fillna(1.0).clip(lower=0.0, upper=1.0)
-        p_beta = pd.Series(idx_ab.map(pb_map), index=out.index).fillna(1.0).clip(lower=0.0, upper=1.0)
+        k_alpha = pd.Series(idx_a.map(ab_map.to_dict()), index=out.index).fillna(0).astype(int)
+        k_beta = pd.Series(idx_b.map(ba_map.to_dict()), index=out.index).fillna(0).astype(int)
+        p_alpha = pd.Series(idx_ab.map(pa_map.to_dict()), index=out.index).fillna(1.0).clip(lower=0.0, upper=1.0)
+        p_beta = pd.Series(idx_ab.map(pb_map.to_dict()), index=out.index).fillna(1.0).clip(lower=0.0, upper=1.0)
 
     out["alpha_beta_promiscuity"] = k_alpha.where(valid_a, 0).astype(int)
     out["beta_alpha_promiscuity"] = k_beta.where(valid_b, 0).astype(int)

@@ -33,7 +33,9 @@ from __future__ import annotations
 import functools
 import gzip
 from collections import defaultdict
+from collections.abc import Sequence
 from importlib.resources import files as _pkg_files
+from typing import TypeGuard
 
 import numpy as np
 import pandas as pd
@@ -156,7 +158,7 @@ def _cdr3_dist_encoded(a1: np.ndarray, a2: np.ndarray, gap_penalty: int = DEFAUL
     suf = np.empty(n1 + 1, dtype=np.int32)
     suf[n1] = 0
     suf[:n1] = np.cumsum(suf_step[::-1])[::-1]
-    return int((pref + suf).min()) + g * gap_penalty
+    return int(np.min(pref + suf)) + g * gap_penalty
 
 
 def _cdr3_dist_batch_same_len(q_arr: np.ndarray, ref_mat: np.ndarray) -> np.ndarray:
@@ -257,7 +259,7 @@ def v_gene_distance(
     return row.get(g2)
 
 
-def _is_nonempty_str(val: object) -> bool:
+def _is_nonempty_str(val: object) -> TypeGuard[str]:
     return isinstance(val, str) and bool(val.strip())
 
 
@@ -322,11 +324,11 @@ class TCRDistIndex:
     def __init__(
         self,
         db_positions: np.ndarray,
-        cdr3_beta: list[str],
+        cdr3_beta: Sequence[str],
         *,
-        v_beta: list[str | None] | None = None,
-        cdr3_alpha: list[str | None] | None = None,
-        v_alpha: list[str | None] | None = None,
+        v_beta: Sequence[str | None] | None = None,
+        cdr3_alpha: Sequence[str | None] | None = None,
+        v_alpha: Sequence[str | None] | None = None,
         species: str = "human",
         paired: bool = True,
     ) -> None:

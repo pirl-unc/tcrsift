@@ -108,16 +108,19 @@ def plot_pgen_distribution(
                 vmax = vmin + 1.0
             norm = plt.Normalize(vmin=vmin, vmax=vmax)
             cmap = plt.cm.coolwarm
+            from matplotlib.container import BarContainer
+
             vals_arr = values.to_numpy(dtype=float)
             pub_arr = pub_series.to_numpy(dtype=float)
-            bin_idx = np.clip(
-                np.digitize(vals_arr, bin_edges[:-1]) - 1, 0, len(patches) - 1
-            )
-            for idx_b, patch in enumerate(patches):
-                in_bin = pub_arr[bin_idx == idx_b]
-                in_bin = in_bin[np.isfinite(in_bin)]
-                if len(in_bin) > 0:
-                    patch.set_facecolor(cmap(norm(float(np.mean(in_bin)))))
+            if isinstance(patches, BarContainer):
+                bin_idx = np.clip(
+                    np.digitize(vals_arr, bin_edges[:-1]) - 1, 0, len(patches) - 1
+                )
+                for idx_b, patch in enumerate(patches):
+                    in_bin = pub_arr[bin_idx == idx_b]
+                    in_bin = in_bin[np.isfinite(in_bin)]
+                    if len(in_bin) > 0:
+                        patch.set_facecolor(cmap(norm(float(np.mean(in_bin)))))
             sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
             sm.set_array([])
             cbar = fig.colorbar(sm, ax=ax, pad=0.02)
@@ -348,8 +351,9 @@ def plot_cells_per_sample_stacked(
 
     has_qc = all(c in obs.columns for c in qc_cols)
     if has_qc:
-        qc_mask = np.logical_and.reduce(
-            [obs[c].fillna(False).astype(bool).values for c in qc_cols]
+        qc_mask = np.all(
+            [obs[c].fillna(False).astype(bool).to_numpy(dtype=bool) for c in qc_cols],
+            axis=0,
         )
     else:
         qc_mask = np.ones(len(obs), dtype=bool)
@@ -372,14 +376,14 @@ def plot_cells_per_sample_stacked(
         and tcell_col is not None
     )
     if has_tcr:
-        is_cd8 = (obs[tcell_col].astype(str) == cd8_label).values
+        is_cd8 = (obs[tcell_col].astype(str) == cd8_label).to_numpy(dtype=bool)
         tcr_mask = (
-            obs["is_confident"].fillna(False).astype(bool).values
+            obs["is_confident"].fillna(False).astype(bool).to_numpy(dtype=bool)
             & is_cd8
-            & obs["has_both_chains"].fillna(False).astype(bool).values
-            & (~obs["multi_chain"].fillna(False).astype(bool).values)
-            & (obs["TRA_1_umis"].fillna(0).astype(float).values >= 2)
-            & (obs["TRB_1_umis"].fillna(0).astype(float).values >= 2)
+            & obs["has_both_chains"].fillna(False).astype(bool).to_numpy(dtype=bool)
+            & (~obs["multi_chain"].fillna(False).astype(bool).to_numpy(dtype=bool))
+            & (obs["TRA_1_umis"].fillna(0).astype(float).to_numpy(dtype=float) >= 2)
+            & (obs["TRB_1_umis"].fillna(0).astype(float).to_numpy(dtype=float) >= 2)
         )
         denom_n = (
             pd.Series((qc_mask & tcr_mask).astype(int), index=samp)
@@ -391,30 +395,30 @@ def plot_cells_per_sample_stacked(
     fig, ax = plt.subplots(figsize=(max(6, 0.6 * len(samples) + 2), 4.8))
     x = np.arange(len(samples))
     ax.bar(
-        x, loaded_n.values, color="#cbd5e1", edgecolor="white",
+        x, loaded_n.to_numpy(), color="#cbd5e1", edgecolor="white",
         label="Loaded cells (all barcodes)",
     )
     if has_qc:
         ax.bar(
-            x, qc_n.values, color="#60a5fa", edgecolor="white",
+            x, qc_n.to_numpy(), color="#60a5fa", edgecolor="white",
             label="Passing scRNA QC",
         )
     if denom_n is not None:
         ax.bar(
-            x, denom_n.values, color="#1d4ed8", edgecolor="white",
+            x, denom_n.to_numpy(), color="#1d4ed8", edgecolor="white",
             label="αβ-pair denominator (confident CD8+, complete αβ, "
                   "no doublet, min_umi ≥ 2)",
         )
     for xi, lv in zip(x, loaded_n.values):
         ax.text(
-            xi, lv, f"{int(lv):,}", ha="center", va="bottom",
+            float(xi), float(lv), f"{int(lv):,}", ha="center", va="bottom",
             fontsize=8.5, color="#475569",
         )
     if denom_n is not None:
         for xi, dv in zip(x, denom_n.values):
             if dv > 0:
                 ax.text(
-                    xi, dv, f"{int(dv):,}", ha="center", va="bottom",
+                    float(xi), float(dv), f"{int(dv):,}", ha="center", va="bottom",
                     fontsize=8, color="white", fontweight="bold",
                 )
     ax.set_xticks(x)
@@ -513,22 +517,24 @@ def plot_phenotype(adata: ad.AnnData, output_dir: str | Path):
         return
 
     # CD4 vs CD8 scatter
-    if "CD4" in adata.obs.columns and "CD8" in adata.obs.columns:
+    obs_df = adata.obs
+    assert isinstance(obs_df, pd.DataFrame)
+    if "CD4" in obs_df.columns and "CD8" in obs_df.columns:
         fig, ax = plt.subplots(figsize=(10, 10))
 
-        if "Tcell_type" in adata.obs.columns:
-            for tcell_type in adata.obs["Tcell_type"].dropna().unique():
-                mask = adata.obs["Tcell_type"] == tcell_type
+        if "Tcell_type" in obs_df.columns:
+            for tcell_type in obs_df["Tcell_type"].dropna().unique():
+                mask = obs_df["Tcell_type"] == tcell_type
                 ax.scatter(
-                    adata.obs.loc[mask, "CD4"] + 0.1,
-                    adata.obs.loc[mask, "CD8"] + 0.1,
+                    obs_df.loc[mask, "CD4"] + 0.1,
+                    obs_df.loc[mask, "CD8"] + 0.1,
                     alpha=0.3,
                     s=10,
                     label=tcell_type,
                 )
             ax.legend(bbox_to_anchor=(1.05, 1), loc="upper left")
         else:
-            ax.scatter(adata.obs["CD4"] + 0.1, adata.obs["CD8"] + 0.1, alpha=0.3, s=10)
+            ax.scatter(obs_df["CD4"] + 0.1, obs_df["CD8"] + 0.1, alpha=0.3, s=10)
 
         ax.set_xlabel("CD4 Expression")
         ax.set_ylabel("CD8 Expression (CD8A + CD8B)")
@@ -592,7 +598,7 @@ def plot_clonotypes(clonotypes: pd.DataFrame, output_dir: str | Path):
 
     # Clone size distribution (rank plot)
     fig, ax = plt.subplots(figsize=(12, 6))
-    sorted_counts = pd.to_numeric(clonotypes["cell_count"], errors="coerce").dropna().sort_values(ascending=False).values
+    sorted_counts = pd.to_numeric(clonotypes["cell_count"], errors="coerce").dropna().sort_values(ascending=False).to_numpy(dtype=float)
     if len(sorted_counts) == 0:
         plt.close(fig)
         return
@@ -628,7 +634,7 @@ def plot_clonotypes(clonotypes: pd.DataFrame, output_dir: str | Path):
             if len(v_genes) > 0:
                 fig, ax = plt.subplots(figsize=(14, 8))
                 gene_counts = v_genes.value_counts().head(20)
-                ax.barh(range(len(gene_counts)), gene_counts.values)
+                ax.barh(range(len(gene_counts)), gene_counts.to_numpy())
                 ax.set_yticks(range(len(gene_counts)))
                 ax.set_yticklabels(gene_counts.index)
                 ax.set_xlabel("Number of Clonotypes")
@@ -739,7 +745,7 @@ def plot_filter(clonotypes: pd.DataFrame, output_dir: str | Path):
         tier_counts = clonotypes["tier"].value_counts().sort_index()
         ax.bar(
             range(len(tier_counts)),
-            tier_counts.values,
+            tier_counts.to_numpy(),
             color=plt.cm.viridis(np.linspace(0, 1, len(tier_counts))),
         )
         ax.set_xticks(range(len(tier_counts)))

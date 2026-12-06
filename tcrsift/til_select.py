@@ -296,7 +296,7 @@ def plot_annotation_summary(df: pd.DataFrame, output_dir: Path) -> None:
         species_counts = df[species_col].dropna().value_counts().head(10)
         if len(species_counts) > 0:
             fig, ax = plt.subplots(figsize=(10, 5))
-            ax.barh(range(len(species_counts)), species_counts.values)
+            ax.barh(range(len(species_counts)), species_counts.to_numpy())
             ax.set_yticks(range(len(species_counts)))
             ax.set_yticklabels(species_counts.index)
             ax.set_xlabel("Number of Clonotypes")
@@ -1495,10 +1495,15 @@ def run_selection_pipeline(
         df["total_cells"] = pd.to_numeric(df["total_cells"], errors="coerce").fillna(0.0)
     df["is_min_cells"] = df["total_cells"] >= float(min_cells_per_clone)
 
+    def _numeric_col(col_name: str) -> pd.Series:
+        if col_name in df.columns:
+            return pd.to_numeric(df[col_name], errors="coerce").fillna(0.0)
+        return pd.Series(0.0, index=df.index, dtype=float)
+
     first_tp = timepoint_order[0]
     last_tp = timepoint_order[-1]
-    first_freq = pd.to_numeric(df.get(f"frequency_{first_tp}", 0.0), errors="coerce").fillna(0.0)
-    last_freq = pd.to_numeric(df.get(f"frequency_{last_tp}", 0.0), errors="coerce").fillna(0.0)
+    first_freq = _numeric_col(f"frequency_{first_tp}")
+    last_freq = _numeric_col(f"frequency_{last_tp}")
     df["delta_frequency_last_vs_first"] = last_freq - first_freq
     df["fold_change_last_vs_first"] = np.where(
         first_freq > 0,
@@ -1661,16 +1666,10 @@ def run_selection_pipeline(
     _add_panel_scores("activation", activation_genes)
     _add_panel_scores("exhaustion", exhaustion_genes)
 
-    first_z = pd.to_numeric(df.get(f"cytotoxic_score_z_{first_tp}", 0.0), errors="coerce").fillna(0.0)
-    last_z = pd.to_numeric(df.get(f"cytotoxic_score_z_{last_tp}", 0.0), errors="coerce").fillna(0.0)
-    first_cp10k = pd.to_numeric(
-        df.get(f"cytotoxic_score_cp10k_{first_tp}", 0.0),
-        errors="coerce",
-    ).fillna(0.0)
-    last_cp10k = pd.to_numeric(
-        df.get(f"cytotoxic_score_cp10k_{last_tp}", 0.0),
-        errors="coerce",
-    ).fillna(0.0)
+    first_z = _numeric_col(f"cytotoxic_score_z_{first_tp}")
+    last_z = _numeric_col(f"cytotoxic_score_z_{last_tp}")
+    first_cp10k = _numeric_col(f"cytotoxic_score_cp10k_{first_tp}")
+    last_cp10k = _numeric_col(f"cytotoxic_score_cp10k_{last_tp}")
 
     # Defragment before adding panel & immunogenic selection columns so wide
     # harmonized tables never emit pandas PerformanceWarning.
@@ -2058,7 +2057,7 @@ def plot_annotated_heatmap(
         return
     present_ann = [c for c in (annotation_cols or []) if c in top.columns]
     row_labels = []
-    for _, r in top.iterrows():
+    for r in top.to_dict(orient="records"):
         label = str(r["CDR3ab"])
         if present_ann:
             tags = []
@@ -2213,7 +2212,7 @@ def create_selected_clone_pdf_report(
             ax.axis("off")
             ax.set_title(f"Selected Clones ({start + 1}-{start + len(chunk)} of {len(show)})")
             table = ax.table(
-                cellText=chunk.astype(str).values,
+                cellText=chunk.astype(str).to_numpy().tolist(),
                 colLabels=chunk.columns.tolist(),
                 cellLoc="left",
                 loc="center",

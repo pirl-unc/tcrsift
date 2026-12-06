@@ -166,7 +166,7 @@ def sort_signature_consistency(
 
     donor_n_methods = agg.groupby(donor_col, observed=True)[method_col].nunique().to_dict()
     rows = []
-    for _, r in agg.iterrows():
+    for r in agg.to_dict(orient="records"):
         donor, method = r[donor_col], r[method_col]
         expected = []
         for token in parse_sort_label(str(method)):

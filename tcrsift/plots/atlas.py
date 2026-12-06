@@ -15,8 +15,9 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
+from typing import Any
 
 import anndata as ad
 import matplotlib.pyplot as plt
@@ -138,11 +139,9 @@ def plot_signature_map(
     hl = _coerce_row_mask(highlight_mask, table.index, default=True)
     main = ~bg
 
-    created_fig = ax is None
+    created_fig: plt.Figure | None = None
     if ax is None:
-        fig, ax = plt.subplots(figsize=(7, 6))
-    else:
-        fig = ax.figure
+        created_fig, ax = plt.subplots(figsize=(7, 6))
 
     x = pd.to_numeric(table[x_score], errors="coerce").to_numpy()
     y = pd.to_numeric(table[y_score], errors="coerce").to_numpy()
@@ -219,8 +218,8 @@ def plot_signature_map(
         ax.set_title(title)
     ax.grid(True, which="both", linewidth=0.3, alpha=0.4)
 
-    if output_path is not None and created_fig:
-        return save_figure(fig, output_path)
+    if output_path is not None and created_fig is not None:
+        return save_figure(created_fig, output_path)
     return ax
 
 
@@ -296,7 +295,7 @@ def _resolve_cell_values(
 
 
 def _categorical_colors(
-    categories: Sequence[str],
+    categories: Iterable[Any],
     *,
     order: Sequence[str] | None = None,
     grayscale_prefixes: Sequence[str] | None = None,
@@ -398,9 +397,10 @@ def plot_umap(
     coords = _umap_coords(adata, basis)
     values, kind, label = _resolve_cell_values(adata, color)
 
-    created_fig = ax is None
+    created_fig: plt.Figure | None = None
     if ax is None:
-        fig, ax = plt.subplots(figsize=(7, 6))
+        created_fig, ax = plt.subplots(figsize=(7, 6))
+        fig = created_fig
     else:
         fig = ax.figure
 
@@ -489,8 +489,8 @@ def plot_umap(
     ax.set_yticks([])
     ax.grid(False)
 
-    if output_path is not None and created_fig:
-        return save_figure(fig, output_path)
+    if output_path is not None and created_fig is not None:
+        return save_figure(created_fig, output_path)
     return ax
 
 
@@ -541,7 +541,7 @@ def plot_umap_facets(
     point_size: float = 6.0,
     max_cols: int = 3,
     title: str | None = None,
-) -> Path | plt.Figure:
+) -> Path | plt.Figure | None:
     """A grid of per-``facet_col`` UMAPs that share layout + color scale (#326).
 
     Loop-``plot_umap``-per-subset recomputes the palette / centroid layout / color
@@ -607,7 +607,7 @@ def plot_umap_facets(
     for j in range(len(panels), len(flat)):
         flat[j].axis("off")
 
-    if shared_key and kind == "categorical":
+    if shared_key and kind == "categorical" and color_map is not None and ordered is not None:
         prefixes = tuple(grayscale_prefixes or ())
         handles = [
             plt.Line2D([0], [0], marker="o", linestyle="", markersize=8,
@@ -617,7 +617,7 @@ def plot_umap_facets(
         if handles:
             fig.legend(handles=handles, loc="center left", bbox_to_anchor=(1.0, 0.5),
                        fontsize=8, framealpha=0.9, title=color, title_fontsize=9)
-    elif shared_key and kind == "continuous":
+    elif shared_key and kind == "continuous" and vrange is not None:
         sm = plt.cm.ScalarMappable(
             norm=plt.Normalize(vrange[0], max(vrange[1], vrange[0] + 1e-9)), cmap=cmap
         )
@@ -674,11 +674,9 @@ def plot_provenance(
     if (flag is None) == (layers is None):
         raise ValueError("plot_provenance needs exactly one of flag= or layers=")
 
-    created_fig = ax is None
+    created_fig: plt.Figure | None = None
     if ax is None:
-        fig, ax = plt.subplots(figsize=(7, 6))
-    else:
-        fig = ax.figure
+        created_fig, ax = plt.subplots(figsize=(7, 6))
 
     # Multi-layer overlay: grey background under N distinctly-colored subsets.
     if layers is not None:
@@ -688,7 +686,7 @@ def plot_provenance(
             if fcol not in adata.obs.columns:
                 raise ValueError(f"layer flag column {fcol!r} not in adata.obs")
             masks.append(adata.obs[fcol].fillna(False).to_numpy(dtype=bool))
-        any_hi = np.logical_or.reduce(masks) if masks else np.zeros(adata.n_obs, bool)
+        any_hi = np.any(masks, axis=0) if masks else np.zeros(adata.n_obs, bool)
         ax.scatter(
             coords[~any_hi, 0], coords[~any_hi, 1], s=point_size * 0.6,
             color=background_color, alpha=0.5, linewidth=0, zorder=1,
@@ -711,8 +709,8 @@ def plot_provenance(
         ax.set_xticks([])
         ax.set_yticks([])
         ax.grid(False)
-        if output_path is not None and created_fig:
-            return save_figure(fig, output_path)
+        if output_path is not None and created_fig is not None:
+            return save_figure(created_fig, output_path)
         return ax
 
     if flag not in adata.obs.columns:
@@ -765,8 +763,8 @@ def plot_provenance(
     ax.set_yticks([])
     ax.grid(False)
 
-    if output_path is not None and created_fig:
-        return save_figure(fig, output_path)
+    if output_path is not None and created_fig is not None:
+        return save_figure(created_fig, output_path)
     return ax
 
 
@@ -783,7 +781,7 @@ def plot_signature_vs_background(
     subset_color: str = "#d62728",
     max_cols: int = 3,
     title: str | None = None,
-) -> Path | plt.Figure:
+) -> Path | plt.Figure | None:
     """Selected/antigen-specific subset vs. per-lineage background, one signature per panel.
 
     For each column in ``signature_cols`` (per-cell score columns in ``obs``) a
@@ -930,11 +928,9 @@ def plot_raincloud(
         _pmap = {c: pal[i % len(pal)] for i, c in enumerate(cats)}
         color_of = lambda c: _pmap[c]  # noqa: E731
 
-    created_fig = ax is None
+    created_fig: plt.Figure | None = None
     if ax is None:
-        fig, ax = plt.subplots(figsize=(7, 0.9 * len(cats) + 2))
-    else:
-        fig = ax.figure
+        created_fig, ax = plt.subplots(figsize=(7, 0.9 * len(cats) + 2))
 
     rng = np.random.default_rng(0)
     for i, c in enumerate(cats):
@@ -968,7 +964,7 @@ def plot_raincloud(
         ax.set_title(title)
     ax.grid(True, axis="x", linewidth=0.3, alpha=0.4)
 
-    if output_path is not None and created_fig:
-        return save_figure(fig, output_path)
+    if output_path is not None and created_fig is not None:
+        return save_figure(created_fig, output_path)
     return ax
 
