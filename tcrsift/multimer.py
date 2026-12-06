@@ -283,7 +283,8 @@ def call_multimer_specificity(
     top_idx = np.argmax(mat, axis=1)
     top_umi = mat[np.arange(n_cells), top_idx]
     raw_top_names = np.asarray(multimer_cols, dtype=object)[top_idx]
-    top_names = np.where(top_umi > 0, raw_top_names, None)
+    none_obj = np.array(None, dtype=object)
+    top_names = np.where(top_umi > 0, raw_top_names, none_obj)
 
     if mat.shape[1] >= 2:
         part = np.partition(mat, -2, axis=1)
@@ -298,7 +299,7 @@ def call_multimer_specificity(
     is_specific = above_bg & (dom_ratio >= min_dominance_ratio)
     is_multi = above_bg & (second_umi >= min_umi) & (dom_ratio < min_dominance_ratio)
 
-    calls = np.where(is_specific, top_names, None)
+    calls = np.where(is_specific, top_names, none_obj)
     return pd.DataFrame(
         {
             "top_multimer": pd.Series(top_names, index=counts_df.index, dtype=object),

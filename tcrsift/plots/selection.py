@@ -153,12 +153,12 @@ def plot_set_overlap(
 
     upset_fig = None
     try:
-        import importlib
+        import builtins
         import warnings
 
         from pandas.errors import PerformanceWarning
 
-        upsetplot = importlib.import_module("upsetplot")
+        upsetplot = builtins.__import__("upsetplot")
 
         # upsetplot ≤0.9 uses deprecated pandas idioms internally (chained
         # ``fillna(..., inplace=True)``, object-dtype downcasting, fragmenting
@@ -203,7 +203,7 @@ def plot_set_overlap(
     # Labels are already prettified+ordered above; just space the ∩ for reading.
     labels = [s.replace("+", " ∩ ") for s in table["sets"].values]
     fig, ax = plt.subplots(figsize=(max(7, 0.4 * len(table) + 3), 5))
-    ax.bar(range(len(table)), table["n_clones"].values, color="#4c72b0")
+    ax.bar(range(len(table)), table["n_clones"].to_numpy(), color="#4c72b0")
     ax.set_xticks(range(len(table)))
     ax.set_xticklabels(labels, rotation=60, ha="right", fontsize=8)
     ax.set_ylabel("clones")
@@ -843,7 +843,7 @@ def plot_leader_summary(
         # Row 0: top-N distinct leaders by count.
         vc = s.value_counts().head(top_n)
         ax = axes[0][j]
-        ax.barh(range(len(vc)), vc.values, color="#4c78a8")
+        ax.barh(range(len(vc)), vc.to_numpy(), color="#4c78a8")
         ax.set_yticks(range(len(vc)))
         ax.set_yticklabels(
             [f"{x[:18]}{'…' if len(x) > 18 else ''} (len {len(x)})" for x in vc.index],
@@ -919,7 +919,7 @@ def plot_method_recovery(
         offsets = (i - (n_donors - 1) / 2) * width
         ax.bar(
             x + offsets,
-            sub["fraction"].fillna(0).values,
+            sub["fraction"].fillna(0).to_numpy(dtype=float),
             width,
             label=str(donor),
             color=palette[i % len(palette)],

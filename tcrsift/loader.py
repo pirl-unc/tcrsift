@@ -955,11 +955,11 @@ def combine_gex_and_vdj(
         for col in vdj_pivoted.columns:
             src = vdj_pivoted[col]
             reindexed = src.reindex(mapped_barcodes)
-            values = reindexed.values
+            values = reindexed.to_numpy()
             # reindex upcasts bool/int to object when missing barcodes introduce NaN,
             # which then breaks h5ad serialization. Restore the original dtype with
             # the natural "absent" fill value.
-            missing = pd.isna(values)
+            missing = np.asarray(pd.isna(values), dtype=bool)
             if src.dtype == bool:
                 values = np.where(missing, False, values).astype(bool)
             elif pd.api.types.is_integer_dtype(src.dtype):

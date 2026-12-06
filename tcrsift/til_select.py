@@ -296,7 +296,7 @@ def plot_annotation_summary(df: pd.DataFrame, output_dir: Path) -> None:
         species_counts = df[species_col].dropna().value_counts().head(10)
         if len(species_counts) > 0:
             fig, ax = plt.subplots(figsize=(10, 5))
-            ax.barh(range(len(species_counts)), species_counts.values)
+            ax.barh(range(len(species_counts)), species_counts.to_numpy())
             ax.set_yticks(range(len(species_counts)))
             ax.set_yticklabels(species_counts.index)
             ax.set_xlabel("Number of Clonotypes")

@@ -395,17 +395,17 @@ def plot_cells_per_sample_stacked(
     fig, ax = plt.subplots(figsize=(max(6, 0.6 * len(samples) + 2), 4.8))
     x = np.arange(len(samples))
     ax.bar(
-        x, loaded_n.values, color="#cbd5e1", edgecolor="white",
+        x, loaded_n.to_numpy(), color="#cbd5e1", edgecolor="white",
         label="Loaded cells (all barcodes)",
     )
     if has_qc:
         ax.bar(
-            x, qc_n.values, color="#60a5fa", edgecolor="white",
+            x, qc_n.to_numpy(), color="#60a5fa", edgecolor="white",
             label="Passing scRNA QC",
         )
     if denom_n is not None:
         ax.bar(
-            x, denom_n.values, color="#1d4ed8", edgecolor="white",
+            x, denom_n.to_numpy(), color="#1d4ed8", edgecolor="white",
             label="αβ-pair denominator (confident CD8+, complete αβ, "
                   "no doublet, min_umi ≥ 2)",
         )
@@ -634,7 +634,7 @@ def plot_clonotypes(clonotypes: pd.DataFrame, output_dir: str | Path):
             if len(v_genes) > 0:
                 fig, ax = plt.subplots(figsize=(14, 8))
                 gene_counts = v_genes.value_counts().head(20)
-                ax.barh(range(len(gene_counts)), gene_counts.values)
+                ax.barh(range(len(gene_counts)), gene_counts.to_numpy())
                 ax.set_yticks(range(len(gene_counts)))
                 ax.set_yticklabels(gene_counts.index)
                 ax.set_xlabel("Number of Clonotypes")
@@ -745,7 +745,7 @@ def plot_filter(clonotypes: pd.DataFrame, output_dir: str | Path):
         tier_counts = clonotypes["tier"].value_counts().sort_index()
         ax.bar(
             range(len(tier_counts)),
-            tier_counts.values,
+            tier_counts.to_numpy(),
             color=plt.cm.viridis(np.linspace(0, 1, len(tier_counts))),
         )
         ax.set_xticks(range(len(tier_counts)))

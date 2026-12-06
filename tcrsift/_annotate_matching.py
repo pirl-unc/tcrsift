@@ -664,7 +664,7 @@ def match_clonotypes(
                             else:
                                 pos_list_ab.append(arr)
                     if pos_list_ab and best_total_d is not None:
-                        pos = np.sort(np.concatenate(pos_list_ab))
+                        pos = [int(p) for p in np.sort(np.concatenate(pos_list_ab))]
                         matches = database.iloc[pos]
                         _annotate_match(
                             df,
@@ -688,7 +688,7 @@ def match_clonotypes(
                         best_d = neighbors[0][1]
                         pos_list = [b_to_pos[c] for c, d in neighbors if d == best_d and c in b_to_pos]
                         if pos_list:
-                            pos = np.sort(np.concatenate(pos_list))
+                            pos = [int(p) for p in np.sort(np.concatenate(pos_list))]
                             matches = database.iloc[pos]
                             _annotate_match(
                                 df, idx, matches,
@@ -724,7 +724,7 @@ def match_clonotypes(
                     best_d = neighbors[0][1]
                     pos_list = [b_to_pos[c] for c, d in neighbors if d == best_d and c in b_to_pos]
                     if pos_list:
-                        pos = np.sort(np.concatenate(pos_list))
+                        pos = [int(p) for p in np.sort(np.concatenate(pos_list))]
                         matches = database.iloc[pos]
                         _annotate_match(
                             df, idx, matches,
