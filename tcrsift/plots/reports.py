@@ -311,7 +311,7 @@ def plot_funnel_lollipop(
     for yi, stage, count, raw_count in zip(y, stages, counts, raw_counts):
         ax.hlines(yi, xmin=count, xmax=counts.max() * 2.4,
                   color="#fda4a4", linewidth=2.3)
-        ax.text(count / 1.10, yi, f"n = {raw_count:,}",
+        ax.text(float(count / 1.10), float(yi), f"n = {raw_count:,}",
                 va="center", ha="left", fontsize=9.5)
 
     ax.set_xscale("log")
@@ -770,7 +770,7 @@ def create_tcr_sequence_pdf(
 
     char_width = sequence_font_size * 0.6  # Monospace character width
 
-    for idx, row in df.iterrows():
+    for idx, row in zip(df.index, df.to_dict(orient="records")):
         y_position = height - 50
 
         def write_text(text, x=30, y_offset=18, font="Helvetica", size=None, color="black"):
@@ -815,7 +815,7 @@ def create_tcr_sequence_pdf(
         # Gene information
         gene_cols = [
             c
-            for c in row.index
+            for c in df.columns
             if c.endswith("_gene") or c.endswith("_v_gene") or c.endswith("_j_gene")
         ]
         for col in gene_cols[:6]:  # Limit to 6 genes

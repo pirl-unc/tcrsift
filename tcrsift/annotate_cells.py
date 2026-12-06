@@ -320,7 +320,7 @@ def _apply_marker_overrides(adata, labels: dict, leiden_col: str, overrides) -> 
             if cl in overridden:
                 continue
             fire = frac.loc[cl] >= ov.min_cluster_frac
-            if not fire and ov.rescue is not None:
+            if not fire and ov.rescue is not None and rescue_frac is not None:
                 rmin, rfrac = ov.rescue[1], ov.rescue[2]
                 fire = (rescue_mean.get(cl, 0.0) >= rmin
                         and rescue_frac.loc[cl] >= rfrac)
@@ -669,7 +669,7 @@ def annotate_clusters(
             labels[cl] = f"{lineage} {state}"
         elif best == "B cell":
             bstate = btm.loc[cl] if bt_cols else pd.Series(dtype=float)
-            labels[cl] = (bstate.idxmax().split("::", 1)[1]
+            labels[cl] = (str(bstate.idxmax()).split("::", 1)[1]
                           if len(bstate) and bstate.max() > 0.0 else "B cell")
         else:
             labels[cl] = best

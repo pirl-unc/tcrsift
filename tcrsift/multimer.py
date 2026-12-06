@@ -102,7 +102,8 @@ def extract_feature_barcodes(
 
     sub = adata[:, mask].copy()
     sub.var_names_make_unique()
-    mat = sub.X.toarray() if hasattr(sub.X, "toarray") else np.asarray(sub.X)
+    toarray = getattr(sub.X, "toarray", None)
+    mat = toarray() if callable(toarray) else np.asarray(sub.X)
     cols = sub.var_names.astype(str)
     out = pd.DataFrame(
         np.asarray(mat, dtype=float),

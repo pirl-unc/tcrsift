@@ -356,9 +356,9 @@ def get_sct_specificities(df: pd.DataFrame) -> dict[str, str]:
         return {}
 
     result = {}
-    for _, row in df.iterrows():
-        pair = row.get("CDR3_pair")
-        mutation = row.get(mutation_col)
+    if "CDR3_pair" not in df.columns:
+        return result
+    for pair, mutation in zip(df["CDR3_pair"], df[mutation_col]):
         if pd.notna(pair) and str(pair).strip() and pd.notna(mutation):
             result[pair] = mutation
 

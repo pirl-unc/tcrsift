@@ -123,7 +123,7 @@ def _per_sample_rank_table(clonotypes: pd.DataFrame) -> dict[str, pd.DataFrame]:
         )
         if tier_lookup is not None:
             sample_df["tier"] = sample_df["CDR3ab"].map(tier_lookup)
-        sample_df.index = range(1, len(sample_df) + 1)
+        sample_df.index = pd.RangeIndex(1, len(sample_df) + 1)
         sample_df.index.name = "rank"
         out[sample] = sample_df
     return out
@@ -322,7 +322,7 @@ def plot_top_n_labeled_bars_per_sample(
         # Cell-count annotation on the leading bars.
         if cell_count_lookup is not None:
             top_to_label = df.head(annotate_top)
-            for pos, (_, row) in zip(positions, top_to_label.iterrows()):
+            for pos, row in zip(positions, top_to_label.to_dict(orient="records")):
                 count = cell_count_lookup.get(row["CDR3ab"])
                 if pd.notna(count):
                     ax.annotate(
@@ -387,7 +387,7 @@ def plot_top_n_cumulative_stacked(
             pivot.index,
             pivot[rank].values,
             bottom=bottom.values,
-            color=cmap((rank - 1) / max(1, n - 1)),
+            color=cmap((int(rank) - 1) / max(1, n - 1)),
             edgecolor="white",
             linewidth=0.5,
         )
@@ -664,10 +664,10 @@ def plot_clones_by_n_methods(
                label="all surviving clones")
         for xi, v in zip(x, surviving.values):
             if v > 0:
-                ax.text(xi, v, f"{int(v)}", ha="center", va="bottom", fontsize=8)
+                ax.text(float(xi), float(v), f"{int(v)}", ha="center", va="bottom", fontsize=8)
 
     ax.set_xticks(x)
-    ax.set_xticklabels(bins)
+    ax.set_xticklabels([str(b) for b in bins])
     ax.set_xlabel("Distinct samples / enrichment methods clone appears in")
     ax.set_ylabel("Number of clones")
     ax.set_yscale("symlog", linthresh=10)
@@ -759,7 +759,7 @@ def plot_clone_freq_vs_signature_per_sample(
 
     # Long-format frequency lookup from sample_frequencies.
     freq_rows = []
-    for _, row in clonotypes.iterrows():
+    for row in clonotypes.to_dict(orient="records"):
         freqs = _parse_sample_frequencies(row.get("sample_frequencies"))
         for sample, freq in freqs.items():
             if freq > 0:

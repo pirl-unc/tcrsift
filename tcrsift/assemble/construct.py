@@ -72,7 +72,7 @@ def assemble_full_sequences(
     beta_leader: str | None = "CD8A",
     include_constant: bool = True,
     constant_source: str = "ensembl",
-    linker: str = "T2A",
+    linker: str | None = "T2A",
     trac_allele: str = "auto",
     trbc1_allele: str = "auto",
     trbc2_allele: str = "auto",
@@ -417,15 +417,16 @@ def assemble_full_sequences(
     }
 
     # Create iterator with optional progress bar
-    row_iter = df.iterrows()
+    row_iter = (df.iloc[i] for i in range(len(df)))
     if show_progress:
         row_iter = tqdm(
-            list(df.iterrows()),
+            row_iter,
+            total=len(df),
             desc="Assembling sequences",
             unit="clone",
         )
 
-    for idx, row in row_iter:
+    for row in row_iter:
         result = _assemble_clone(
             row,
             sample_contigs,
@@ -553,7 +554,7 @@ def assemble_full_sequences(
             s = "" if val is None or (isinstance(val, float) and pd.isna(val)) else str(val)
             return [p.strip() for p in s.split(";") if p.strip() and p.strip().lower() != "nan"]
         partners = df["merged_alpha_partners"].map(_alpha_partners)
-        df["alpha_count"] = partners.map(lambda p: len(p) if p else 1)
+        df["alpha_count"] = partners.map(lambda p: len(p) if isinstance(p, list) and p else 1)
         df["dual_alpha"] = df["alpha_count"] > 1
         # Explicit second-α identity (#237): the partner α that isn't this row's
         # primary CDR3_alpha (else the 2nd listed), so the dual nature reads
@@ -570,7 +571,7 @@ def assemble_full_sequences(
     # fail-closed fidelity gate.
     if len(df):
         df["construct_contig_verified"] = [
-            not _unverified_chains(row) for _, row in df.iterrows()
+            not _unverified_chains(row) for row in df.to_dict(orient="records")
         ]
 
     if "synth_gc_ok" in df.columns and len(df):
@@ -624,7 +625,7 @@ def annotate_vregion_divergence(
         if not {vdj_col, cdr_col, v_col} <= set(df.columns):
             continue
         alleles, germs, donors, idents, diffs = [], [], [], [], []
-        for _, r in df.iterrows():
+        for r in df.to_dict(orient="records"):
             res = germline_compare_vregion(
                 r.get(vdj_col), r.get(cdr_col), r.get(v_col), species=sp, data_dir=data_dir
             )
@@ -836,8 +837,10 @@ def _build_full_sequences(
             # Contig view: any None constant means the donor's bytes
             # don't reach the C region; surface None instead of a
             # silently-truncated string.
-            if all(p is not None for p in parts_nt_contig) and parts_nt_contig:
-                result[f"full_{chain}_nt_contig"] = "".join(parts_nt_contig)
+            if parts_nt_contig and all(p is not None for p in parts_nt_contig):
+                result[f"full_{chain}_nt_contig"] = "".join(
+                    p for p in parts_nt_contig if p is not None
+                )
             else:
                 result[f"full_{chain}_nt_contig"] = None
             if parts_aa:
@@ -928,7 +931,7 @@ def collect_germline_variants(
         vs = f"{ch}_leader_vs_germline"
         if vs in base_df.columns:
             d = base_df[base_df[vs].notna() & ~base_df[vs].astype(str).isin(["identical"])]
-            for _, r in d.iterrows():
+            for r in d.to_dict(orient="records"):
                 lsrc = r.get(f"{ch}_leader_source")
                 if lsrc is not None and lsrc not in _FROM_CONTIG_SOURCES:
                     continue
@@ -941,7 +944,7 @@ def collect_germline_variants(
         pv = f"{ch}_preswitch_variant"
         if pv in base_df.columns:
             d = base_df[base_df[pv].notna() & ~base_df[pv].astype(str).isin(["identical"])]
-            for _, r in d.iterrows():
+            for r in d.to_dict(orient="records"):
                 psrc = r.get(f"{ch}_preswitch_leader_source")
                 if psrc is not None and psrc not in _FROM_CONTIG_SOURCES:
                     continue
@@ -955,7 +958,7 @@ def collect_germline_variants(
         cpos = f"{ch}_allele_divergence_positions"
         if cpos in base_df.columns:
             d = base_df[base_df[cpos].notna() & ~base_df[cpos].astype(str).isin(["", "nan", "None"])]
-            for _, r in d.iterrows():
+            for r in d.to_dict(orient="records"):
                 _add("constant", ch, gene=_resolve_c_gene(r, ch),
                      allele=_resolve_c_gene(r, ch), donor=None, germ=None,
                      variant=r.get(cpos), identity=None, source="contig",
@@ -964,7 +967,7 @@ def collect_germline_variants(
         fvs = f"{ch}_vregion_vs_germline"
         if fvs in base_df.columns:
             d = base_df[base_df[fvs].notna() & ~base_df[fvs].astype(str).isin(["identical"])]
-            for _, r in d.iterrows():
+            for r in d.to_dict(orient="records"):
                 _add("framework", ch, gene=r.get(f"{ch}_v_gene"),
                      allele=r.get(f"{ch}_vregion_allele"),
                      donor=r.get(f"{ch}_vregion_donor_aa"),

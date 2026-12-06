@@ -15,6 +15,7 @@ confidence scoring for :mod:`tcrsift.annotate`."""
 from __future__ import annotations
 
 import logging
+from typing import SupportsInt
 
 import pandas as pd
 from tqdm.auto import tqdm
@@ -479,13 +480,17 @@ def match_clonotypes(
         allow_b_fallback = strictness == "ab_with_partial"
         b_fallback_radius = min(max_distance, DEFAULT_BETA_RADIUS)
 
-        row_iter = df.iterrows()
-        if show_progress:
-            row_iter = tqdm(
-                list(df.iterrows()),
+        records = df.to_dict(orient="records")
+        row_iter = (
+            tqdm(
+                enumerate(records),
+                total=len(records),
                 desc="Matching clonotypes",
                 unit="clone",
             )
+            if show_progress
+            else enumerate(records)
+        )
 
         for idx, row in row_iter:
             raw_a = row.get("CDR3_alpha", "")
@@ -588,22 +593,27 @@ def match_clonotypes(
         if valid_ab.any():
             ab_positions = np.flatnonzero(valid_ab.to_numpy())
             ab_sub = database.loc[valid_ab, ["cdr3_alpha", "cdr3_beta"]].astype(str)
-            for (a_key, b_key), rel_idx in ab_sub.groupby(
+            for key, rel_idx in ab_sub.groupby(
                 ["cdr3_alpha", "cdr3_beta"], sort=False
             ).indices.items():
-                if len(rel_idx):
+                if len(rel_idx) and isinstance(key, tuple):
+                    a_key, b_key = key
                     ab_to_pos[(str(a_key), str(b_key))] = ab_positions[rel_idx]
             if match_mode == "levenshtein":
                 paired_alpha_neighbor_index = _build_cdr3_neighbor_index(ab_sub["cdr3_alpha"])
                 paired_beta_neighbor_index = _build_cdr3_neighbor_index(ab_sub["cdr3_beta"])
 
-        row_iter = df.iterrows()
-        if show_progress:
-            row_iter = tqdm(
-                list(df.iterrows()),
+        records = df.to_dict(orient="records")
+        row_iter = (
+            tqdm(
+                enumerate(records),
+                total=len(records),
                 desc="Matching clonotypes",
                 unit="clone",
             )
+            if show_progress
+            else enumerate(records)
+        )
 
         for idx, row in row_iter:
             raw_a = row.get("CDR3_alpha", "")
@@ -687,13 +697,17 @@ def match_clonotypes(
                             )
 
     else:  # strictness == "b_only"
-        row_iter = df.iterrows()
-        if show_progress:
-            row_iter = tqdm(
-                list(df.iterrows()),
+        records = df.to_dict(orient="records")
+        row_iter = (
+            tqdm(
+                enumerate(records),
+                total=len(records),
                 desc="Matching clonotypes",
                 unit="clone",
             )
+            if show_progress
+            else enumerate(records)
+        )
 
         for idx, row in row_iter:
             raw_b = row.get("CDR3_beta", "")
@@ -809,10 +823,13 @@ def _annotate_match(
         if len(ag_genes) > 0:
             df.loc[idx, "db_antigen_gene"] = ag_genes.mode().iloc[0]
     else:
+        prot = df.loc[idx, "db_protein"]
+        canon = df.loc[idx, "db_protein_canonical"]
+        sp = df.loc[idx, "db_species"]
         df.loc[idx, "db_antigen_gene"] = resolve_antigen_gene(
-            df.loc[idx, "db_protein"],
-            canonical_protein=df.loc[idx, "db_protein_canonical"],
-            species=df.loc[idx, "db_species"],
+            prot if isinstance(prot, str) else None,
+            canonical_protein=canon if isinstance(canon, str) else None,
+            species=sp if isinstance(sp, str) else None,
         )
 
     if "mhc_allele" in antigen_matches.columns:
@@ -961,7 +978,14 @@ def _compute_match_score(
         v_factor = 1.0
 
     try:
-        n = int(n_studies) if n_studies is not None and not pd.isna(n_studies) else 0
+        if (
+            isinstance(n_studies, (SupportsInt, str))
+            and not isinstance(n_studies, bool)
+            and not pd.isna(n_studies)
+        ):
+            n = int(n_studies)
+        else:
+            n = 0
     except (TypeError, ValueError):
         n = 0
     n = max(n, 1)

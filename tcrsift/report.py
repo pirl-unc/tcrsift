@@ -207,9 +207,9 @@ def bundle_figure_pdf(
     """
     from pypdf import PdfWriter
 
-    run_dirs = [Path(d) for d in run_dirs]
-    labels = labels or [d.name for d in run_dirs]
-    if len(labels) != len(run_dirs):
+    run_dir_paths = [Path(d) for d in run_dirs]
+    labels = labels or [d.name for d in run_dir_paths]
+    if len(labels) != len(run_dir_paths):
         raise ValueError("labels must match run_dirs length")
 
     writer = PdfWriter()
@@ -221,7 +221,7 @@ def bundle_figure_pdf(
     _add(_title_reader(title, subtitle))
 
     total_figures = 0
-    for run_dir, label in zip(run_dirs, labels):
+    for run_dir, label in zip(run_dir_paths, labels):
         plots = _find_plots_dir(run_dir)
         pdfs = sorted(
             p.name for p in plots.glob("*.pdf") if p.stem not in _EXCLUDE_STEMS
@@ -521,9 +521,9 @@ def combine_selected_pdfs(
     """
     from pypdf import PdfReader, PdfWriter
 
-    pdfs = [Path(p) for p in pdfs]
-    labels = labels or [p.parent.name or p.stem for p in pdfs]
-    if len(labels) != len(pdfs):
+    pdf_paths = [Path(p) for p in pdfs]
+    labels = labels or [p.parent.name or p.stem for p in pdf_paths]
+    if len(labels) != len(pdf_paths):
         raise ValueError("labels must match pdfs length")
 
     writer = PdfWriter()
@@ -532,10 +532,10 @@ def combine_selected_pdfs(
         for page in reader.pages:
             writer.add_page(page)
 
-    _add(_title_reader(title, f"{len(pdfs)} donors"))
+    _add(_title_reader(title, f"{len(pdf_paths)} donors"))
     if include_legend:
         _add(_legend_reader("Construct legend (β-T2A-α)", _CONSTRUCT_LEGEND))
-    for pdf, label in zip(pdfs, labels):
+    for pdf, label in zip(pdf_paths, labels):
         if not pdf.is_file():
             logger.warning("  selected-combine: missing %s — skipping", pdf)
             continue

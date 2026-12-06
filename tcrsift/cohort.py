@@ -22,6 +22,7 @@ analysis that can't fold into a per-donor command.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from pathlib import Path
 
 import pandas as pd
@@ -91,7 +92,7 @@ def read_donor_clones(
 
 
 def build_cohort_long(
-    donor_dirs: dict[str, str | Path],
+    donor_dirs: Mapping[str, str | Path],
     *,
     selected_only: bool = False,
 ) -> pd.DataFrame:
@@ -148,7 +149,7 @@ def cohort_overlap(
 
 
 def run_cohort_analysis(
-    donor_dirs: dict[str, str | Path],
+    donor_dirs: Mapping[str, str | Path],
     output_dir: str | Path,
     *,
     selected_only: bool = False,

@@ -511,9 +511,8 @@ def _protected_divergent_leaders(
             # distinct clones carrying each leader (de-duped over dual-α rows)
             support = keys.groupby(leaders).nunique()
             whole_gene_unanimous = leaders.nunique() == 1
-            for _, r in grp.iterrows():
-                leader = str(r[aa_col])
-                germ = r[g_col]
+            for leader_val, germ in zip(grp[aa_col], grp[g_col]):
+                leader = str(leader_val)
                 if not isinstance(germ, str) or leader == germ:
                     continue  # not germline-comparable, or matches germline (not divergent)
                 if whole_gene_unanimous or support.get(leader, 0) >= min_support:
@@ -563,18 +562,18 @@ def apply_leader_policy(
     df = df.reset_index(drop=True)
     n_forced = n_switched = 0
 
-    for idx, row in df.iterrows():
-        work = row.to_dict()
+    for idx, work in enumerate(df.to_dict(orient="records")):
         changed = False
         for chain in ("alpha", "beta"):
             aa = work.get(f"{chain}_leader_aa")
             has_leader = isinstance(aa, str) and bool(aa)
-            if force[chain]:
+            force_name = force[chain]
+            if force_name:
                 full_chain_val = work.get(f"full_{chain}_aa")
                 if not isinstance(full_chain_val, str) or not full_chain_val:
                     continue
                 res = _resolve_named_leader(
-                    force[chain], work, chain, species=species, data_dir=data_dir
+                    force_name, work, chain, species=species, data_dir=data_dir
                 )
                 if res is not None:
                     new_aa, new_nt, src = res
@@ -676,23 +675,24 @@ def apply_leader_policy(
 
     twins, orig_idx = [], []
     if any(secondary.values()):
-        for idx, row in df.iterrows():
-            sec = []
+        for idx, row in enumerate(df.to_dict(orient="records")):
+            sec: list[tuple[str, str, tuple[str, str | None, str]]] = []
             for chain in ("alpha", "beta"):
-                if not secondary[chain]:
+                sec_name = secondary[chain]
+                if not sec_name:
                     continue
                 cur_aa = row.get(f"{chain}_leader_aa")
                 full_chain_val = row.get(f"full_{chain}_aa")
                 if not isinstance(cur_aa, str) or not isinstance(full_chain_val, str) or not full_chain_val:
                     continue
                 res = _resolve_named_leader(
-                    secondary[chain], row, chain, species=species, data_dir=data_dir
+                    sec_name, row, chain, species=species, data_dir=data_dir
                 )
                 if res is not None and res[0] != cur_aa:
-                    sec.append((chain, secondary[chain], res))
+                    sec.append((chain, sec_name, res))
             if not sec:
                 continue
-            twin = row.to_dict()
+            twin = dict(row)
             for chain, name, (new_aa, new_nt, src) in sec:
                 _substitute_chain_leader(
                     twin, row, chain, new_aa, new_nt, f"secondary_{src}",

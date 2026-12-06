@@ -842,11 +842,11 @@ def sample_integrity_qc(
     jac = inter_sample_barcode_jaccard(adata, sample_col=sample_col)
     obs = adata.obs
     rows = []
-    for _, base in overlap.iterrows():
+    for base in overlap.to_dict(orient="records"):
         sample = base[sample_col]
         s = str(sample)
         max_j = (
-            float(jac.loc[s].drop(s).max())
+            float(np.nanmax(jac.loc[s].drop(s).to_numpy(dtype=float)))
             if not jac.empty and s in jac.index and len(jac) > 1 else 0.0
         )
         sub = (obs[obs[sample_col].astype(str) == s] if sample_col in obs.columns
@@ -870,7 +870,7 @@ def sample_integrity_qc(
                 warnings.append(
                     f"low CDR3 anchor integrity {col} ({frac*100:.0f}% end F/W)")
         rows.append({
-            **base.to_dict(),
+            **base,
             "max_cross_sample_barcode_jaccard": max_j,
             **{f"anchor_{c}": v for c, v in anchor.items()},
             **{f"cellranger_{k.lower().replace(' ', '_')}": v
@@ -1084,19 +1084,23 @@ def cd4_cd8_doublet_mask(
 
 # Sentinel so an explicit ``None`` (disable this bound) is distinguishable from
 # "not passed" (use the built-in default / config value) — #333.
-_UNSET = object()
+class _UnsetType:
+    pass
+
+
+_UNSET = _UnsetType()
 
 
 def cell_qc_funnel(
     adata,
     config=None,
     *,
-    min_genes: int | None = _UNSET,
-    max_genes: int | None = _UNSET,
-    min_counts: int | None = _UNSET,
-    max_counts: int | None = _UNSET,
-    min_mito_pct: float | None = _UNSET,
-    max_mito_pct: float | None = _UNSET,
+    min_genes: int | None | _UnsetType = _UNSET,
+    max_genes: int | None | _UnsetType = _UNSET,
+    min_counts: int | None | _UnsetType = _UNSET,
+    max_counts: int | None | _UnsetType = _UNSET,
+    min_mito_pct: float | None | _UnsetType = _UNSET,
+    max_mito_pct: float | None | _UnsetType = _UNSET,
     lineage_sets: dict[str, list[str]] | None = None,
     require_high_umi: bool = True,
     xlineage_score_min: float = 0.5,

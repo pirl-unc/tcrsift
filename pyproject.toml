@@ -74,6 +74,8 @@ dev = [
     # so single-file iteration stays fast (see [tool.pytest.ini_options]).
     "pytest-xdist>=3.0.0",
     "ruff>=0.1.0",
+    "ty>=1.1,<2",
+    "pandas-stubs>=3,<4",
     "pylint>=3.0.0,<4.0.0",
     "tcrpeg>=1.0.0",
     "torch>=2.0.0",
@@ -156,3 +158,13 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP"]
 ignore = ["E501"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["tcrsift"]
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"

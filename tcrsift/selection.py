@@ -672,7 +672,7 @@ def build_pdf_annotations(
     """
     rule_by: dict = {}
     if selection_df is not None and not selection_df.empty:
-        for _, r in selection_df.iterrows():
+        for r in selection_df.to_dict(orient="records"):
             rule_by[r[clone_col]] = (r["selection_rule"], r["global_rank"])
 
     out: dict = {}
@@ -687,7 +687,7 @@ def build_pdf_annotations(
             clone_method_long, clone, methods=methods,
             clone_col=clone_col, method_col=method_col,
         )
-        for _, r in ev.iterrows():
+        for r in ev.to_dict(orient="records"):
             cells = r.get("cells_in_method")
             freq = r.get("max_freq_in_method")
             tier = r.get("tier")
@@ -1168,8 +1168,13 @@ def _score_and_rank_condition_prism(
                 .clip(lower=0.0, upper=1.0)
             )
         else:
+            raw_prom = (
+                cand["chain_promiscuity"]
+                if "chain_promiscuity" in cand.columns
+                else pd.Series(1.0, index=cand.index)
+            )
             k_max = (
-                pd.to_numeric(cand.get("chain_promiscuity", 1), errors="coerce")
+                pd.to_numeric(raw_prom, errors="coerce")
                 .fillna(1.0)
                 .clip(lower=1.0)
             )
@@ -1312,7 +1317,12 @@ def select_freq_prism_per_condition(
             )
         cand = valid_grp[valid_grp[freq_col].fillna(0) > gate].copy()
         rescued_clones: set[str] = set()
-        if rescue_target and len(cand) < rescue_target and rescue_rank_col in valid_grp.columns:
+        if (
+            rescue_target
+            and len(cand) < rescue_target
+            and rescue_rank_col is not None
+            and rescue_rank_col in valid_grp.columns
+        ):
             need = rescue_target - len(cand)
             sub = valid_grp[valid_grp[freq_col].fillna(0) <= gate].copy()
             # Deterministic: break rescue-rank ties by clone id so which thin
@@ -1422,7 +1432,7 @@ def summarize_selection_per_clone(
     rows: list[dict] = []
     for clone, grp in per_condition.groupby(clone_col, sort=False, observed=True):
         conds, detail, freqs, prisms, f_ranks, p_ranks = [], [], [], [], [], []
-        for _, r in grp.iterrows():
+        for r in grp.to_dict(orient="records"):
             label = pretty(r[condition_col])
             conds.append(label)
             route = r.get("selection_route")
@@ -1511,7 +1521,7 @@ def prism_candidates(
             prism_mode=mode,
         )
         freq_set, prism_set = set(top_f), set(top_p)
-        for _, row in cand.iterrows():
+        for row in cand.to_dict(orient="records"):
             c = row[clone_col]
             in_f, in_p = c in freq_set, c in prism_set
             route = (

@@ -178,7 +178,14 @@ def rehydrate_obs(adata: ad.AnnData) -> ad.AnnData:
         elif isinstance(s.dtype, pd.CategoricalDtype) and isinstance(
             s.cat.categories.dtype, pd.StringDtype
         ):
-            obs[col] = s.cat.rename_categories(s.cat.categories.astype(object))
+            obs[col] = pd.Series(
+                pd.Categorical.from_codes(
+                    s.cat.codes,
+                    categories=s.cat.categories.astype(object),
+                    ordered=s.cat.ordered,
+                ),
+                index=s.index,
+            )
         elif pd.api.types.is_object_dtype(s) and s.isna().any():
             if len(s) > 0 and not s.notna().any():
                 obs[col] = pd.Series(np.nan, index=s.index, dtype=float)
@@ -189,7 +196,7 @@ def rehydrate_obs(adata: ad.AnnData) -> ad.AnnData:
                 elif all(isinstance(x, (bool, np.bool_)) for x in non_na):
                     obs[col] = s.astype("boolean")
                 else:
-                    inferred = s.where(pd.notna(s), np.nan).infer_objects(copy=False)
+                    inferred = s.where(pd.notna(s), np.nan).infer_objects()
                     if pd.api.types.is_object_dtype(inferred):
                         # Mixed scalar types (e.g. int + str + None) cannot be
                         # serialized by anndata.write_h5ad; stringify non-null values.

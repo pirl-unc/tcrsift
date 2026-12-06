@@ -67,10 +67,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .[atlas]
-          pip install "ruff>=0.1.0" "pylint>=3.0.0,<4.0.0"
+          pip install "ruff>=0.1.0" "ty>=1.1,<2" "pandas-stubs>=3,<4" "pylint>=3.0.0,<4.0.0"
 
-      - name: Run ruff
-        run: ruff check tcrsift/ tests/ benchmarks/ scripts/figures/
+      - name: Run ruff and ty
+        run: ./lint.sh
 
       - name: Run pylint
         run: |

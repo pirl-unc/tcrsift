@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -68,7 +69,7 @@ class FilterPredicate:
     score: str
     direction: str = "low"
     percentile: float = 0.5
-    rank_method: str = "average"
+    rank_method: Literal["average", "min", "max", "first", "dense"] = "average"
 
     def __post_init__(self):
         if self.direction not in ("low", "high"):
@@ -124,7 +125,7 @@ def percentile_rank(
     values,
     *,
     lower_is_better: bool = True,
-    method: str = "average",
+    method: Literal["average", "min", "max", "first", "dense"] = "average",
 ) -> pd.Series:
     """Per-clone percentile rank in ``[0, 1]`` (0 = best). NaN-safe.
 

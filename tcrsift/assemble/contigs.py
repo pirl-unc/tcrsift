@@ -189,6 +189,10 @@ def load_contigs(
 
     sheet_dir_to_sample: dict[Path, str] = {}
     if sample_name_from == "sheet":
+        if sample_sheet is None:
+            raise ValueError(
+                "load_contigs: sample_name_from='sheet' requires sample_sheet=..."
+            )
         if isinstance(sample_sheet, (str, Path)):
             from ..sample_sheet import load_sample_sheet
 
@@ -207,10 +211,11 @@ def load_contigs(
             )
         sheet_dir_to_sample = {}
         for row in sample_sheet.itertuples(index=False):
-            if pd.isna(row.vdj_dir) or not str(row.vdj_dir).strip():
+            vdj_dir = row.vdj_dir
+            if pd.isna(vdj_dir) or not str(vdj_dir).strip():
                 continue
-            p = Path(row.vdj_dir).resolve()
-            sheet_dir_to_sample[p.parent if p.is_file() else p] = row.sample
+            p = Path(str(vdj_dir)).resolve()
+            sheet_dir_to_sample[p.parent if p.is_file() else p] = str(row.sample)
 
     def _sample_for(fasta_path: Path) -> str | None:
         if sample_name_from == "parent":

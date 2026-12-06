@@ -154,10 +154,11 @@ def embed_cells(adata, config=None):
                 config.batch_key, n_batches,
             )
         else:
+            import importlib
             import inspect
 
             try:
-                import harmonypy
+                harmonypy = importlib.import_module("harmonypy")
             except ImportError as exc:
                 raise ImportError(
                     "Batch-corrected embedding requires the optional 'harmonypy' package. "

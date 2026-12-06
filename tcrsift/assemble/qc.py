@@ -15,8 +15,10 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -126,8 +128,9 @@ def fix_jc_parity(df: pd.DataFrame) -> list[ValidationMessage]:
     if len(cand_positions) == 0:
         return messages
 
-    canon_col_idx = df.columns.get_loc("beta_c_gene_canonical")
-    for pos in cand_positions:
+    canon_col_idx = list(df.columns).index("beta_c_gene_canonical")
+    for raw_pos in cand_positions:
+        pos = int(raw_pos)
         idx = df.index[pos]
         row = df.iloc[pos]
         current = _resolve_c_gene(row, "beta")
@@ -177,7 +180,7 @@ def assemble_fidelity_summary(df: pd.DataFrame) -> dict:
     """
     n_total = len(df)
     unverified_idx, a_fb, b_fb = [], 0, 0
-    for idx, row in df.iterrows():
+    for idx, row in zip(df.index, df.to_dict(orient="records")):
         chains = _unverified_chains(row)
         if chains:
             unverified_idx.append(idx)
@@ -356,11 +359,12 @@ def validate_sequences(
         autocorrect_notes = fix_jc_parity(df)
 
     # 1. Per-chain, per-row shape and content checks.
+    records = df.to_dict(orient="records")
     for chain in ["alpha", "beta"]:
         col = f"full_{chain}_aa"
         if col not in df.columns:
             continue
-        for idx, row in df.iterrows():
+        for idx, row in zip(df.index, records):
             seq = row.get(col, "")
             if not seq or not isinstance(seq, str):
                 continue
@@ -469,20 +473,21 @@ def validate_sequences(
                 elif chain == "alpha":
                     j_gene_val = row.get("alpha_j_gene")
                     if explicit_vdj_sp:
-                        expected_set = {
-                            _traj_junction_residue(j_gene_val, species=explicit_vdj_sp)
-                        } - {None}
+                        raw_expected = (
+                            _traj_junction_residue(j_gene_val, species=explicit_vdj_sp),
+                        )
                     elif detected_vdj_sp and row_const_sp == detected_vdj_sp:
-                        expected_set = {
-                            _traj_junction_residue(j_gene_val, species=detected_vdj_sp)
-                        } - {None}
+                        raw_expected = (
+                            _traj_junction_residue(j_gene_val, species=detected_vdj_sp),
+                        )
                     else:
                         # Auto-detected species can be ambiguous on uppercased mouse
                         # TRAJ calls or chimeric constructs; accept either germline.
-                        expected_set = {
+                        raw_expected = (
                             _traj_junction_residue(j_gene_val, species="human"),
                             _traj_junction_residue(j_gene_val, species="mouse"),
-                        } - {None}
+                        )
+                    expected_set = {r for r in raw_expected if r is not None}
                     if expected_set and const[0] not in expected_set:
                         expected_disp = sorted(expected_set)[0] if len(expected_set) == 1 else sorted(expected_set)
                         _lb(idx,
@@ -543,7 +548,7 @@ def validate_sequences(
 
     # 2. β-chain J→C in-cis parity disagreement (#67).
     if "beta_j_gene" in df.columns:
-        for idx, row in df.iterrows():
+        for idx, row in zip(df.index, records):
             j_gene = row.get("beta_j_gene", "")
             c_gene = _resolve_c_gene(row, "beta")
             j_family = _beta_j_family(j_gene)
@@ -562,7 +567,7 @@ def validate_sequences(
     #    c) if the linker AA matches a known 2A peptide name, it should
     #       be the canonical sequence from :data:`LINKERS`.
     if "single_chain_aa" in df.columns and "linker" in df.columns:
-        for idx, row in df.iterrows():
+        for idx, row in zip(df.index, records):
             sc = row.get("single_chain_aa")
             linker = row.get("linker")
             if not isinstance(sc, str) or not sc:
@@ -1091,14 +1096,14 @@ def add_synthesis_qc(
     # them; `synth_dual_stop_ok` is True only with ≥2 distinct terminal stops.
     # (Internal stops are separately caught load-bearing by validate_sequences'
     # NT→AA roundtrip, so they don't need a column here.)
-    out["synth_terminal_stops"] = seqs.map(lambda s: ";".join(_terminal_stops(s)))
+    out["synth_terminal_stops"] = seqs.map(lambda s: ";".join(_terminal_stops(str(s))))
     lo, hi = gc_range
     nonempty = seqs.str.len() > 0
     # Empty / missing constructs (e.g. an unpaired clone with no single_chain)
     # have nothing to terminate-check — treat them as OK, matching synth_gc_ok's
     # `| (~nonempty)` below so they don't inflate the "not ending in 2 stops" count.
     out["synth_dual_stop_ok"] = out["synth_terminal_stops"].map(
-        lambda s: len(set(s.split(";"))) >= 2 if s else False
+        lambda s: len(set(s.split(";"))) >= 2 if isinstance(s, str) and s else False
     ) | (~nonempty)
     out["synth_gc_ok"] = ((out["synth_gc_fraction"] >= lo) & (out["synth_gc_fraction"] <= hi)) | (~nonempty)
     if "single_chain_aa" in out.columns:
@@ -1252,9 +1257,7 @@ def _validate_nt_aa_roundtrip(df: pd.DataFrame, _lb) -> None:
         nt_col = f"vdj_{chain}_nt"
         aa_col = f"vdj_{chain}_aa"
         if nt_col in df.columns and aa_col in df.columns:
-            for idx, row in df.iterrows():
-                nt = row.get(nt_col)
-                aa = row.get(aa_col)
+            for idx, nt, aa in zip(df.index, df[nt_col], df[aa_col]):
                 if isinstance(nt, str) and nt and isinstance(aa, str) and aa:
                     if not _nt_translates_to(nt, aa, strip_trailing_stop=False):
                         _lb(idx,
@@ -1267,9 +1270,7 @@ def _validate_nt_aa_roundtrip(df: pd.DataFrame, _lb) -> None:
         aa_col = f"{chain}_constant_aa"
         for nt_col in (f"{chain}_constant_nt", f"{chain}_constant_nt_optimized"):
             if nt_col in df.columns and aa_col in df.columns:
-                for idx, row in df.iterrows():
-                    nt = row.get(nt_col)
-                    aa = row.get(aa_col)
+                for idx, nt, aa in zip(df.index, df[nt_col], df[aa_col]):
                     if isinstance(nt, str) and nt and isinstance(aa, str) and aa:
                         if not _nt_translates_to(nt, aa, strip_trailing_stop=True):
                             _lb(idx,
@@ -1281,9 +1282,7 @@ def _validate_nt_aa_roundtrip(df: pd.DataFrame, _lb) -> None:
         # prefix and check it matches the AA prefix of equal length.
         nt_col = f"{chain}_constant_nt_contig"
         if nt_col in df.columns and aa_col in df.columns:
-            for idx, row in df.iterrows():
-                nt = row.get(nt_col)
-                aa = row.get(aa_col)
+            for idx, nt, aa in zip(df.index, df[nt_col], df[aa_col]):
                 if isinstance(nt, str) and len(nt) >= 3 and isinstance(aa, str) and aa:
                     if not _nt_contig_in_frame_no_premature_stop(nt, aa):
                         _lb(idx,
@@ -1295,9 +1294,7 @@ def _validate_nt_aa_roundtrip(df: pd.DataFrame, _lb) -> None:
         for nt_col in (f"full_{chain}_nt", f"full_{chain}_nt_optimized"):
             aa_col = f"full_{chain}_aa"
             if nt_col in df.columns and aa_col in df.columns:
-                for idx, row in df.iterrows():
-                    nt = row.get(nt_col)
-                    aa = row.get(aa_col)
+                for idx, nt, aa in zip(df.index, df[nt_col], df[aa_col]):
                     if isinstance(nt, str) and nt and isinstance(aa, str) and aa:
                         if not _nt_translates_to(nt, aa, strip_trailing_stop=True):
                             _lb(idx,
@@ -1312,9 +1309,7 @@ def _validate_nt_aa_roundtrip(df: pd.DataFrame, _lb) -> None:
     # and free of mid-chain stops (#116).
     for nt_col in ("single_chain_nt", "single_chain_nt_optimized"):
         if nt_col in df.columns and "single_chain_aa" in df.columns:
-            for idx, row in df.iterrows():
-                nt = row.get(nt_col)
-                aa = row.get("single_chain_aa")
+            for idx, nt, aa in zip(df.index, df[nt_col], df["single_chain_aa"]):
                 if isinstance(nt, str) and nt and isinstance(aa, str) and aa:
                     if not _nt_translates_to(nt, aa, strip_trailing_stop=True):
                         _lb(idx,
@@ -1323,7 +1318,7 @@ def _validate_nt_aa_roundtrip(df: pd.DataFrame, _lb) -> None:
 
 
 def _expected_constant_start_from_full(
-    full_aa: str, row: pd.Series, chain: str
+    full_aa: str, row: pd.Series | Mapping[Any, Any], chain: str
 ) -> str:
     """Best-effort extract of the first ~15 aa of the constant region
     from a full assembled chain.
@@ -1358,7 +1353,7 @@ def export_fasta(df: pd.DataFrame, output_path: str | Path, sequence_col: str = 
         Column containing sequences to export
     """
     with open(output_path, "w") as f:
-        for idx, row in df.iterrows():
+        for idx, row in zip(df.index, df.to_dict(orient="records")):
             seq = row.get(sequence_col, "")
             if not isinstance(seq, str) or not seq.strip():
                 continue

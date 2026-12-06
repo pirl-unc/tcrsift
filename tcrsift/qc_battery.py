@@ -45,7 +45,9 @@ coverage.
 from __future__ import annotations
 
 import glob
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -93,7 +95,7 @@ __all__ = [
 ]
 
 
-def infer_row_vdj_species(row: pd.Series) -> str:
+def infer_row_vdj_species(row: pd.Series | Mapping[Any, Any]) -> str:
     """Infer whether an assembled row's VDJ segments are ``"mouse"`` or ``"human"``."""
     for sp_col in ("vdj_species", "species"):
         raw_sp = row.get(sp_col)
@@ -214,7 +216,7 @@ def check_assembly(d: pd.DataFrame) -> BatteryCheckResult:
     bad = 0
     linkers: set[str] = set()
     n_sc = 0
-    for _, r in d.iterrows():
+    for r in d.to_dict(orient="records"):
         for ntc, aac, allow_splice_overhang in [
             ("single_chain_nt", "single_chain_aa", False),
             ("single_chain_nt_optimized", "single_chain_aa", False),
@@ -284,7 +286,7 @@ def check_cdr3_ref(d: pd.DataFrame) -> BatteryCheckResult:
             "B. CDR3 + reference", "SKIP", f"missing columns: {', '.join(miss)}"
         )
     bad, noncanon, lens = 0, 0, []
-    for _, r in d.iterrows():
+    for r in d.to_dict(orient="records"):
         allow_map = (
             NONCANON_J_END_MOUSE
             if infer_row_vdj_species(r) == "mouse"
@@ -336,7 +338,7 @@ def check_source(d: pd.DataFrame, clonotypes: pd.DataFrame | None) -> BatteryChe
         return BatteryCheckResult("C. Source mapping", "SKIP", "assembled frame has no CDR3ab key")
     ct = clonotypes.set_index("CDR3ab")
     mm, dualsec = 0, 0
-    for _, r in d.iterrows():
+    for r in d.to_dict(orient="records"):
         if r["CDR3ab"] not in ct.index:
             # Only treat an absent CDR3ab as an expected dual-alpha secondary
             # when the row is explicitly flagged as dual_alpha_variant (and, if
@@ -433,14 +435,16 @@ def check_synth(d: pd.DataFrame) -> BatteryCheckResult:
     )
 
 
-def check_contigs(d: pd.DataFrame, cmap: dict[str, str | set[str]] | None) -> BatteryCheckResult:
+def check_contigs(
+    d: pd.DataFrame, cmap: Mapping[str, str | set[str]] | None
+) -> BatteryCheckResult:
     """E. Every contig ref exists in cellranger; CDR3 matches ≥1 own contig."""
     if not cmap:
         return BatteryCheckResult(
             "E. Raw cellranger contigs", "SKIP", "no cellranger contig annotations available"
         )
     refs = orphan = nomatch = 0
-    for _, r in d.iterrows():
+    for r in d.to_dict(orient="records"):
         for ch, cdrcol in [("beta", "CDR3_beta"), ("alpha", "CDR3_alpha")]:
             raw_ids = r.get(f"{ch}_contig_ids")
             if pd.isna(raw_ids):
@@ -510,7 +514,7 @@ def contig_cdr3_map(
     contig_dir: str | Path | None = None,
     *,
     cellranger_dir: str | Path | None = None,
-) -> dict[str, set[str]]:
+) -> dict[str, str | set[str]]:
     """Build a ``contig_id -> set[cdr3]`` map from CellRanger ``*contig_annotations*.csv``
     under the given tree. Returns an empty dict when nothing is found (check E
     then reports SKIP). Uses a set per contig ID so shared 10x barcodes across
@@ -538,7 +542,7 @@ def run_qc_battery(
     assembled: pd.DataFrame,
     *,
     clonotypes: pd.DataFrame | None = None,
-    contig_map: dict[str, str] | None = None,
+    contig_map: Mapping[str, str | set[str]] | None = None,
 ) -> list[BatteryCheckResult]:
     """Run all checks and return their results in A–F order."""
     return [

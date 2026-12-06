@@ -260,7 +260,7 @@ class SampleSheet:
         explicit_sample_species = {
             s.species
             for s in self.samples
-            if getattr(s, "species", None) not in (None, "auto")
+            if s.species is not None and s.species != "auto"
         }
         if len(explicit_sample_species) > 1:
             raise TCRsiftValidationError(
@@ -316,8 +316,8 @@ class SampleSheet:
             if token is None:
                 continue
             label = s.antigen_name
-            if not label and getattr(s, "antigen_names", None):
-                raw_names = s.antigen_names
+            raw_names = getattr(s, "antigen_names", None)
+            if not label and raw_names:
                 if isinstance(raw_names, str):
                     parts = [p.strip() for p in raw_names.split(";") if p.strip()]
                     label = " + ".join(parts)
@@ -597,7 +597,7 @@ def _load_csv_sample_sheet(path: Path, sep: str = ",") -> SampleSheet:
         )
 
     samples = []
-    for _, row in df.iterrows():
+    for row in df.to_dict(orient="records"):
         sample_data = {}
         for col in df.columns:
             value = row[col]

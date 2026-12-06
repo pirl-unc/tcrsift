@@ -39,6 +39,7 @@ target.
 from __future__ import annotations
 
 import abc
+import importlib
 import logging
 from collections.abc import Iterable
 
@@ -151,6 +152,9 @@ class KmerProbabilityModel(SequenceProbabilityModel):
         return self
 
     def _log_prob_one(self, seq: str) -> float:
+        logp = self._logp
+        if logp is None:
+            raise RuntimeError("KmerProbabilityModel is not fitted")
         ids = _encode(seq)
         if ids is None:
             return float("nan")
@@ -158,7 +162,7 @@ class KmerProbabilityModel(SequenceProbabilityModel):
         lp = 0.0
         for i in range(self.order, len(padded)):
             cid = self._context_id(padded[i - self.order:i])
-            lp += float(self._logp[cid, padded[i]])
+            lp += float(logp[cid, padded[i]])
         return lp
 
     def log_prob(self, sequences: Iterable[str]) -> np.ndarray:
@@ -397,15 +401,18 @@ class TCRpegProbabilityModel(SequenceProbabilityModel):
             return self.embedding_path
         import os as _os
 
-        import tcrpeg  # pylint: disable=import-error
+        tcrpeg = importlib.import_module("tcrpeg")
+        tcrpeg_file = tcrpeg.__file__
+        if tcrpeg_file is None:
+            raise RuntimeError("tcrpeg package has no __file__ attribute")
 
         return _os.path.join(
-            _os.path.dirname(tcrpeg.__file__),
+            _os.path.dirname(tcrpeg_file),
             "data", f"embedding_{self.embedding_size}.txt",
         )
 
     def _new_model(self, sequences: list[str] | None = None):
-        from tcrpeg.TCRpeg import TCRpeg  # pylint: disable=import-error
+        TCRpeg = importlib.import_module("tcrpeg.TCRpeg").TCRpeg
 
         model = TCRpeg(
             max_length=self.max_length,
@@ -471,7 +478,7 @@ class TCRpegProbabilityModel(SequenceProbabilityModel):
     def load(cls, path, **kwargs) -> TCRpegProbabilityModel:
         obj = cls(**kwargs)
         obj._require()
-        from tcrpeg.TCRpeg import TCRpeg  # pylint: disable=import-error
+        TCRpeg = importlib.import_module("tcrpeg.TCRpeg").TCRpeg
 
         model = TCRpeg(
             max_length=obj.max_length,
@@ -629,7 +636,7 @@ def score_log_prob(
     if model is None:
         model = load_background_model(chain, backend, role, species=species)
     cdr3 = df[cdr3_col].tolist()
-    if getattr(model, "gene_aware", False):
+    if isinstance(model, GeneAwareKmerModel) and model.gene_aware:
         v_col = v_gene_col or f"{chain}_v_gene"
         j_col = j_gene_col or f"{chain}_j_gene"
         v = df[v_col].tolist() if v_col in df.columns else None

@@ -43,8 +43,10 @@ import tempfile
 import threading
 import zipfile
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -315,8 +317,7 @@ def resolve_db_selection(
     if not dbs and not groups:
         selected = list(DATABASES)
     # de-dupe, preserve order
-    seen: set[str] = set()
-    ordered = [n for n in selected if not (n in seen or seen.add(n))]
+    ordered = list(dict.fromkeys(selected))
     if downloadable_only:
         ordered = [
             n for n in ordered
@@ -399,7 +400,7 @@ def ensure_cached(
     data_dir: str | Path | None = None,
     *,
     auto_download: bool = False,
-    opener: Callable[[str], object] | None = None,
+    opener: Callable[[str], AbstractContextManager[Any]] | None = None,
 ) -> Path | None:
     """Return the cached path for ``db``, optionally downloading if absent.
 
@@ -547,14 +548,14 @@ def _default_urlopen(url: str, *, timeout: float = 20.0):
                 v4 = [r for r in res if r[0] == socket.AF_INET]
                 return v4 or res
 
-            socket.getaddrinfo = _ipv4_only
+            setattr(socket, "getaddrinfo", _ipv4_only)
             try:
                 return _open_once()
             finally:
-                socket.getaddrinfo = orig_getaddrinfo
+                setattr(socket, "getaddrinfo", orig_getaddrinfo)
 
 
-def _resolve_vdjdb_url(opener: Callable[[str], object]) -> str:
+def _resolve_vdjdb_url(opener: Callable[[str], AbstractContextManager[Any]]) -> str:
     """Resolve the latest VDJdb release asset URL via the GitHub releases API.
 
     `opener` is injected for testability — defaults to urllib.request.urlopen
@@ -562,7 +563,7 @@ def _resolve_vdjdb_url(opener: Callable[[str], object]) -> str:
     """
     api = "https://api.github.com/repos/antigenomics/vdjdb-db/releases/latest"
     try:
-        with opener(api) as resp:  # type: ignore[arg-type]
+        with opener(api) as resp:
             payload = json.load(resp)
     except Exception as e:
         raise DownloadError(
@@ -609,7 +610,7 @@ def download_database(
     db: str,
     data_dir: str | Path | None = None,
     force: bool = False,
-    opener: Callable[[str], object] | None = None,
+    opener: Callable[[str], AbstractContextManager[Any]] | None = None,
 ) -> Path:
     """Download `db` into the cache and return its canonical path.
 
@@ -656,7 +657,7 @@ def download_database(
         ) as tmp:
             tmp_path = Path(tmp.name)
             try:
-                with opener(url) as resp:  # type: ignore[arg-type]
+                with opener(url) as resp:
                     shutil.copyfileobj(resp, tmp)
             except Exception as e:
                 raise DownloadError(f"Failed to download {db} from {url}: {e}") from e
