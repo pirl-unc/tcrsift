@@ -667,7 +667,7 @@ def build_latex_document(
   urlcolor=accent,
   citecolor=accent,
   pdftitle={{{escape_tex(TITLE_TEXT)}}},
-  pdfauthor={{{escape_tex(AUTHORS_TEXT)}}}
+  pdfauthor={{{escape_tex(AUTHORS_TEXT.replace("*", ""))}}}
 ]{{hyperref}}
 
 % Typography: Palatino serif body, Helvetica Neue sans headings, Menlo code

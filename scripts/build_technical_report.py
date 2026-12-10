@@ -55,10 +55,7 @@ AUTHORS_META = "Alex Rubinsteyn, Sarah Bennett, Benjamin G. Vincent"
 TITLE_META = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
 SUBTITLE_META = "Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts"
 
-SUPPLEMENT_MARKER = "<!-- PART: SUPPLEMENT -->"
-APPENDICES_MARKER = "<!-- PART: APPENDICES -->"
-
-# Classic academic preprint palette (monochrome ink + restrained academic blue accent)
+# Classic academic palette (monochrome ink + restrained academic blue accent)
 NAVY = colors.HexColor("#111111")
 ACCENT = colors.HexColor("#1B4F72")
 INK = colors.HexColor("#141414")
@@ -467,15 +464,6 @@ def build_table(rows: list[list[str]], styles: dict[str, ParagraphStyle], page_w
     tbl = Table(data, colWidths=col_widths, repeatRows=1)
     tbl.setStyle(TableStyle(ts))
     return tbl
-
-
-def split_parts(raw_md: str) -> tuple[str, str, str]:
-    """Split docs/technical-report.md into (main_md, supplement_md, appendices_md)."""
-    if SUPPLEMENT_MARKER not in raw_md or APPENDICES_MARKER not in raw_md:
-        raise ValueError("docs/technical-report.md must contain SUPPLEMENT and APPENDICES markers")
-    main_md, rest = raw_md.split(SUPPLEMENT_MARKER, 1)
-    supp_md, app_md = rest.split(APPENDICES_MARKER, 1)
-    return main_md.strip(), supp_md.strip(), app_md.strip()
 
 
 def render_markdown_to_pdf(

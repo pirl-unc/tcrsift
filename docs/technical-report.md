@@ -45,7 +45,7 @@ To test what single-cell TCR scoring rules actually measure across tissues, anti
 
 ![Taxonomy of all 15 public benchmark datasets ordered across four ground-truth evidence tiers showing species, biological condition, antigen-positivity labeling assay, negative comparator group, and circularity or holdout controls.](assets/technical-report/figures/public_datasets_ground_truth.svg)
 
-*Figure 1.  Harmonized taxonomy of all 15 public human and mouse single-cell validation datasets, ordered across four experimental ground-truth tiers with antigen-class badges matching Figure 2.*
+*Figure 1.  Overview of the 15 harmonized human and mouse single-cell validation cohorts, grouped by experimental labeling assay (left brackets), showing species, T-cell lineage, antigen class (matching Figure 2), negative comparator type, and evaluated positive versus comparator clonotype counts on a log10 scale (full accessions and caveats in Supplementary Table S1).*
 
 We scored 21 rules under identical donor, sample, and lineage stratification across 16 contrasts from these cohorts (Figure 2; Supplementary Table S2). The rules span ten published tumor-reactive signatures [11, 26–33], eight core state panels, legacy 4-term PRISM, sequence-only `−Ppost`, and clone size. Grouping rows by empirical functional axis and columns by immune regime exposes a clear block structure.
 
