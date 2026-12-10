@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generate vector SVG figures for the TCRsift whitepaper Appendices A and B.
+"""Generate vector SVG figures for the TCRsift Technical Report Appendices A, B, and C.
 
 Writes:
-  - docs/assets/whitepaper/figures/appendix_h37_funnel.svg
-  - docs/assets/whitepaper/figures/appendix_mart1_trav12_2.svg
+  - docs/assets/technical-report/figures/appendix_h37_funnel.svg
+  - docs/assets/technical-report/figures/appendix_mart1_trav12_2.svg
+  - docs/assets/technical-report/figures/appendix_commit_cadence.svg
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-FIG_DIR = ROOT / "docs" / "assets" / "whitepaper" / "figures"
+FIG_DIR = ROOT / "docs" / "assets" / "technical-report" / "figures"
 
 SURFACE = "#ffffff"
 MPL_INK = "#161616"
@@ -160,13 +161,81 @@ def make_mart1_public_pool(out_svg: Path) -> None:
     plt.close(fig)
 
 
+def make_commit_cadence(out_svg: Path) -> None:
+    """Figure A3: Monthly commit cadence from June 2024 through December 2026 (v3.45.0)."""
+    months = [
+        "Jun\n2024", "Jul\n2024", "Aug\n2024", "…",
+        "Jan\n2026", "Feb\n2026", "Apr\n2026",
+        "May\n2026", "Jun\n2026", "Jul\n2026",
+        "Sep\n2026", "Oct\n2026", "Nov\n2026", "Dec\n2026",
+    ]
+    counts = [3, 1, 2, 0, 44, 4, 6, 60, 108, 24, 1, 7, 52, 1]
+    bar_colors = [
+        MPL_NAVY, MPL_NAVY, MPL_NAVY, SURFACE,
+        MPL_BLUE, MPL_BLUE, MPL_NEUTRAL,
+        MPL_TEAL, MPL_TEAL, MPL_BLUE,
+        MPL_NEUTRAL, MPL_AQUA, MPL_AQUA, MPL_AQUA,
+    ]
+
+    fig, ax = plt.subplots(figsize=(8.2, 3.85), constrained_layout=True)
+    x = np.arange(len(months))
+    ax.bar(x, counts, width=0.62, color=bar_colors, edgecolor="none", zorder=2)
+
+    for xi, c in zip(x, counts):
+        if c > 0:
+            ax.text(xi, c + 2.5, str(c), ha="center", va="bottom", fontsize=8.0, color=MPL_INK2)
+
+    ax.axvline(3, color=MPL_NEUTRAL, lw=1.0, ls=(0, (3, 3)))
+    ax.text(
+        3,
+        86,
+        "17-month pause\n(work stays in\nH37 notebooks)",
+        ha="center",
+        va="center",
+        fontsize=7.6,
+        color=MPL_INK2,
+        bbox={"facecolor": SURFACE, "edgecolor": "none", "pad": 2},
+    )
+
+    annotations = [
+        (1.0, 18, "Helper repo\ncreated (v0.1)", MPL_NAVY),
+        (4.0, 62, "Notebooks -> CLI\n(v0.2.0)", MPL_BLUE),
+        (8.0, 122, "MART-1 multi-sort\n(v0.3 -> v2.94)", MPL_TEAL),
+        (9.3, 46, "H37 paper\n& atlas", MPL_BLUE),
+        (12.0, 74, "Ex vivo prioritize,\nTCRdist & v3.45.0", MPL_AQUA),
+    ]
+    for ax_x, ax_y, txt, col in annotations:
+        ax.text(
+            ax_x,
+            ax_y,
+            txt,
+            ha="center",
+            va="bottom",
+            fontsize=7.8,
+            fontweight="bold",
+            color=col,
+            linespacing=1.18,
+        )
+
+    ax.set_xticks(x, months, fontsize=7.8)
+    ax.set_ylim(0, 144)
+    ax.set_ylabel("Git commits per month", fontsize=9.0)
+    ax.set_title("Repository activity shows four distinct bursts driven by active studies", pad=8)
+    ax.grid(axis="y", lw=0.6)
+    ax.set_axisbelow(True)
+    fig.savefig(out_svg, bbox_inches="tight", pad_inches=0.08, metadata={"Date": None})
+    plt.close(fig)
+
+
 def main() -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     h37_svg = FIG_DIR / "appendix_h37_funnel.svg"
     m1_svg = FIG_DIR / "appendix_mart1_trav12_2.svg"
+    cadence_svg = FIG_DIR / "appendix_commit_cadence.svg"
     make_h37_funnel(h37_svg)
     make_mart1_public_pool(m1_svg)
-    print(f"Wrote {h37_svg} and {m1_svg}")
+    make_commit_cadence(cadence_svg)
+    print(f"Wrote {h37_svg}, {m1_svg}, and {cadence_svg}")
 
 
 if __name__ == "__main__":

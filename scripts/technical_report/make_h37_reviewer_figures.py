@@ -2,13 +2,13 @@
 """Generate vector SVG figures for Appendix E (J. Immunol. reviewer responses).
 
 Writes:
-  - docs/assets/whitepaper/figures/appendix_e1_filtering_flow.svg
-  - docs/assets/whitepaper/figures/appendix_e2_tcr26_cd4_cd8.svg
-  - docs/assets/whitepaper/figures/appendix_e3_h37_qc_metrics.svg
-  - docs/assets/whitepaper/figures/appendix_e4_per_culture_cd4_cd8.svg
-  - docs/assets/whitepaper/figures/appendix_e5_study_overview_and_causes.svg
-  - docs/assets/whitepaper/figures/appendix_e6_signature_benchmark.svg
-  - docs/assets/whitepaper/figures/appendix_e7_round2_comparison.svg
+  - docs/assets/technical-report/figures/appendix_e1_filtering_flow.svg
+  - docs/assets/technical-report/figures/appendix_e2_tcr26_cd4_cd8.svg
+  - docs/assets/technical-report/figures/appendix_e3_h37_qc_metrics.svg
+  - docs/assets/technical-report/figures/appendix_e4_per_culture_cd4_cd8.svg
+  - docs/assets/technical-report/figures/appendix_e5_study_overview_and_causes.svg
+  - docs/assets/technical-report/figures/appendix_e6_signature_benchmark.svg
+  - docs/assets/technical-report/figures/appendix_e7_round2_comparison.svg
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-FIG_DIR = ROOT / "docs" / "assets" / "whitepaper" / "figures"
+FIG_DIR = ROOT / "docs" / "assets" / "technical-report" / "figures"
 SCRATCH_OUT = Path(
     "/Users/iskander/.gemini/antigravity-cli/brain/61450ab9-2661-481a-a44c-ef2a382168e0/scratch/h37_audit_out"
 )

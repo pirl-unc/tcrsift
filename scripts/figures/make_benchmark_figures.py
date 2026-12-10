@@ -101,7 +101,7 @@ def auroc_by_dataset():
     ax.set_xlim(0.1, 1.0)
     ax.set_ylim(-0.7, len(wanted) - 0.35)
     ax.set_xlabel("TumorReactive AUROC (95% bootstrap interval)")
-    ax.set_title("TumorReactive across the five datasets")
+    ax.set_title("TumorReactive AUROC across human solid-tumor CD8+ TIL cohorts")
     ax.grid(axis="x", lw=0.6)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
@@ -113,7 +113,7 @@ def auroc_by_dataset():
                                 markerfacecolor=SURFACE, markeredgecolor=INK2, markeredgewidth=1.6,
                                 label="Unlabeled background"),
     ]
-    ax.legend(handles=handles, frameon=False, fontsize=8.3, loc="lower left")
+    ax.legend(handles=handles, frameon=False, fontsize=8.4, loc="upper center", bbox_to_anchor=(0.5, -0.26), ncol=2)
     save(fig, "benchmark_auroc_by_dataset")
 
 

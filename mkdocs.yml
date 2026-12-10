@@ -70,12 +70,12 @@ markdown_extensions:
 extra_javascript:
   - javascripts/mathjax.js
   - javascripts/methods.js
-  - javascripts/whitepaper.js
+  - javascripts/technical-report.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
 extra_css:
   - stylesheets/methods.css
-  - stylesheets/whitepaper.css
+  - stylesheets/technical-report.css
 
 nav:
   - Home: index.md
@@ -84,7 +84,7 @@ nav:
     - Quick Start: getting-started/quickstart.md
     - Sample Sheets: getting-started/sample-sheets.md
   - How It Works: how-it-works.md
-  - Illustrated Whitepaper: whitepaper.md
+  - Technical Report: technical-report.md
   - Methods Section: methods-section.md
   - Benchmarks:
     - Overview & Comparisons: benchmarks-overview.md

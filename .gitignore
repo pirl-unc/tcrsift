@@ -165,5 +165,11 @@ cython_debug/
 # Claude Code local session/runtime artifacts (scheduled task locks, etc.)
 .claude/
 
-# Derived high-DPI PNG copies of whitepaper SVGs (regenerated via scripts/whitepaper/export_pngs.py)
-docs/assets/whitepaper/figures/png/
+# Derived high-DPI PNG copies of Technical Report SVGs (regenerated via scripts/technical_report/export_pngs.py)
+docs/assets/technical-report/figures/png/
+
+# XeLaTeX build intermediates in preprint/latex/ (final PDFs live in preprint/)
+preprint/latex/*.aux
+preprint/latex/*.log
+preprint/latex/*.out
+preprint/latex/*.pdf

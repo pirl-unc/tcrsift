@@ -1,7 +1,7 @@
-/* Academic preprint styling scoped strictly to the online whitepaper page (.tcrsift-whitepaper).
-   Mirrors docs/assets/whitepaper/tcrsift-whitepaper.pdf: Palatino serif body, Helvetica Neue
-   headings/tables, Menlo inline code, monochrome ink with restrained #1B4F72 accent, framed
-   Abstract, uppercase section kickers above H2, and LaTeX booktabs tables. */
+/* Academic styling scoped strictly to the online Technical Report page (.tcrsift-technical-report).
+   Mirrors docs/assets/technical-report/tcrsift-technical-report.pdf: Palatino serif body,
+   Helvetica Neue headings/tables, Menlo inline code, monochrome ink with restrained #1B4F72 accent,
+   framed Abstract, uppercase section kickers above H2, and LaTeX booktabs tables. */
 
 :root {
   --wp-serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
@@ -35,7 +35,7 @@
 }
 
 /* Measure & base typography */
-.tcrsift-whitepaper {
+.tcrsift-technical-report {
   max-width: 47rem;
   font-family: var(--wp-serif);
   font-size: 1.01rem;
@@ -44,7 +44,7 @@
   font-variant-numeric: lining-nums;
 }
 
-.tcrsift-whitepaper p {
+.tcrsift-technical-report p {
   margin-top: 0;
   margin-bottom: 0.78rem;
   text-align: justify;
@@ -53,25 +53,25 @@
 }
 
 @media (max-width: 48em) {
-  .tcrsift-whitepaper p {
+  .tcrsift-technical-report p {
     text-align: left;
     hyphens: none;
   }
 }
 
-.tcrsift-whitepaper a {
+.tcrsift-technical-report a {
   color: var(--wp-accent);
   text-decoration: none;
 }
 
-.tcrsift-whitepaper a:hover {
+.tcrsift-technical-report a:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
   text-decoration-thickness: 1px;
 }
 
 /* Inline code — quiet, print-like */
-.tcrsift-whitepaper code:not(pre code) {
+.tcrsift-technical-report code:not(pre code) {
   font-family: var(--wp-mono);
   font-size: 0.81em;
   color: var(--wp-code-ink);
@@ -81,7 +81,7 @@
 }
 
 /* Title block (eyebrow + title + subtitle + download bar + hairline rule) */
-.tcrsift-whitepaper .wp-eyebrow {
+.tcrsift-technical-report .wp-eyebrow {
   font-family: var(--wp-sans);
   font-size: 0.72rem;
   font-weight: 700;
@@ -92,7 +92,7 @@
   text-align: left;
 }
 
-.tcrsift-whitepaper h1 {
+.tcrsift-technical-report h1 {
   font-family: var(--wp-sans);
   font-size: 1.72rem;
   font-weight: 700;
@@ -102,7 +102,7 @@
   margin: 0 0 0.45rem 0;
 }
 
-.tcrsift-whitepaper .wp-subtitle {
+.tcrsift-technical-report .wp-subtitle {
   font-family: var(--wp-serif);
   font-style: italic;
   font-size: 1.06rem;
@@ -113,7 +113,7 @@
   hyphens: none;
 }
 
-.tcrsift-whitepaper .wp-meta-bar {
+.tcrsift-technical-report .wp-meta-bar {
   font-family: var(--wp-sans);
   font-size: 0.80rem;
   color: var(--wp-muted);
@@ -124,17 +124,17 @@
   hyphens: none;
 }
 
-.tcrsift-whitepaper .wp-meta-bar strong {
+.tcrsift-technical-report .wp-meta-bar strong {
   color: var(--wp-ink);
   font-weight: 600;
 }
 
-.tcrsift-whitepaper .wp-meta-bar a {
+.tcrsift-technical-report .wp-meta-bar a {
   font-weight: 600;
 }
 
 /* Framed preprint Abstract box */
-.tcrsift-whitepaper .wp-abstract {
+.tcrsift-technical-report .wp-abstract {
   background: var(--wp-tint);
   border-left: 2.5px solid var(--wp-accent);
   border-top: 1px solid var(--wp-rule);
@@ -143,7 +143,7 @@
   margin: 0 0 1.65rem 0;
 }
 
-.tcrsift-whitepaper .wp-abstract h3 {
+.tcrsift-technical-report .wp-abstract h3 {
   font-family: var(--wp-sans);
   font-size: 0.73rem;
   font-weight: 700;
@@ -153,14 +153,14 @@
   margin: 0 0 0.5rem 0;
 }
 
-.tcrsift-whitepaper .wp-abstract p {
+.tcrsift-technical-report .wp-abstract p {
   font-size: 0.94rem;
   line-height: 1.54;
   margin-bottom: 0.55rem;
 }
 
 /* Section kickers (RESULTS, METHODS, DISCUSSION, APPENDIX A...) above H2 */
-.tcrsift-whitepaper .wp-kicker {
+.tcrsift-technical-report .wp-kicker {
   font-family: var(--wp-sans);
   font-size: 0.70rem;
   font-weight: 700;
@@ -174,11 +174,11 @@
   hyphens: none;
 }
 
-.tcrsift-whitepaper .wp-kicker + h2 {
+.tcrsift-technical-report .wp-kicker + h2 {
   margin-top: 0.12rem;
 }
 
-.tcrsift-whitepaper h2 {
+.tcrsift-technical-report h2 {
   font-family: var(--wp-sans);
   font-size: 1.28rem;
   font-weight: 700;
@@ -188,7 +188,7 @@
   margin: 1.9rem 0 0.55rem 0;
 }
 
-.tcrsift-whitepaper h3 {
+.tcrsift-technical-report h3 {
   font-family: var(--wp-sans);
   font-size: 1.02rem;
   font-weight: 700;
@@ -198,17 +198,17 @@
 }
 
 /* LaTeX booktabs tables (overrides Material DataTables card chrome) */
-.tcrsift-whitepaper .md-typeset__table {
+.tcrsift-technical-report .md-typeset__table {
   width: 100%;
   margin: 1.15rem 0 1.25rem 0;
   padding: 0;
 }
 
-.tcrsift-whitepaper .md-typeset__scrollwrap {
+.tcrsift-technical-report .md-typeset__scrollwrap {
   margin: 1.15rem 0 1.25rem 0;
 }
 
-.tcrsift-whitepaper table:not([class]) {
+.tcrsift-technical-report table:not([class]) {
   width: 100%;
   display: table;
   border-collapse: collapse;
@@ -222,7 +222,7 @@
   line-height: 1.44;
 }
 
-.tcrsift-whitepaper table:not([class]) thead th {
+.tcrsift-technical-report table:not([class]) thead th {
   font-family: var(--wp-sans);
   font-size: 0.80rem;
   font-weight: 700;
@@ -234,7 +234,7 @@
   vertical-align: bottom;
 }
 
-.tcrsift-whitepaper table:not([class]) tbody td {
+.tcrsift-technical-report table:not([class]) tbody td {
   font-family: var(--wp-serif);
   color: var(--wp-ink);
   background: transparent;
@@ -244,16 +244,16 @@
   vertical-align: top;
 }
 
-.tcrsift-whitepaper table:not([class]) tbody tr:last-child td {
+.tcrsift-technical-report table:not([class]) tbody tr:last-child td {
   border-bottom: none;
 }
 
-.tcrsift-whitepaper table:not([class]) tbody tr:hover {
+.tcrsift-technical-report table:not([class]) tbody tr:hover {
   background: var(--wp-tint);
 }
 
 /* Table caption directly above a table */
-.tcrsift-whitepaper .wp-table-caption {
+.tcrsift-technical-report .wp-table-caption {
   font-family: var(--wp-serif);
   font-size: 0.87rem;
   line-height: 1.46;
@@ -263,33 +263,33 @@
   hyphens: none;
 }
 
-.tcrsift-whitepaper .wp-table-caption strong {
+.tcrsift-technical-report .wp-table-caption strong {
   font-family: var(--wp-sans);
   font-weight: 700;
   color: var(--wp-heading);
   margin-right: 0.25rem;
 }
 
-.tcrsift-whitepaper .wp-table-caption + .md-typeset__scrollwrap,
-.tcrsift-whitepaper .wp-table-caption + table {
+.tcrsift-technical-report .wp-table-caption + .md-typeset__scrollwrap,
+.tcrsift-technical-report .wp-table-caption + table {
   margin-top: 0.3rem;
 }
 
 /* Compact academic bibliography under ## References */
-.tcrsift-whitepaper h2#references + ol {
+.tcrsift-technical-report h2#references + ol {
   font-size: 0.86rem;
   line-height: 1.48;
   padding-left: 1.55rem;
   margin-top: 0.5rem;
 }
 
-.tcrsift-whitepaper h2#references + ol li {
+.tcrsift-technical-report h2#references + ol li {
   margin-bottom: 0.36rem;
   text-align: left;
 }
 
 /* Table footnote directly after a table */
-.tcrsift-whitepaper .wp-table-note {
+.tcrsift-technical-report .wp-table-note {
   font-family: var(--wp-serif);
   font-style: italic;
   font-size: 0.84rem;
@@ -300,12 +300,12 @@
 }
 
 /* Figures & captions (white card background guarantees SVG legibility in dark mode) */
-.tcrsift-whitepaper figure.wp-figure {
+.tcrsift-technical-report figure.wp-figure {
   margin: 1.45rem 0 1.35rem 0;
   padding: 0;
 }
 
-.tcrsift-whitepaper figure.wp-figure .wp-figure-frame {
+.tcrsift-technical-report figure.wp-figure .wp-figure-frame {
   background: var(--wp-fig-bg);
   border: 1px solid var(--wp-rule);
   border-radius: 3px;
@@ -315,18 +315,18 @@
   transition: border-color 0.15s ease;
 }
 
-.tcrsift-whitepaper figure.wp-figure .wp-figure-frame:hover {
+.tcrsift-technical-report figure.wp-figure .wp-figure-frame:hover {
   border-color: var(--wp-accent);
 }
 
-.tcrsift-whitepaper figure.wp-figure img {
+.tcrsift-technical-report figure.wp-figure img {
   display: block;
   margin: 0 auto;
   max-width: 100%;
   height: auto;
 }
 
-.tcrsift-whitepaper figure.wp-figure figcaption {
+.tcrsift-technical-report figure.wp-figure figcaption {
   font-family: var(--wp-serif);
   font-size: 0.87rem;
   line-height: 1.48;
@@ -336,7 +336,7 @@
   hyphens: auto;
 }
 
-.tcrsift-whitepaper figure.wp-figure figcaption strong.wp-fig-label {
+.tcrsift-technical-report figure.wp-figure figcaption strong.wp-fig-label {
   font-family: var(--wp-sans);
   font-weight: 700;
   color: var(--wp-heading);
@@ -345,7 +345,7 @@
 }
 
 /* Blockquote / Methods callout box (matches PDF build_callout_box) */
-.tcrsift-whitepaper blockquote {
+.tcrsift-technical-report blockquote {
   background: var(--wp-tint);
   border-left: 2.5px solid var(--wp-accent);
   color: var(--wp-ink);
@@ -355,7 +355,7 @@
   line-height: 1.54;
 }
 
-.tcrsift-whitepaper blockquote p:last-child {
+.tcrsift-technical-report blockquote p:last-child {
   margin-bottom: 0;
 }
 
@@ -391,11 +391,11 @@
 
 /* Print media cleanly hides Material chrome and keeps booktabs/figures crisp */
 @media print {
-  .tcrsift-whitepaper {
+  .tcrsift-technical-report {
     max-width: 100%;
     font-size: 10pt;
   }
-  .tcrsift-whitepaper figure.wp-figure {
+  .tcrsift-technical-report figure.wp-figure {
     break-inside: avoid;
   }
 }

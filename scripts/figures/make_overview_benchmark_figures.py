@@ -62,7 +62,7 @@ def h2h_prioritize_figures() -> None:
         ("clone_size", "Clone size", NEUTRAL),
         ("raw_CXCL13", "Single-gene CXCL13", ORANGE),
         ("scanpy_score_genes_NeoTCR", "Scanpy score_genes (NeoTCR)", AQUA),
-        ("pyucell_NeoTCR", "pyucell UCell (NeoTCR)", "#6c5ce7"),
+        ("pyucell_NeoTCR", "pyucell UCell (NeoTCR)", "#756bb1"),
         ("scanpy_composite_topk", "Scanpy composite top-K", INK2),
         ("tcrsift", "TCRsift (context preset)", BLUE),
     ]
@@ -310,7 +310,7 @@ def h2h_multimer_figures() -> None:
     caller_order = [
         ("10x_per_cell_threshold", "10x per-cell\nthreshold", NEUTRAL),
         ("clr_z3_per_cell", "CLR z >= 3\nper-cell", INK2),
-        ("muon_dsb_per_cell", "muon DSB\nper-cell", "#6c5ce7"),
+        ("muon_dsb_per_cell", "muon DSB\nper-cell", "#756bb1"),
         ("gmm_bimodal_per_cell", "2-comp GMM\nper-cell", AQUA),
         ("tcrsift_clonal_concordance", "TCRsift clonal\nconcordance", BLUE),
     ]
@@ -332,7 +332,7 @@ def h2h_multimer_figures() -> None:
         edgecolor=SURFACE,
         label="Sticky CMV KLGGALQAK + HIV Gag FPs",
     )
-    ax1.bar(xs - w / 2, hiv, bottom=sticky, width=w, color="#b84a14", edgecolor=SURFACE)
+    ax1.bar(xs - w / 2, hiv, bottom=sticky, width=w, color="#8c2d19", edgecolor=SURFACE)
     ax1.bar(
         xs + w / 2,
         canon,
@@ -411,10 +411,10 @@ def h2h_db_and_codon_figures() -> None:
     ]
     methods = [
         ("tcrsift_strict_ab_exact", "TCRsift strict_ab exact", AQUA),
-        ("tcrsift_strict_ab_lev1", "TCRsift strict_ab Lev-1", "#4c78a8"),
-        ("scirpy_v0.26_lev1_paired", "scirpy 0.26 paired Lev-1", "#6c5ce7"),
+        ("tcrsift_strict_ab_lev1", "TCRsift strict_ab Lev-1", "#5e8ab4"),
+        ("scirpy_v0.26_lev1_paired", "scirpy 0.26 paired Lev-1", "#756bb1"),
         ("tcrsift_strict_ab_tcrdist_r48", "TCRsift tcrdist r<=48", BLUE),
-        ("tcrdist3_v0.3_paired_r48", "tcrdist3 0.3 paired r<=48", "#2a9d8f"),
+        ("tcrdist3_v0.3_paired_r48", "tcrdist3 0.3 paired r<=48", "#2a827a"),
         ("tcrsift_ab_with_partial_exact", "TCRsift ab_with_partial", ORANGE),
     ]
     xs = np.arange(len(cohorts))
@@ -444,8 +444,8 @@ def h2h_db_and_codon_figures() -> None:
                 ha="center",
                 va="bottom",
                 fontsize=7.1,
-                fontweight="bold" if col in (BLUE, "#2a9d8f") else "normal",
-                color=col if col in (BLUE, "#2a9d8f") else INK,
+                fontweight="bold" if col in (BLUE, "#2a827a") else "normal",
+                color=col if col in (BLUE, "#2a827a") else INK,
                 linespacing=1.1,
             )
     percent_axis(ax1, "y", decimals=0)

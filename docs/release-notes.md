@@ -23,7 +23,7 @@ Abundance-weighted PRISM chain exclusivity, ten primary-source-verified publishe
 
 ## 3.44.14
 
-The [illustrated whitepaper](whitepaper.md) combines the selection guide, methods
+The [Technical Report](technical-report.md) (originally introduced as the illustrated whitepaper) combines the selection guide, methods
 and archived benchmark results in web, Word and PDF editions. The
 [Methods page](methods-section.md) filters its text by cell source, assay, species
 and selected features and exports the selection as Markdown.

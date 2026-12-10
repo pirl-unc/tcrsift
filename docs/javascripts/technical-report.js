@@ -1,7 +1,7 @@
-// Progressive enhancement for the online TCRsift whitepaper so it mirrors the
-// academic preprint PDF without altering docs/whitepaper.md's markdown source.
+// Progressive enhancement for the online TCRsift Technical Report so it mirrors the
+// academic PDF without altering docs/technical-report.md's markdown source.
 (() => {
-  const KICKER_RE = /^(Methods|Illustrated methods|Results|Discussion|Appendix\s+[A-Z])$/i;
+  const KICKER_RE = /^(Methods|Illustrated methods|Results|Discussion|Back matter|Supplementary Information|Appendix\s+[A-Z])$/i;
   const FIG_CAP_RE = /^(Figure\s+[A-Z]?\d+\.)\s*/;
 
   function openLightbox(img) {
@@ -38,8 +38,8 @@
     return meaningful.length === 1 && meaningful[0].tagName === "EM";
   }
 
-  function isWhitepaperPage(article) {
-    if (location.pathname.includes("/whitepaper")) return true;
+  function isTechnicalReportPage(article) {
+    if (location.pathname.includes("/technical-report")) return true;
     const h1 = article.querySelector("h1");
     return Boolean(h1 && h1.textContent.trim().startsWith("TCRsift: Prioritizing and assembling"));
   }
@@ -47,28 +47,32 @@
   function enhance() {
     const article = document.querySelector("article.md-content__inner");
     if (!article) return;
-    if (!isWhitepaperPage(article)) {
-      article.classList.remove("tcrsift-whitepaper");
+    if (!isTechnicalReportPage(article)) {
+      article.classList.remove("tcrsift-technical-report");
       return;
     }
     if (article.dataset.wpEnhanced === "true") return;
     article.dataset.wpEnhanced = "true";
-    article.classList.add("tcrsift-whitepaper");
+    article.classList.add("tcrsift-technical-report");
 
-    // 1. Preprint title block: eyebrow + subtitle + download meta bar
+    // 1. Technical Report title block: eyebrow + subtitle + authors + download meta bar
     const h1 = article.querySelector("h1");
     if (h1) {
       const eyebrow = document.createElement("p");
       eyebrow.className = "wp-eyebrow";
-      eyebrow.textContent = "PREPRINT  ·  METHODS & VALIDATION";
+      eyebrow.textContent = "TECHNICAL REPORT  ·  METHODS & VALIDATION";
       h1.before(eyebrow);
 
       const p1 = h1.nextElementSibling;
       if (p1 && p1.tagName === "P") {
         p1.classList.add("wp-subtitle");
-        const p2 = p1.nextElementSibling;
-        if (p2 && p2.tagName === "P" && /Download PDF/i.test(p2.textContent)) {
-          p2.classList.add("wp-meta-bar");
+        let cursor = p1.nextElementSibling;
+        while (cursor && cursor.tagName === "P") {
+          if (/Download Technical Report PDF|Download PDF/i.test(cursor.textContent)) {
+            cursor.classList.add("wp-meta-bar");
+            break;
+          }
+          cursor = cursor.nextElementSibling;
         }
       }
     }
@@ -137,10 +141,10 @@
       p.replaceWith(fig);
     }
 
-    // 5. Style numbered table captions (**Table X.** ...) and table footnotes directly around tables
+    // 5. Style numbered table captions (**Table X.** / **Table SX.** ...) and table footnotes directly around tables
     for (const tbl of article.querySelectorAll(".md-typeset__scrollwrap, table")) {
       const prev = tbl.previousElementSibling;
-      if (prev && prev.tagName === "P" && /^Table\s+\d+\./.test(prev.textContent.trim())) {
+      if (prev && prev.tagName === "P" && /^Table\s+[A-Z]?\d+\./.test(prev.textContent.trim())) {
         prev.classList.add("wp-table-caption");
       }
       const nxt = tbl.nextElementSibling;

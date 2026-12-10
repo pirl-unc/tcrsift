@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Rebuild the standalone TCRsift whitepaper PDF and sync the Word (.docx) edition.
+"""Build the living TCRsift Technical Report (PDF + DOCX).
 
-Reads ``docs/whitepaper.md`` and the nine SVGs in ``docs/assets/figures/``,
-renders high-DPI PNGs via ``rsvg-convert``, builds
-``docs/assets/whitepaper/tcrsift-whitepaper.pdf`` via ReportLab, and updates
-``docs/assets/whitepaper/tcrsift-whitepaper.docx`` in place so both downloads
-match the verified markdown and figures.
+Reads ``docs/technical-report.md`` (structured as Main -> Supplement -> Appendices)
+and builds:
+
+- ``docs/assets/technical-report/tcrsift-technical-report.pdf``
+- ``docs/assets/technical-report/tcrsift-technical-report.docx``
+
+This script never touches the frozen bioRxiv preprint snapshot in ``preprint/``;
+rebuild the preprint independently via ``python preprint/build_preprint.py``.
 """
 
 from __future__ import annotations
@@ -42,11 +45,18 @@ from reportlab.platypus import (
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-WP_MD = DOCS / "whitepaper.md"
-OUT_PDF = DOCS / "assets" / "whitepaper" / "tcrsift-whitepaper.pdf"
-OUT_DOCX = DOCS / "assets" / "whitepaper" / "tcrsift-whitepaper.docx"
+REPORT_MD = DOCS / "technical-report.md"
+OUT_REPORT_PDF = DOCS / "assets" / "technical-report" / "tcrsift-technical-report.pdf"
+OUT_REPORT_DOCX = DOCS / "assets" / "technical-report" / "tcrsift-technical-report.docx"
+
 TAG = "v3.45.0"
 GH_DOCS = f"https://github.com/pirl-unc/tcrsift/blob/{TAG}/docs/"
+AUTHORS_META = "Alex Rubinsteyn, Sarah Bennett, Benjamin G. Vincent"
+TITLE_META = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
+SUBTITLE_META = "Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts"
+
+SUPPLEMENT_MARKER = "<!-- PART: SUPPLEMENT -->"
+APPENDICES_MARKER = "<!-- PART: APPENDICES -->"
 
 # Classic academic preprint palette (monochrome ink + restrained academic blue accent)
 NAVY = colors.HexColor("#111111")
@@ -59,11 +69,14 @@ RULE_DARK = colors.HexColor("#1C1C1C")
 TINT = colors.HexColor("#F7F8FA")
 
 SYS_FONT_DIR = Path("/System/Library/Fonts")
-FONT_DIR = Path("/System/Library/Fonts/Supplemental")
+
+_FONTS_REGISTERED = False
 
 
 def register_fonts() -> None:
-    # Palatino (LaTeX mathpazo / bioRxiv / eLife classic academic serif with lining figures)
+    global _FONTS_REGISTERED
+    if _FONTS_REGISTERED:
+        return
     pal = str(SYS_FONT_DIR / "Palatino.ttc")
     pdfmetrics.registerFont(TTFont("Serif", pal, subfontIndex=0))
     pdfmetrics.registerFont(TTFont("Serif-Italic", pal, subfontIndex=1))
@@ -76,7 +89,6 @@ def register_fonts() -> None:
         italic="Serif-Italic",
         boldItalic="Serif-BoldItalic",
     )
-    # Helvetica Neue (Nature / PNAS / bioRxiv crisp academic sans-serif)
     hn = str(SYS_FONT_DIR / "HelveticaNeue.ttc")
     pdfmetrics.registerFont(TTFont("Sans", hn, subfontIndex=0))
     pdfmetrics.registerFont(TTFont("Sans-Bold", hn, subfontIndex=1))
@@ -90,8 +102,8 @@ def register_fonts() -> None:
         italic="Sans-Italic",
         boldItalic="Sans-BoldItalic",
     )
-    # Menlo (clean modern monospace for inline gene/CLI/accession tokens)
     pdfmetrics.registerFont(TTFont("Mono", str(SYS_FONT_DIR / "Menlo.ttc"), subfontIndex=0))
+    _FONTS_REGISTERED = True
 
 
 def render_svg_to_png(svg_path: Path, png_path: Path, zoom: float = 3.0) -> tuple[int, int]:
@@ -131,7 +143,12 @@ def md_inline_to_rl(text: str) -> str:
             url = escape_xml(resolve_url(m.group(2)))
             tokens.append(f'<a href="{url}" color="#1B4F72">{label}</a>')
         elif m.group(3) is not None:
-            tokens.append(f"<b>{escape_xml(m.group(3))}</b>")
+            inner = re.sub(
+                r"`([^`]+)`",
+                lambda cm: f'<font face="Mono" size="8.0" color="#26323D">{escape_xml(cm.group(1))}</font>',
+                escape_xml(m.group(3)),
+            )
+            tokens.append(f"<b>{inner}</b>")
         elif m.group(4) is not None:
             tokens.append(f"<i>{escape_xml(m.group(4))}</i>")
         elif m.group(5) is not None:
@@ -142,6 +159,8 @@ def md_inline_to_rl(text: str) -> str:
     out = "".join(tokens)
     # Substitute glyphs absent from Palatino / HelveticaNeue using Menlo + native super/sub
     out = out.replace("→", '<font face="Mono" size="8.5">→</font>')
+    out = out.replace("∈", '<font face="Mono" size="8.5">∈</font>')
+    out = out.replace("∪", '<font face="Mono" size="8.5">∪</font>')
     out = out.replace("★", '<font face="Mono" size="8.5">★</font>')
     out = out.replace("⁺", "<super>+</super>")
     out = out.replace("⁻", "<super>−</super>")
@@ -168,32 +187,48 @@ def make_styles() -> dict[str, ParagraphStyle]:
         "title": ParagraphStyle(
             "title",
             fontName="Sans-Bold",
-            fontSize=17.5,
-            leading=22.0,
+            fontSize=17.2,
+            leading=21.6,
             textColor=INK,
-            spaceAfter=5,
+            spaceAfter=4.5,
         ),
         "subtitle": ParagraphStyle(
             "subtitle",
             fontName="Serif-Italic",
-            fontSize=10.8,
-            leading=14.4,
+            fontSize=10.6,
+            leading=14.2,
             textColor=MUTED,
-            spaceAfter=6,
+            spaceAfter=7,
+        ),
+        "authors": ParagraphStyle(
+            "authors",
+            fontName="Sans-Bold",
+            fontSize=9.6,
+            leading=13.0,
+            textColor=INK,
+            spaceAfter=2.5,
+        ),
+        "affiliation": ParagraphStyle(
+            "affiliation",
+            fontName="Serif-Italic",
+            fontSize=8.6,
+            leading=11.8,
+            textColor=MUTED,
+            spaceAfter=5,
         ),
         "meta": ParagraphStyle(
             "meta",
             fontName="Sans",
-            fontSize=8.3,
-            leading=11.5,
+            fontSize=8.1,
+            leading=11.2,
             textColor=MUTED,
-            spaceAfter=8,
+            spaceAfter=7,
         ),
         "h2": ParagraphStyle(
             "h2",
             fontName="Sans-Bold",
-            fontSize=12.6,
-            leading=16.2,
+            fontSize=12.4,
+            leading=16.0,
             textColor=INK,
             spaceBefore=1.5,
             spaceAfter=5,
@@ -232,20 +267,31 @@ def make_styles() -> dict[str, ParagraphStyle]:
         "abstract_body": ParagraphStyle(
             "abstract_body",
             fontName="Serif",
-            fontSize=9.5,
-            leading=13.6,
+            fontSize=9.4,
+            leading=13.4,
             textColor=INK,
             alignment=TA_JUSTIFY,
-            spaceAfter=5.5,
+            spaceAfter=5.2,
         ),
         "body": ParagraphStyle(
             "body",
             fontName="Serif",
-            fontSize=10.2,
-            leading=14.2,
+            fontSize=10.1,
+            leading=14.0,
             textColor=INK,
             alignment=TA_JUSTIFY,
-            spaceAfter=6.5,
+            spaceAfter=6.2,
+        ),
+        "bullet": ParagraphStyle(
+            "bullet",
+            fontName="Serif",
+            fontSize=9.7,
+            leading=13.5,
+            textColor=INK,
+            alignment=TA_JUSTIFY,
+            leftIndent=14,
+            firstLineIndent=-9,
+            spaceAfter=4.0,
         ),
         "caption": ParagraphStyle(
             "caption",
@@ -271,13 +317,13 @@ def make_styles() -> dict[str, ParagraphStyle]:
         "ref_item": ParagraphStyle(
             "ref_item",
             fontName="Serif",
-            fontSize=8.6,
-            leading=12.2,
+            fontSize=8.4,
+            leading=11.8,
             textColor=INK,
-            leftIndent=18,
-            firstLineIndent=-18,
-            spaceBefore=1.5,
-            spaceAfter=3,
+            leftIndent=20,
+            firstLineIndent=-20,
+            spaceBefore=1.2,
+            spaceAfter=2.6,
         ),
         "footnote": ParagraphStyle(
             "footnote",
@@ -300,15 +346,15 @@ def make_styles() -> dict[str, ParagraphStyle]:
         "th": ParagraphStyle(
             "th",
             fontName="Sans-Bold",
-            fontSize=8.4,
-            leading=11.2,
+            fontSize=8.2,
+            leading=11.0,
             textColor=INK,
         ),
         "td": ParagraphStyle(
             "td",
             fontName="Serif",
-            fontSize=8.8,
-            leading=12.0,
+            fontSize=8.5,
+            leading=11.6,
             textColor=INK,
         ),
         "methods_box": ParagraphStyle(
@@ -339,71 +385,78 @@ def build_callout_box(text: str, styles: dict[str, ParagraphStyle], page_width: 
     return tbl
 
 
-def draw_first_page(canvas, doc) -> None:
-    canvas.saveState()
-    canvas.setFont("Serif", 8.8)
-    canvas.setFillColor(MUTED)
-    canvas.drawCentredString(letter[0] / 2.0, 0.50 * inch, f"{doc.page}")
-    canvas.restoreState()
+def make_page_callbacks(running_left: str, running_right: str):
+    def draw_first_page(canvas, doc) -> None:
+        canvas.saveState()
+        canvas.setFont("Serif", 8.8)
+        canvas.setFillColor(MUTED)
+        canvas.drawCentredString(letter[0] / 2.0, 0.50 * inch, f"{doc.page}")
+        canvas.restoreState()
 
+    def draw_later_pages(canvas, doc) -> None:
+        margin = 0.90 * inch
+        canvas.saveState()
+        y_hdr = letter[1] - 0.52 * inch
+        canvas.setFont("Serif-Italic", 8.4)
+        canvas.setFillColor(MUTED)
+        canvas.drawString(margin, y_hdr, running_left)
+        canvas.setFont("Sans", 7.6)
+        canvas.drawRightString(letter[0] - margin, y_hdr, running_right)
+        canvas.setStrokeColor(RULE)
+        canvas.setLineWidth(0.4)
+        canvas.line(margin, y_hdr - 4.5, letter[0] - margin, y_hdr - 4.5)
+        canvas.setFont("Serif", 8.8)
+        canvas.drawCentredString(letter[0] / 2.0, 0.50 * inch, f"{doc.page}")
+        canvas.restoreState()
 
-def draw_later_pages(canvas, doc) -> None:
-    margin = 0.95 * inch
-    canvas.saveState()
-    # Running header with hairline rule (classic preprint style)
-    y_hdr = letter[1] - 0.54 * inch
-    canvas.setFont("Serif-Italic", 8.5)
-    canvas.setFillColor(MUTED)
-    canvas.drawString(margin, y_hdr, "TCRsift: Prioritizing and assembling antigen-reactive TCRs")
-    canvas.setFont("Sans", 7.6)
-    canvas.drawRightString(letter[0] - margin, y_hdr, "Preprint  ·  December 2026")
-    canvas.setStrokeColor(RULE)
-    canvas.setLineWidth(0.4)
-    canvas.line(margin, y_hdr - 4.5, letter[0] - margin, y_hdr - 4.5)
-    # Centered bottom page number
-    canvas.setFont("Serif", 8.8)
-    canvas.drawCentredString(letter[0] / 2.0, 0.50 * inch, f"{doc.page}")
-    canvas.restoreState()
+    return draw_first_page, draw_later_pages
 
 
 def build_table(rows: list[list[str]], styles: dict[str, ParagraphStyle], page_width: float) -> Table:
     ncols = len(rows[0])
-    if ncols == 3 and rows[0][0] == "Period":
+    h0 = rows[0][0]
+    if ncols == 3 and h0 == "Period":
         col_widths = [page_width * 0.17, page_width * 0.19, page_width * 0.64]
-    elif ncols == 3 and rows[0][0] == "Pipeline stage":
+    elif ncols == 3 and h0 == "Pipeline stage":
         col_widths = [page_width * 0.21, page_width * 0.30, page_width * 0.49]
-    elif ncols == 3 and rows[0][0] == "Experimental regime":
+    elif ncols == 3 and h0 == "Experimental regime":
         col_widths = [page_width * 0.23, page_width * 0.31, page_width * 0.46]
+    elif ncols == 3 and h0 == "Tool":
+        col_widths = [page_width * 0.22, page_width * 0.24, page_width * 0.54]
     elif ncols == 3:
         col_widths = [page_width * 0.25, page_width * 0.36, page_width * 0.39]
     elif ncols == 2:
         col_widths = [page_width * 0.28, page_width * 0.72]
-    elif ncols == 4 and rows[0][0] == "Cohort":
+    elif ncols == 4 and h0 == "Cohort":
         col_widths = [page_width * 0.26, page_width * 0.42, page_width * 0.17, page_width * 0.15]
+    elif ncols == 4 and h0 == "Signature":
+        col_widths = [page_width * 0.22, page_width * 0.18, page_width * 0.12, page_width * 0.48]
     elif ncols == 4:
         col_widths = [page_width * 0.40, page_width * 0.20, page_width * 0.20, page_width * 0.20]
-    elif ncols == 6 and rows[0][0] == "Selection rules":
+    elif ncols == 5 and h0 == "Cohort":
+        col_widths = [page_width * f for f in (0.17, 0.17, 0.15, 0.22, 0.29)]
+    elif ncols == 6 and h0 == "Selection rules":
         col_widths = [page_width * f for f in (0.27, 0.10, 0.12, 0.15, 0.07, 0.29)]
-    elif ncols == 8 and rows[0][0] == "Culture":
+    elif ncols == 8 and h0 == "Culture":
         col_widths = [page_width * f for f in (0.18, 0.10, 0.11, 0.145, 0.145, 0.11, 0.105, 0.105)]
     else:
         col_widths = [page_width / ncols] * ncols
 
-    pad_v = 3.2 if rows[0][0] == "Culture" else (4.0 if rows[0][0] in {"Pipeline stage", "Selection rules"} else 5.0)
-    th_style = ParagraphStyle("th_sm", parent=styles["th"], fontSize=7.6, leading=10.0) if ncols >= 8 else styles["th"]
-    td_style = ParagraphStyle("td_sm", parent=styles["td"], fontSize=7.6, leading=10.2) if ncols >= 8 else styles["td"]
+    compact = h0 in {"Culture", "Cohort", "Signature"} and (ncols >= 5 or len(rows) > 10)
+    pad_v = 3.0 if compact else (3.8 if h0 in {"Pipeline stage", "Selection rules", "Tool"} else 4.8)
+    th_style = ParagraphStyle("th_sm", parent=styles["th"], fontSize=7.4, leading=9.8) if compact else styles["th"]
+    td_style = ParagraphStyle("td_sm", parent=styles["td"], fontSize=7.5, leading=10.0) if compact else styles["td"]
     data = [[Paragraph(md_inline_to_rl(cell), th_style) for cell in rows[0]]]
     for r in rows[1:]:
         data.append([Paragraph(md_inline_to_rl(cell), td_style) for cell in r])
 
-    # Classic LaTeX booktabs styling: crisp top/mid/bottom rules, white ground
     ts = [
         ("BACKGROUND", (0, 0), (-1, -1), colors.white),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), pad_v),
         ("BOTTOMPADDING", (0, 0), (-1, -1), pad_v),
-        ("LEFTPADDING", (0, 0), (-1, -1), 5.0),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 5.0),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4.5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4.5),
         ("LINEABOVE", (0, 0), (-1, 0), 1.0, RULE_DARK),
         ("LINEBELOW", (0, 0), (-1, 0), 0.55, RULE_DARK),
         ("LINEBELOW", (0, -1), (-1, -1), 1.0, RULE_DARK),
@@ -416,26 +469,61 @@ def build_table(rows: list[list[str]], styles: dict[str, ParagraphStyle], page_w
     return tbl
 
 
-def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
+def split_parts(raw_md: str) -> tuple[str, str, str]:
+    """Split docs/technical-report.md into (main_md, supplement_md, appendices_md)."""
+    if SUPPLEMENT_MARKER not in raw_md or APPENDICES_MARKER not in raw_md:
+        raise ValueError("docs/technical-report.md must contain SUPPLEMENT and APPENDICES markers")
+    main_md, rest = raw_md.split(SUPPLEMENT_MARKER, 1)
+    supp_md, app_md = rest.split(APPENDICES_MARKER, 1)
+    return main_md.strip(), supp_md.strip(), app_md.strip()
+
+
+def render_markdown_to_pdf(
+    md_text: str,
+    out_pdf: Path,
+    png_map: dict[str, tuple[Path, int, int]],
+    *,
+    eyebrow: str,
+    meta_line_html: str,
+    running_left: str,
+    running_right: str,
+    doc_title: str = TITLE_META,
+    standalone_supplement_header: bool = False,
+) -> None:
     register_fonts()
     styles = make_styles()
-    margin = 0.95 * inch
+    margin = 0.90 * inch
     page_w = letter[0] - 2 * margin
 
-    lines = WP_MD.read_text(encoding="utf-8").splitlines()
+    lines = md_text.splitlines()
     story = []
-    i = 0
-    page_idx = 0
 
+    if standalone_supplement_header:
+        story.append(Paragraph(escape_xml(eyebrow), styles["eyebrow"]))
+        story.append(Paragraph(escape_xml(TITLE_META), styles["title"]))
+        story.append(Paragraph(escape_xml(SUBTITLE_META), styles["subtitle"]))
+        story.append(Paragraph("Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent", styles["authors"]))
+        story.append(
+            Paragraph(
+                "Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, "
+                "University of North Carolina at Chapel Hill, Chapel Hill, NC, USA · *Correspondence: alex.rubinsteyn@unc.edu",
+                styles["affiliation"],
+            )
+        )
+        story.append(Paragraph(meta_line_html, styles["meta"]))
+        story.append(HRFlowable(width="100%", thickness=0.6, color=RULE_DARK, spaceBefore=2, spaceAfter=10))
+
+    i = 0
+    seen_first_supp = standalone_supplement_header
     while i < len(lines):
         line = lines[i].strip()
-        if not line:
+        if not line or line.startswith("<!--"):
             i += 1
             continue
 
-        # Cover title (classic preprint title block)
+        # Cover title block (# Title, subtitle, authors, affiliation, web download bar)
         if line.startswith("# "):
-            story.append(Paragraph("PREPRINT  ·  METHODS & VALIDATION", styles["eyebrow"]))
+            story.append(Paragraph(escape_xml(eyebrow), styles["eyebrow"]))
             story.append(Paragraph(escape_xml(line[2:].strip()), styles["title"]))
             i += 1
             while i < len(lines) and not lines[i].strip():
@@ -443,17 +531,24 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
             if i < len(lines):
                 story.append(Paragraph(escape_xml(lines[i].strip()), styles["subtitle"]))
                 i += 1
-            story.append(
-                Paragraph(
-                    'TCRsift v3.45.0  ·  December 2026  ·  Code &amp; harmonized benchmarks: '
-                    '<a href="https://github.com/pirl-unc/tcrsift" color="#1B4F72">github.com/pirl-unc/tcrsift</a>',
-                    styles["meta"],
-                )
-            )
-            story.append(HRFlowable(width="100%", thickness=0.6, color=RULE_DARK, spaceBefore=2, spaceAfter=10))
-            # Skip web-only download bar line ("**December 2026** · [Download PDF]...")
+            # Optional author + affiliation paragraphs directly below subtitle
             while i < len(lines) and not lines[i].strip():
                 i += 1
+            if i < len(lines) and lines[i].strip().startswith("**") and "Rubinsteyn" in lines[i]:
+                author_txt = lines[i].strip().strip("*").replace(r"\*", "*")
+                story.append(Paragraph(escape_xml(author_txt), styles["authors"]))
+                i += 1
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
+            if i < len(lines) and lines[i].strip().startswith("*") and "University of North Carolina" in lines[i]:
+                aff_txt = lines[i].strip()[1:-1].replace(r"\*", "*")
+                story.append(Paragraph(escape_xml(aff_txt), styles["affiliation"]))
+                i += 1
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
+            story.append(Paragraph(meta_line_html, styles["meta"]))
+            story.append(HRFlowable(width="100%", thickness=0.6, color=RULE_DARK, spaceBefore=2, spaceAfter=10))
+            # Skip web-only download bar line ("**December 2026** · [Download ...]...")
             if i < len(lines) and (
                 lines[i].strip().startswith("**December 2026**")
                 or lines[i].strip().startswith("**November 2026**")
@@ -461,7 +556,7 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
                 i += 1
             continue
 
-        # Framed preprint Abstract block
+        # Framed Abstract block
         if line == "### Abstract":
             i += 1
             abs_paras: list[Paragraph] = [Paragraph("ABSTRACT", styles["abstract_heading"])]
@@ -491,9 +586,8 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
             story.append(Spacer(1, 8))
             continue
 
-        # Major section: uppercase eyebrow above crisp black heading; fresh page for each Appendix
+        # Major section heading
         if line.startswith("## "):
-            page_idx += 1
             heading_text = line[3:].strip()
             i += 1
             while i < len(lines) and not lines[i].strip():
@@ -509,6 +603,12 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
                 i += 1
             if kicker_text and kicker_text.startswith("Appendix"):
                 story.append(PageBreak())
+            elif kicker_text == "Supplementary Information":
+                if not seen_first_supp:
+                    story.append(PageBreak())
+                    seen_first_supp = True
+                elif heading_text in {"Supplementary Tables", "Supplementary Figures"}:
+                    story.append(PageBreak())
             if kicker_text:
                 story.append(Paragraph(escape_xml(kicker_text.upper()), styles["kicker"]))
             story.append(Paragraph(md_inline_to_rl(heading_text), styles["h2"]))
@@ -519,8 +619,8 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
             i += 1
             continue
 
-        # Numbered table caption (**Table X.** ...) kept attached to its following table
-        m_tcap = re.match(r"^\*\*(Table\s+\d+\.)\*\*\s+(.*)", line)
+        # Numbered table caption (**Table 1.** or **Table S1.**) attached to table
+        m_tcap = re.match(r"^\*\*(Table\s+[A-Z]?\d+\.)\*\*\s+(.*)", line)
         if m_tcap:
             tcap_html = (
                 f'<font face="Sans-Bold" color="#141414">{escape_xml(m_tcap.group(1))}</font>  '
@@ -541,7 +641,7 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
                         rows.append(cells)
                     i += 1
                 tbl = build_table(rows, styles, page_w)
-                if len(rows) <= 9:
+                if len(rows) <= 10:
                     story.append(KeepTogether([tcap_para, tbl, Spacer(1, 6)]))
                 else:
                     story.append(tcap_para)
@@ -551,7 +651,7 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
                 story.append(tcap_para)
             continue
 
-        # Markdown table (keep compact tables together so short tables never split across pages)
+        # Bare markdown table
         if line.startswith("|"):
             rows = []
             while i < len(lines) and lines[i].strip().startswith("|"):
@@ -561,7 +661,7 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
                     rows.append(cells)
                 i += 1
             tbl = build_table(rows, styles, page_w)
-            if len(rows) <= 9:
+            if len(rows) <= 10:
                 story.append(KeepTogether([Spacer(1, 4), tbl, Spacer(1, 6)]))
             else:
                 story.append(Spacer(1, 4))
@@ -569,7 +669,7 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
                 story.append(Spacer(1, 6))
             continue
 
-        # Blockquote -> shaded teal-bar Methods / callout box
+        # Blockquote -> callout box
         if line.startswith("> "):
             quote_lines = []
             while i < len(lines) and lines[i].strip().startswith("> "):
@@ -577,6 +677,12 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
                 i += 1
             story.append(build_callout_box(" ".join(quote_lines), styles, page_w))
             story.append(Spacer(1, 6))
+            continue
+
+        # Bullet item ("- ...")
+        if line.startswith("- "):
+            story.append(Paragraph("•  " + md_inline_to_rl(line[2:].strip()), styles["bullet"]))
+            i += 1
             continue
 
         # Figure image
@@ -589,11 +695,12 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
             is_e5_tall = "appendix_e5_" in rel_path or "public_datasets_ground_truth" in rel_path
             is_e_wide = any(k in rel_path for k in ("appendix_e1_", "appendix_e3_", "appendix_e4_", "appendix_e6_", "appendix_e7_"))
             is_appendix_fig = "appendix_" in rel_path and not (is_e2_tall or is_e5_tall or is_e_wide)
+            is_h2h = "h2h_" in rel_path
             two_fig_teaching = any(
                 k in rel_path
                 for k in ("background_reference", "background_floor", "subset_cells", "subset_probability")
             )
-            max_w = page_w * (0.90 if two_fig_teaching else 1.00)
+            max_w = page_w * (0.90 if two_fig_teaching else (0.92 if is_h2h else 1.00))
             if two_fig_teaching:
                 max_h = 2.68 * inch
             elif is_heatmap:
@@ -604,6 +711,8 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
                 max_h = 4.35 * inch
             elif is_e_wide:
                 max_h = 3.35 * inch
+            elif is_h2h:
+                max_h = 3.15 * inch
             elif is_appendix_fig:
                 max_h = 2.75 * inch
             else:
@@ -613,7 +722,6 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
             img.hAlign = "CENTER"
             fig_block = [Spacer(1, 5), img]
             i += 1
-            # Attach immediately following *Figure X.* caption via KeepTogether
             j = i
             while j < len(lines) and not lines[j].strip():
                 j += 1
@@ -632,7 +740,7 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
             story.append(KeepTogether(fig_block))
             continue
 
-        # Figure caption (*Figure X. ...* or *Figure A1. ...*)
+        # Standalone figure caption
         if line.startswith("*Figure ") and line.endswith("*"):
             cap = line[1:-1]
             m_cap = re.match(r"(Figure [A-Z]?\d+\.)\s+(.*)", cap)
@@ -666,7 +774,7 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
             i += 1
             continue
 
-        # Link footer row (starts with "[")
+        # Link footer row
         if line.startswith("[") and "](" in line:
             clean = re.sub(r"\s*·\s*", "   ·   ", line)
             story.append(Paragraph(md_inline_to_rl(clean), styles["links"]))
@@ -677,26 +785,31 @@ def parse_and_build_pdf(png_map: dict[str, tuple[Path, int, int]]) -> None:
         story.append(Paragraph(md_inline_to_rl(line), styles["body"]))
         i += 1
 
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
     doc = SimpleDocTemplate(
-        str(OUT_PDF),
+        str(out_pdf),
         pagesize=letter,
         leftMargin=margin,
         rightMargin=margin,
-        topMargin=0.88 * inch,
-        bottomMargin=0.82 * inch,
-        title="TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing",
-        author="TCRsift",
-        subject="Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts",
+        topMargin=0.86 * inch,
+        bottomMargin=0.80 * inch,
+        title=doc_title,
+        author=AUTHORS_META,
+        subject=SUBTITLE_META,
     )
-    doc.build(story, onFirstPage=draw_first_page, onLaterPages=draw_later_pages)
+    on_first, on_later = make_page_callbacks(running_left, running_right)
+    doc.build(story, onFirstPage=on_first, onLaterPages=on_later)
 
 
-def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
-    """Rebuild tcrsift-whitepaper.docx directly from docs/whitepaper.md using the existing styled template."""
-    with zipfile.ZipFile(OUT_DOCX, "r") as zin:
+def rebuild_docx_from_md(
+    md_text: str,
+    out_docx: Path,
+    png_map: dict[str, tuple[Path, int, int]],
+) -> None:
+    """Rebuild tcrsift-technical-report.docx from markdown using the styled Word template."""
+    with zipfile.ZipFile(out_docx, "r") as zin:
         items = {name: zin.read(name) for name in zin.namelist()}
 
-    # Preserve existing sectPr (page size, margins, footer reference) and non-body relationships
     ns_map = {
         "wpc": "http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas",
         "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006",
@@ -731,7 +844,6 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
     old_doc = ET.fromstring(items["word/document.xml"])
     old_sect = old_doc.find(f"{W}body/{W}sectPr")
 
-    # Keep structural relationships (styles, theme, numbering, footer, etc.); regenerate images + hyperlinks cleanly
     old_rels = ET.fromstring(items["word/_rels/document.xml.rels"])
     new_rels = ET.Element(f"{{{REL_NS}}}Relationships")
     used_rids: set[int] = set()
@@ -770,7 +882,6 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
             hyperlink_rids[url] = rid
         return hyperlink_rids[url]
 
-    # Remove old media images; add fresh PNGs in document order
     for key in [k for k in list(items) if k.startswith("word/media/")]:
         del items[key]
 
@@ -840,7 +951,15 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
                     underline=True,
                 )
             elif m.group(3) is not None:
-                append_text_run(parent, m.group(3), bold=True, italic=base_italic, color_hex=base_color)
+                sub = m.group(3)
+                sub_pos = 0
+                for cm in re.finditer(r"`([^`]+)`", sub):
+                    if cm.start() > sub_pos:
+                        append_text_run(parent, sub[sub_pos : cm.start()], bold=True, italic=base_italic, color_hex=base_color)
+                    append_text_run(parent, cm.group(1), bold=True, italic=base_italic, code=True, color_hex=base_color)
+                    sub_pos = cm.end()
+                if sub_pos < len(sub):
+                    append_text_run(parent, sub[sub_pos:], bold=True, italic=base_italic, color_hex=base_color)
             elif m.group(4) is not None:
                 append_text_run(parent, m.group(4), bold=base_bold, italic=True, color_hex=base_color)
             elif m.group(5) is not None:
@@ -871,22 +990,29 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
 
     def make_docx_table(rows: list[list[str]]) -> ET.Element:
         ncols = len(rows[0])
+        h0 = rows[0][0]
         total_dxa = 9600
-        if ncols == 3 and rows[0][0] == "Period":
+        if ncols == 3 and h0 == "Period":
             fracs = [0.17, 0.19, 0.64]
-        elif ncols == 3 and rows[0][0] == "Pipeline stage":
+        elif ncols == 3 and h0 == "Pipeline stage":
             fracs = [0.21, 0.30, 0.49]
+        elif ncols == 3 and h0 == "Tool":
+            fracs = [0.22, 0.24, 0.54]
         elif ncols == 3:
             fracs = [0.25, 0.36, 0.39]
         elif ncols == 2:
             fracs = [0.28, 0.72]
-        elif ncols == 4 and rows[0][0] == "Cohort":
+        elif ncols == 4 and h0 == "Cohort":
             fracs = [0.26, 0.42, 0.17, 0.15]
+        elif ncols == 4 and h0 == "Signature":
+            fracs = [0.22, 0.18, 0.12, 0.48]
         elif ncols == 4:
             fracs = [0.40, 0.20, 0.20, 0.20]
-        elif ncols == 6 and rows[0][0] == "Selection rules":
+        elif ncols == 5 and h0 == "Cohort":
+            fracs = [0.17, 0.17, 0.15, 0.22, 0.29]
+        elif ncols == 6 and h0 == "Selection rules":
             fracs = [0.27, 0.10, 0.12, 0.15, 0.07, 0.29]
-        elif ncols == 8 and rows[0][0] == "Culture":
+        elif ncols == 8 and h0 == "Culture":
             fracs = [0.18, 0.10, 0.11, 0.145, 0.145, 0.11, 0.105, 0.105]
         else:
             fracs = [1.0 / ncols] * ncols
@@ -973,9 +1099,10 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
         is_heatmap = "signature_benchmark_16cohorts" in rel_path
         is_e2_tall = "appendix_e2_tcr26" in rel_path
         is_e_wide = any(k in rel_path for k in ("appendix_e1_", "appendix_e3_", "appendix_e4_"))
-        two_fig_teaching = (n_figs_in_section == 2) and not (is_e2_tall or is_e_wide)
-        max_w_in = 5.95 if two_fig_teaching else 6.65
-        max_h_in = 2.65 if two_fig_teaching else (4.60 if (is_heatmap or is_e2_tall) else (3.35 if is_e_wide else 3.40))
+        is_h2h = "h2h_" in rel_path
+        two_fig_teaching = (n_figs_in_section == 2) and not (is_e2_tall or is_e_wide or is_h2h)
+        max_w_in = 5.95 if (two_fig_teaching or is_h2h) else 6.65
+        max_h_in = 2.65 if two_fig_teaching else (4.60 if (is_heatmap or is_e2_tall) else (3.15 if is_h2h else (3.35 if is_e_wide else 3.40)))
         scale = min((max_w_in * 914400) / pw, (max_h_in * 914400) / ph)
         cx = int(round(pw * scale))
         cy = int(round(ph * scale))
@@ -1005,8 +1132,7 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
         ET.SubElement(sp_pr, f"{A}prstGeom", {"prst": "rect"})
         return p
 
-    # Parse docs/whitepaper.md identically to parse_and_build_pdf
-    lines = WP_MD.read_text(encoding="utf-8").splitlines()
+    lines = md_text.splitlines()
     section_fig_counts: dict[int, int] = {}
     cur_sec = 0
     for ln in lines:
@@ -1022,13 +1148,13 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
     sec_idx = 0
     while i < len(lines):
         line = lines[i].strip()
-        if not line:
+        if not line or line.startswith("<!--"):
             i += 1
             continue
 
         if line.startswith("# "):
             p_eye = make_p("Evidence")
-            append_text_run(p_eye, "Methods preprint     /     December 2026")
+            append_text_run(p_eye, "Technical Report     /     December 2026")
             body.append(p_eye)
             p_title = make_p("Title")
             append_text_run(p_title, line[2:].strip())
@@ -1043,6 +1169,20 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
                 i += 1
             while i < len(lines) and not lines[i].strip():
                 i += 1
+            if i < len(lines) and lines[i].strip().startswith("**") and "Rubinsteyn" in lines[i]:
+                p_auth = make_p()
+                append_md_runs(p_auth, lines[i].strip())
+                body.append(p_auth)
+                i += 1
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
+            if i < len(lines) and lines[i].strip().startswith("*") and "University of North Carolina" in lines[i]:
+                p_aff = make_p("Figurenote")
+                append_md_runs(p_aff, lines[i].strip())
+                body.append(p_aff)
+                i += 1
+                while i < len(lines) and not lines[i].strip():
+                    i += 1
             if i < len(lines) and (
                 lines[i].strip().startswith("**December 2026**")
                 or lines[i].strip().startswith("**November 2026**")
@@ -1065,8 +1205,8 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
             ):
                 kicker_text = re.sub(r"\s*/\s*", "     /     ", lines[i].strip().strip("*"))
                 i += 1
-            is_app = bool(kicker_text and kicker_text.startswith("Appendix"))
-            p_h1 = make_p("Heading1", page_break_before=is_app)
+            is_break = bool(kicker_text and (kicker_text.startswith("Appendix") or kicker_text == "Supplementary Information"))
+            p_h1 = make_p("Heading1", page_break_before=is_break)
             append_md_runs(p_h1, heading_text)
             body.append(p_h1)
             if kicker_text:
@@ -1099,6 +1239,14 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
                 quote_lines.append(lines[i].strip()[2:].strip())
                 i += 1
             body.append(make_docx_callout(" ".join(quote_lines)))
+            continue
+
+        if line.startswith("- "):
+            p_b = make_p()
+            append_text_run(p_b, "•  ")
+            append_md_runs(p_b, line[2:].strip())
+            body.append(p_b)
+            i += 1
             continue
 
         m_img = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", line)
@@ -1146,16 +1294,17 @@ def rebuild_docx_from_md(png_map: dict[str, tuple[Path, int, int]]) -> None:
     items["word/document.xml"] = ET.tostring(new_doc, encoding="utf-8", xml_declaration=True)
     items["word/_rels/document.xml.rels"] = ET.tostring(new_rels, encoding="utf-8", xml_declaration=True)
 
-    tmp_docx = OUT_DOCX.with_suffix(".docx.tmp")
+    tmp_docx = out_docx.with_suffix(".docx.tmp")
     with zipfile.ZipFile(tmp_docx, "w", compression=zipfile.ZIP_DEFLATED) as zout:
         for name, data in items.items():
             zout.writestr(name, data)
-    os.replace(tmp_docx, OUT_DOCX)
-    print(f"Rebuilt DOCX ({img_counter} figures + full markdown sync): {OUT_DOCX}")
+    os.replace(tmp_docx, out_docx)
+    print(f"Rebuilt DOCX ({img_counter} figures + full markdown sync): {out_docx}")
 
 
 def main() -> None:
-    svg_rels = sorted(set(re.findall(r"!\[[^\]]*\]\((assets/[^)]+\.svg)\)", WP_MD.read_text())))
+    raw_md = REPORT_MD.read_text(encoding="utf-8")
+    svg_rels = sorted(set(re.findall(r"!\[[^\]]*\]\((assets/[^)]+\.svg)\)", raw_md)))
     with tempfile.TemporaryDirectory() as tmpdir:
         png_map: dict[str, tuple[Path, int, int]] = {}
         for rel in svg_rels:
@@ -1163,9 +1312,21 @@ def main() -> None:
             png_path = Path(tmpdir) / (svg_path.stem + ".png")
             pw, ph = render_svg_to_png(svg_path, png_path, zoom=3.0)
             png_map[rel] = (png_path, pw, ph)
-        parse_and_build_pdf(png_map)
-        rebuild_docx_from_md(png_map)
-    print(f"Wrote PDF: {OUT_PDF}")
+
+        render_markdown_to_pdf(
+            raw_md,
+            OUT_REPORT_PDF,
+            png_map,
+            eyebrow="TECHNICAL REPORT  ·  METHODS, BENCHMARKS & APPENDICES",
+            meta_line_html=(
+                f'TCRsift {TAG}  ·  Living Technical Report (December 2026)  ·  Code &amp; benchmarks: '
+                '<a href="https://github.com/pirl-unc/tcrsift" color="#1B4F72">github.com/pirl-unc/tcrsift</a>'
+            ),
+            running_left="Rubinsteyn et al.  ·  TCRsift Technical Report",
+            running_right=f"Technical Report ({TAG})  ·  December 2026",
+        )
+        print(f"Wrote Technical Report PDF: {OUT_REPORT_PDF}")
+        rebuild_docx_from_md(raw_md, OUT_REPORT_DOCX, png_map)
 
 
 if __name__ == "__main__":

@@ -25,79 +25,79 @@ L 480.71952 221.51952
 L 480.71952 -0 
 L 0 -0 
 z
-" style="fill: #fcfcfb"/>
+" style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 86.519375 215.75952 
+    <path d="M 82.637109 215.75952 
 L 474.95952 215.75952 
-L 474.95952 19.26 
-L 86.519375 19.26 
+L 474.95952 21.51 
+L 82.637109 21.51 
 z
-" style="fill: #fcfcfb"/>
+" style="fill: #ffffff"/>
    </g>
    <g id="patch_3">
-    <path d="M 86.519375 69.415472 
-L 341.652475 69.415472 
-L 341.652475 28.191796 
-L 86.519375 28.191796 
+    <path d="M 82.637109 71.091171 
+L 340.320138 71.091171 
+L 340.320138 30.339524 
+L 82.637109 30.339524 
 z
-" clip-path="url(#pd3529fb1ca)" style="fill: #2a78d6"/>
+" clip-path="url(#p349c66289d)" style="fill: #2b5c8f"/>
    </g>
    <g id="patch_4">
-    <path d="M 86.519375 138.121598 
-L 327.969561 138.121598 
-L 327.969561 96.897922 
-L 86.519375 96.897922 
+    <path d="M 82.637109 139.010584 
+L 326.50047 139.010584 
+L 326.50047 98.258936 
+L 82.637109 98.258936 
 z
-" clip-path="url(#pd3529fb1ca)" style="fill: #2a78d6"/>
+" clip-path="url(#p349c66289d)" style="fill: #2b5c8f"/>
    </g>
    <g id="patch_5">
-    <path d="M 86.519375 206.827724 
-L 188.809705 206.827724 
-L 188.809705 165.604048 
-L 86.519375 165.604048 
+    <path d="M 82.637109 206.929996 
+L 185.94978 206.929996 
+L 185.94978 166.178349 
+L 82.637109 166.178349 
 z
-" clip-path="url(#pd3529fb1ca)" style="fill: #2a78d6"/>
+" clip-path="url(#p349c66289d)" style="fill: #2b5c8f"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
      <g id="line2d_1"/>
      <g id="text_1">
-      <text style="font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="83.019375" y="189.965886" transform="rotate(-0 83.019375 189.965886)">10 counts</text>
+      <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #161616" x="79.137109" y="191.076173" transform="rotate(-0 79.137109 191.076173)">10 counts</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_2"/>
      <g id="text_2">
-      <text style="font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="83.019375" y="121.25976" transform="rotate(-0 83.019375 121.25976)">3 counts (default)</text>
+      <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #161616" x="79.137109" y="123.15676" transform="rotate(-0 79.137109 123.15676)">3 counts (default)</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_3"/>
      <g id="text_3">
-      <text style="font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #52514e" x="83.019375" y="52.553634" transform="rotate(-0 83.019375 52.553634)">No floor</text>
+      <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #161616" x="79.137109" y="55.237347" transform="rotate(-0 79.137109 55.237347)">No floor</text>
      </g>
     </g>
    </g>
    <g id="text_4">
-    <text style="font-size: 9px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="346.674165" y="51.260353" transform="rotate(-0 346.674165 51.260353)">12,698  (76% of CD8)</text>
+    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="345.392017" y="54.040847" transform="rotate(-0 345.392017 54.040847)">12,698  (76% of CD8)</text>
    </g>
    <g id="text_5">
-    <text style="font-size: 9px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="332.991251" y="119.966479" transform="rotate(-0 332.991251 119.966479)">12,017  (72% of CD8)</text>
+    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="331.572349" y="121.96026" transform="rotate(-0 331.572349 121.96026)">12,017  (72% of CD8)</text>
    </g>
    <g id="text_6">
-    <text style="font-size: 9px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="193.831395" y="188.672605" transform="rotate(-0 193.831395 188.672605)">5,091  (31% of CD8)</text>
+    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="191.021659" y="189.879673" transform="rotate(-0 191.021659 189.879673)">5,091  (31% of CD8)</text>
    </g>
    <g id="text_7">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="86.519375" y="13.26" transform="rotate(-0 86.519375 13.26)">CD8 cells retained with a paired TCR</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="82.637109" y="15.51" transform="rotate(-0 82.637109 15.51)">CD8 cells retained with a paired TCR</text>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="pd3529fb1ca">
-   <rect x="86.519375" y="19.26" width="388.440145" height="196.49952"/>
+  <clipPath id="p349c66289d">
+   <rect x="82.637109" y="21.51" width="392.322411" height="194.24952"/>
   </clipPath>
  </defs>
 </svg>

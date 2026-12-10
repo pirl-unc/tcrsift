@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Export high-resolution (~300 DPI) PNG copies of every figure referenced in docs/whitepaper.md.
+"""Export high-resolution (~300 DPI) PNG copies of every figure referenced in docs/technical-report.md.
 
-Writes all PNGs in whitepaper order to:
-  docs/assets/whitepaper/figures/png/
+Writes all PNGs in report order to:
+  docs/assets/technical-report/figures/png/
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-MD_PATH = DOCS / "whitepaper.md"
-OUT_DIR = DOCS / "assets" / "whitepaper" / "figures" / "png"
+MD_PATH = DOCS / "technical-report.md"
+OUT_DIR = DOCS / "assets" / "technical-report" / "figures" / "png"
 
 
 def _clean_slug(stem: str) -> str:
@@ -45,7 +45,7 @@ def export_all(zoom: float = 4.0) -> list[tuple[str, Path, tuple[int, int]]]:
         rel_svg = m_img.group(1)
         svg_path = DOCS / rel_svg
         if not svg_path.exists():
-            raise FileNotFoundError(f"Missing SVG referenced in whitepaper.md: {svg_path}")
+            raise FileNotFoundError(f"Missing SVG referenced in technical-report.md: {svg_path}")
 
         # Find the immediately following *Figure X.* caption
         fig_id = str(len(exported) + 1)

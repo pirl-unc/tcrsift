@@ -71,7 +71,7 @@ Specifically, this executes:
 5. `benchmarks/prism_evaluation/run_all_cohorts.py --force` + `run_trm_and_blood_cohorts.py` (16-contrast × 21-signature & abundance-weighted PRISM evaluation including Boland colon TRM/UC and Ramaswamy MIS-C blood)
 6. `benchmarks/head_to_head/run.py --stage all` (all 6 external comparator stages in `/tmp/tcrsift-bench-env`)
 7. `benchmarks/cohorts.py sync` (updates `datacache` harmonized CSV/JSON/SQLite catalog)
-8. All six benchmark figure generators in `scripts/figures/` followed by `scripts/whitepaper/build_all.py` (whitepaper SVG, ~300 DPI PNG, PDF, and DOCX builds).
+8. All six benchmark figure generators in `scripts/figures/` followed by `scripts/technical_report/build_all.py` (Technical Report SVG, ~300 DPI PNG, PDF, and DOCX builds) and `preprint/build_preprint.py` (frozen XeLaTeX preprint PDFs).
 
 ## 5. Audit of Differences vs. Historical `v3.40.1` / `v3.43.1` Archives
 

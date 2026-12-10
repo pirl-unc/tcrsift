@@ -22,7 +22,8 @@ required.
 ## Documentation & Benchmarks
 
 - **Documentation home:** [pirl.unc.edu/tcrsift](https://pirl.unc.edu/tcrsift/)
-- **Illustrated whitepaper:** [Read online](docs/whitepaper.md) · [PDF](docs/assets/whitepaper/tcrsift-whitepaper.pdf) · [Word](docs/assets/whitepaper/tcrsift-whitepaper.docx)
+- **Technical Report (living doc):** [Read online](docs/technical-report.md) · [PDF](docs/assets/technical-report/tcrsift-technical-report.pdf) · [Word](docs/assets/technical-report/tcrsift-technical-report.docx)
+- **Preprint draft (v3.45.0 public-data snapshot):** [Main PDF](preprint/tcrsift-preprint-main.pdf) · [Supplement PDF](preprint/tcrsift-preprint-supplement.pdf) · [Combined PDF](preprint/tcrsift-preprint-combined.pdf) · [Preprint README](preprint/README.md)
 - **Method overview:** [How TCRsift works](https://pirl.unc.edu/tcrsift/how-it-works/) · [Methods section](https://pirl.unc.edu/tcrsift/methods-section/)
 - **Guides:** [Installation](https://pirl.unc.edu/tcrsift/getting-started/installation/) · [Quick Start](https://pirl.unc.edu/tcrsift/getting-started/quickstart/) · [Sample Sheets](https://pirl.unc.edu/tcrsift/getting-started/sample-sheets/) · [Culture Pipeline](https://pirl.unc.edu/tcrsift/user-guide/pipeline/) · [Filtering](https://pirl.unc.edu/tcrsift/user-guide/filtering/) · [Clone Prioritization](https://pirl.unc.edu/tcrsift/user-guide/til-signatures/) · [Single-Cell Atlas](https://pirl.unc.edu/tcrsift/user-guide/atlas/)
 - **Reference:** [CLI Reference](https://pirl.unc.edu/tcrsift/user-guide/cli/) · [Python API](https://pirl.unc.edu/tcrsift/api/pipeline/) · [Release Notes](https://pirl.unc.edu/tcrsift/release-notes/)
