@@ -255,6 +255,9 @@ z
     <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="453.967685" y="47.52455" transform="rotate(-0 453.967685 47.52455)">0.81  (94 vs 55 tested negatives)</text>
    </g>
    <g id="text_17">
+    <text style="font-style: italic; font-size: 7.6px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: end; fill: #4a4f55" x="315.06792" y="32.438823" transform="rotate(-0 315.06792 32.438823)">chance</text>
+   </g>
+   <g id="text_18">
     <text style="font-weight: 700; font-size: 10.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="215.634141" y="15.705" transform="rotate(-0 215.634141 15.705)">TumorReactive AUROC across human solid-tumor CD8+ TIL cohorts</text>
    </g>
    <g id="legend_1">
@@ -280,7 +283,7 @@ z
       <use xlink:href="#me682b68d2d" x="226.838167" y="267.602398" style="fill: #2b5c8f; stroke: #ffffff"/>
      </g>
     </g>
-    <g id="text_18">
+    <g id="text_19">
      <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="241.958167" y="270.542398" transform="rotate(-0 241.958167 270.542398)">Labeled comparator</text>
     </g>
     <g id="line2d_23">
@@ -305,7 +308,7 @@ z
       <use xlink:href="#m4c155dfb1b" x="343.086292" y="267.602398" style="fill: #ffffff; stroke: #4a4f55; stroke-width: 1.6"/>
      </g>
     </g>
-    <g id="text_19">
+    <g id="text_20">
      <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="358.206292" y="270.542398" transform="rotate(-0 358.206292 270.542398)">Unlabeled background</text>
     </g>
    </g>

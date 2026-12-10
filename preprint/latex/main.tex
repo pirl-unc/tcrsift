@@ -42,9 +42,18 @@
 \color{ink}
 \setstretch{1.14}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5.2pt}
+\setlength{\parskip}{5.0pt}
 \setlength{\columnsep}{18pt}
 \emergencystretch=1.5em
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}%
+}
 
 % Inline code styling
 \newcommand{\code}[1]{\texttt{\color{codeink}#1}}
@@ -167,14 +176,14 @@ Single-cell atlas* & Which cell types and lineages populate the tissue? & Normal
 \bottomrule
 \end{tabularx}}
 \vspace{3pt}
-\parbox{\textwidth}{\footnotesize\textit{*This preprint evaluates the three clonotype-selection workflows; the companion single-cell atlas module (\code{tcrsift cells}) is documented in the software documentation.}}
+\parbox{\textwidth}{\footnotesize\textit{*This preprint evaluates the clonotype-selection workflows; the companion single-cell atlas module (\code{tcrsift cells}) is documented in the software documentation.}}
 \end{table}
 
 \sectionkicker{RESULTS}
 
 \section*{Functional scoring axes across 15 public cohorts}
 
-To test what single-cell TCR scoring rules actually measure across tissues, antigen classes, and assay designs, we harmonized 15 public human and mouse RNA + V(D)J cohorts [\hyperlink{ref-11}{11}--\hyperlink{ref-25}{25}] (Figure 1; Supplementary Table S1). The cohorts span four ground-truth tiers: cloned TCR functional assays (Tier 1 [\hyperlink{ref-11}{11}--\hyperlink{ref-14}{14}]), pMHC multimer binding (Tier 2 [\hyperlink{ref-15}{15}, \hyperlink{ref-16}{16}, \hyperlink{ref-19}{19}, \hyperlink{ref-20}{20}, \hyperlink{ref-24}{24}, \hyperlink{ref-25}{25}]), paired ex vivo peptide restimulation (Tier 3 [\hyperlink{ref-21}{21}]), and tissue or lineage controls (Tier 4 [\hyperlink{ref-17}{17}, \hyperlink{ref-18}{18}, \hyperlink{ref-22}{22}, \hyperlink{ref-23}{23}]). Together they cover five antigen classes—tumor/neoantigen, oncovirus, autoimmune/self, vaccine/pathogen, and tissue/lineage state.
+To test what single-cell TCR scoring rules actually measure across tissues, antigen classes, and assay designs, we harmonized 15 public human and mouse RNA + V(D)J cohorts [\hyperlink{ref-11}{11}--\hyperlink{ref-25}{25}] (Figure 1; Supplementary Table S1). The cohorts span cloned TCR functional assays [\hyperlink{ref-11}{11}--\hyperlink{ref-14}{14}], pMHC multimer binding [\hyperlink{ref-15}{15}, \hyperlink{ref-16}{16}, \hyperlink{ref-19}{19}, \hyperlink{ref-20}{20}, \hyperlink{ref-24}{24}, \hyperlink{ref-25}{25}], paired ex vivo peptide restimulation [\hyperlink{ref-21}{21}], and tissue or lineage controls [\hyperlink{ref-17}{17}, \hyperlink{ref-18}{18}, \hyperlink{ref-22}{22}, \hyperlink{ref-23}{23}], covering tumor/neoantigen, oncovirus, autoimmune/self, vaccine/pathogen, and tissue/lineage contrasts.
 
 
 \begin{figure}[tbp]
@@ -190,7 +199,7 @@ We scored 21 rules under identical donor, sample, and lineage stratification acr
 \begin{figure}[tbp]
 \centering
 \makebox[\textwidth][c]{\includegraphics[width=1.08\textwidth,height=0.73\textheight,keepaspectratio]{../figures/signature_benchmark_16cohorts.pdf}}
-\caption{Clone-level AUROC across 16 public contrasts organized into five functional signature axes (right brackets) and six biological regimes (top brackets) with antigen-class ribbon. Oh Bladder CD4$^+$ TIL is oriented as Treg versus CD4$^+$ effector ($1 - \text{AUROC}$) so red denotes enrichment on Tregs, matching every other non-tumor column. 10x Blood shows the two-donor mean; dashes mark unavailable chains or orthologs.}
+\caption{Clone-level AUROC across 16 public contrasts grouped by functional signature axis (right brackets) and biological regime (top brackets) with antigen-class ribbon. Oh Bladder CD4$^+$ TIL is oriented as Treg versus CD4$^+$ effector ($1 - \text{AUROC}$) so red denotes enrichment on Tregs, matching every other non-tumor column. 10x Blood shows the two-donor mean; dashes mark unavailable chains or orthologs.}
 \label{fig:2}
 \end{figure}
 
@@ -414,7 +423,7 @@ Running one calibrated framework across 15 public datasets [\hyperlink{ref-11}{1
 
 \begin{table}[tbp]
 \centering
-\caption{Context-to-axis decision guide for single-cell TCR prioritization across seven biological and experimental regimes.}
+\caption{Context-to-axis decision guide for single-cell TCR prioritization across biological and experimental regimes.}
 \label{tab:4}
 \vspace{2pt}
 {\footnotesize

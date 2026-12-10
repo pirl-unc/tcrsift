@@ -40,7 +40,7 @@ Rebuilding the living Technical Report (`python scripts/build_technical_report.p
 
 ## Pre-Upload Checklist
 
-- [ ] Confirm author spelling (**Sarah Bennett**, **Benjamin G. Vincent** vs. **Ben Vincent**) and affiliations; add ORCIDs in the bioRxiv portal.
+- [ ] Confirm author spelling (**Sarah Bennett**, **Benjamin G. Vincent**) and affiliations; add ORCIDs prior to submission.
 - [ ] Finalize the **Competing Interests** wording in `preprint/manuscript.md` and re-run `python preprint/build_preprint.py`.
 - [ ] Optionally mint a **Zenodo DOI** for the tagged `v3.45.0` GitHub release and insert it into `Data and code availability`.
 - [ ] Verify all 38 reference DOIs resolve cleanly before submitting.

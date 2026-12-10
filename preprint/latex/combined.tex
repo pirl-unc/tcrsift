@@ -42,9 +42,18 @@
 \color{ink}
 \setstretch{1.14}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5.2pt}
+\setlength{\parskip}{5.0pt}
 \setlength{\columnsep}{18pt}
 \emergencystretch=1.5em
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}%
+}
 
 % Inline code styling
 \newcommand{\code}[1]{\texttt{\color{codeink}#1}}
@@ -167,14 +176,14 @@ Single-cell atlas* & Which cell types and lineages populate the tissue? & Normal
 \bottomrule
 \end{tabularx}}
 \vspace{3pt}
-\parbox{\textwidth}{\footnotesize\textit{*This preprint evaluates the three clonotype-selection workflows; the companion single-cell atlas module (\code{tcrsift cells}) is documented in the software documentation.}}
+\parbox{\textwidth}{\footnotesize\textit{*This preprint evaluates the clonotype-selection workflows; the companion single-cell atlas module (\code{tcrsift cells}) is documented in the software documentation.}}
 \end{table}
 
 \sectionkicker{RESULTS}
 
 \section*{Functional scoring axes across 15 public cohorts}
 
-To test what single-cell TCR scoring rules actually measure across tissues, antigen classes, and assay designs, we harmonized 15 public human and mouse RNA + V(D)J cohorts [\hyperlink{ref-11}{11}--\hyperlink{ref-25}{25}] (Figure 1; Supplementary Table S1). The cohorts span four ground-truth tiers: cloned TCR functional assays (Tier 1 [\hyperlink{ref-11}{11}--\hyperlink{ref-14}{14}]), pMHC multimer binding (Tier 2 [\hyperlink{ref-15}{15}, \hyperlink{ref-16}{16}, \hyperlink{ref-19}{19}, \hyperlink{ref-20}{20}, \hyperlink{ref-24}{24}, \hyperlink{ref-25}{25}]), paired ex vivo peptide restimulation (Tier 3 [\hyperlink{ref-21}{21}]), and tissue or lineage controls (Tier 4 [\hyperlink{ref-17}{17}, \hyperlink{ref-18}{18}, \hyperlink{ref-22}{22}, \hyperlink{ref-23}{23}]). Together they cover five antigen classes—tumor/neoantigen, oncovirus, autoimmune/self, vaccine/pathogen, and tissue/lineage state.
+To test what single-cell TCR scoring rules actually measure across tissues, antigen classes, and assay designs, we harmonized 15 public human and mouse RNA + V(D)J cohorts [\hyperlink{ref-11}{11}--\hyperlink{ref-25}{25}] (Figure 1; Supplementary Table S1). The cohorts span cloned TCR functional assays [\hyperlink{ref-11}{11}--\hyperlink{ref-14}{14}], pMHC multimer binding [\hyperlink{ref-15}{15}, \hyperlink{ref-16}{16}, \hyperlink{ref-19}{19}, \hyperlink{ref-20}{20}, \hyperlink{ref-24}{24}, \hyperlink{ref-25}{25}], paired ex vivo peptide restimulation [\hyperlink{ref-21}{21}], and tissue or lineage controls [\hyperlink{ref-17}{17}, \hyperlink{ref-18}{18}, \hyperlink{ref-22}{22}, \hyperlink{ref-23}{23}], covering tumor/neoantigen, oncovirus, autoimmune/self, vaccine/pathogen, and tissue/lineage contrasts.
 
 
 \begin{figure}[tbp]
@@ -190,7 +199,7 @@ We scored 21 rules under identical donor, sample, and lineage stratification acr
 \begin{figure}[tbp]
 \centering
 \makebox[\textwidth][c]{\includegraphics[width=1.08\textwidth,height=0.73\textheight,keepaspectratio]{../figures/signature_benchmark_16cohorts.pdf}}
-\caption{Clone-level AUROC across 16 public contrasts organized into five functional signature axes (right brackets) and six biological regimes (top brackets) with antigen-class ribbon. Oh Bladder CD4$^+$ TIL is oriented as Treg versus CD4$^+$ effector ($1 - \text{AUROC}$) so red denotes enrichment on Tregs, matching every other non-tumor column. 10x Blood shows the two-donor mean; dashes mark unavailable chains or orthologs.}
+\caption{Clone-level AUROC across 16 public contrasts grouped by functional signature axis (right brackets) and biological regime (top brackets) with antigen-class ribbon. Oh Bladder CD4$^+$ TIL is oriented as Treg versus CD4$^+$ effector ($1 - \text{AUROC}$) so red denotes enrichment on Tregs, matching every other non-tumor column. 10x Blood shows the two-donor mean; dashes mark unavailable chains or orthologs.}
 \label{fig:2}
 \end{figure}
 
@@ -414,7 +423,7 @@ Running one calibrated framework across 15 public datasets [\hyperlink{ref-11}{1
 
 \begin{table}[tbp]
 \centering
-\caption{Context-to-axis decision guide for single-cell TCR prioritization across seven biological and experimental regimes.}
+\caption{Context-to-axis decision guide for single-cell TCR prioritization across biological and experimental regimes.}
 \label{tab:4}
 \vspace{2pt}
 {\footnotesize
@@ -627,6 +636,8 @@ A.R. and B.G.V. are co-founders and equity holders in Pathfinder Oncology and Ex
 \setcounter{table}{0}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
+\begingroup\setstretch{1.05}\setlength{\parskip}{3.2pt}
+
 \sectionkicker{SUPPLEMENTARY INFORMATION}
 
 \section*{Supplementary Methods}
@@ -636,7 +647,7 @@ A.R. and B.G.V. are co-founders and equity holders in Pathfinder Oncology and Ex
 Every public benchmark suite, AUROC heatmap, and head-to-head comparison in the main manuscript was generated on one unified codebase (\code{TCRsift v3.45.0}) using:
 
 
-\begin{itemize}[leftmargin=1.4em, itemsep=3pt, topsep=4pt]
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt, parsep=1pt]
 
 \item \textbf{VDJdb} (\code{vdjdb-2026-11-06} [\hyperlink{ref-34}{34}]): 280,894 total TRB rows (200,180 paired $\alpha\beta$ entries) and 14,008 \textit{Mus musculus} TRB rows (9,647 paired $\alpha\beta$ entries).
 
@@ -653,7 +664,7 @@ Every public benchmark suite, AUROC heatmap, and head-to-head comparison in the 
 Within each \code{(donor, sample, lineage)} stratum, raw UMI counts are scaled to \code{CP10K} and $\log(1 + x)$-transformed. Let $z_g(c)$ denote the within-stratum z-score of gene $g$ in cell $c$ (genes with zero variance are omitted, and TCR/Ig V(D)J/C segment transcripts are stripped prior to scoring):
 
 
-\begin{itemize}[leftmargin=1.4em, itemsep=3pt, topsep=4pt]
+\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt, parsep=1pt]
 
 \item \textbf{Signed z-score (\code{zscore}):}
 
@@ -686,13 +697,15 @@ When a clone is paired exclusively ($w_{\alpha\beta} = w_\alpha = w_\beta$), $\t
 To prevent circular self-retrieval during VDJdb benchmarking, all records linked to the query study’s PMID or accession (\code{PMID:35667687} for Kasmani [\hyperlink{ref-24}{24}], \code{PMID:35383307} for Minervina [\hyperlink{ref-20}{20}], and 10x Genomics Healthy Donor entries [\hyperlink{ref-19}{19}]) are stripped from VDJdb prior to building the query index. All nine external tools were installed in a single isolated Python 3.11 environment (\code{benchmarks/\allowbreak{}setup\_\allowbreak{}bench\_\allowbreak{}env.sh}; Supplementary Table S3) and invoked on identical preprocessed inputs via \code{benchmarks/\allowbreak{}head\_\allowbreak{}to\_\allowbreak{}head/\allowbreak{}run.py --stage all}.
 
 
+\endgroup
+
 \clearpage
 
 \sectionkicker{SUPPLEMENTARY INFORMATION}
 
 \section*{Supplementary Tables}
 
-\begin{table}[tbp]
+\begin{table}[!hbp]
 \centering
 \caption{Complete catalog of the 15 harmonized public single-cell validation cohorts evaluated in this study.}
 \label{tab:S1}
@@ -701,30 +714,30 @@ To prevent circular self-retrieval during VDJdb benchmarking, all records linked
 \renewcommand{\arraystretch}{1.22}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.16\linewidth} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.15\linewidth} >{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}X}
 \toprule
-\textbf{\textsf{Cohort}} & \textbf{\textsf{Accession / PMID}} & \textbf{\textsf{Species \& lineage}} & \textbf{\textsf{Regime \& ground-truth tier}} & \textbf{\textsf{Positive vs. negative comparator}} \\
+\textbf{\textsf{Cohort}} & \textbf{\textsf{Accession / PMID}} & \textbf{\textsf{Species \& lineage}} & \textbf{\textsf{Regime \& labeling assay}} & \textbf{\textsf{Positive vs. negative comparator}} \\
 \midrule
-Meng PDAC [\hyperlink{ref-11}{11}] & \code{GSE254250} / 37967201 & Human CD8$^+$ TIL & Solid TIL (Tier 1) & Autologous TR ($n=94$) vs. tested NTR ($n=55$) \\
-Chiffelle Melanoma [\hyperlink{ref-12}{12}] & \code{GSE222448} / 39321802 & Human CD8$^+$ TIL & Solid TIL \& T0/T30 ACT (Tier 1) & Autologous TR ($n=72$) vs. tested NTR ($n=94$) \\
-Caushi NSCLC [\hyperlink{ref-13}{13}] & \code{GSE176021} / 34290408 & Human CD8$^+$ TIL & Solid TIL (Tier 1; MANAscore origin) & MANAFEST neoantigen ($n=18$) vs. viral ($n=13$) \\
-Veatch Melanoma [\hyperlink{ref-14}{14}] & \code{GSE198265} / 35413271 & Human CD4$^+$ TIL & Solid TIL (Tier 1; 397-gene panel) & Cloned neoantigen CD4$^+$ vs. self/untested \& Tregs \\
-Eberhardt HNSCC [\hyperlink{ref-15}{15}] & \code{GSE180268} / 34471285 & Human PD-1$^+$ CD8$^+$ TIL & Oncovirus TIL (Tier 2) & HPV16 E2 Tet$^+$ ($n=56$) vs. unlabeled PD-1$^+$ ($n=710$) \\
-Pulliam MCC [\hyperlink{ref-16}{16}] & \code{GSE227708} / 38340723 & Human CD8$^+$ TIL \& blood & Oncovirus TIL \& active blood (Tier 2) & MCPyV multimer$^+$ vs. unlabeled TIL or viral blood \\
-Oh Bladder [\hyperlink{ref-17}{17}] & \code{GSE149652} / 32497499 & Human sorted CD4$^+$ TIL & CD4 Treg control (Tier 4; 88.5\% CD4 dropout) & Author Treg vs. cytotoxic/CXCL13 effector CD4$^+$ \\
-Boland Colon [\hyperlink{ref-18}{18}] & \code{GSE125527} / 32948673 & Human CD8$^+$ TRM \& PBMC & Non-tumor TRM \& UC (Tier 4) & Colon TRM vs. matched blood; UC vs. healthy TRM \\
-10x Healthy Blood [\hyperlink{ref-19}{19}] & \code{10x-Donors-1-2} & Human resting CD8$^+$ PBMC & Resting blood (Tier 2; VDJdb holdout) & Flu/EBV/CMV memory vs. naive MART-1 dextramer$^+$ \\
-Minervina COVID [\hyperlink{ref-20}{20}] & \code{Zenodo:6232103} / 35383307 & Human CD8$^+$ PBMC & Acute vaccine recall (Tier 2; VDJdb holdout) & Post-dose-2 Day-7 vs. convalescent dextramer$^+$ \\
-Fischer COVID [\hyperlink{ref-21}{21}] & \code{GSE171037} / 34301934 & Human CD8$^+$/CD4$^+$ PBMC & 16 h paired restimulation (Tier 3) & 16 h Spike-stimulated vs. paired unstimulated well \\
-Ramaswamy MIS-C [\hyperlink{ref-22}{22}] & \code{GSE166489} / 33891889 & Human pediatric PBMC & Acute systemic blood (Tier 4) & Expanded TRBV11-2$^+$ MIS-C vs. non-TRBV11-2$^+$ clones \\
-Bhatt MC38 [\hyperlink{ref-23}{23}] & \code{GSE168944} / 34037681 & Mouse CD8$^+$ multi-organ & Murine solid TIL (Tier 4) & Tumor-exclusive ($\ge 5$ cells) vs. lymphoid-shared \\
-Kasmani NOD [\hyperlink{ref-24}{24}] & \code{GSE200608} / 35667687 & Mouse CD8$^+$ islet/spleen & Autoimmune non-tumor (Tier 2; VDJdb holdout) & Islet IGRP Tet$^+$ vs. spleen IGRP Tet$^+$ \& islet Tet$^-$ \\
-Khatun LCMV [\hyperlink{ref-25}{25}] & \code{GSE158896} / 33201171 & Mouse CD4$^+$ spleen & Acute viral CD4$^+$ (Tier 2) & GP66:I-A$^b$ Tet$^+$ Th1/Tfh state \& germline assembly \\
+Meng PDAC [\hyperlink{ref-11}{11}] & \code{GSE254250} / 37967201 & Human CD8$^+$ TIL & Solid TIL (Functional TCR) & Autologous TR ($n=94$) vs. tested NTR ($n=55$) \\
+Chiffelle Melanoma [\hyperlink{ref-12}{12}] & \code{GSE222448} / 39321802 & Human CD8$^+$ TIL & Solid TIL \& T0/T30 ACT (Functional TCR) & Autologous TR ($n=72$) vs. tested NTR ($n=94$) \\
+Caushi NSCLC [\hyperlink{ref-13}{13}] & \code{GSE176021} / 34290408 & Human CD8$^+$ TIL & Solid TIL (Functional TCR; MANAscore origin) & MANAFEST neoantigen ($n=18$) vs. viral ($n=13$) \\
+Veatch Melanoma [\hyperlink{ref-14}{14}] & \code{GSE198265} / 35413271 & Human CD4$^+$ TIL & Solid TIL (Functional TCR; 397-gene panel) & Cloned neoantigen CD4$^+$ vs. self/untested \& Tregs \\
+Eberhardt HNSCC [\hyperlink{ref-15}{15}] & \code{GSE180268} / 34471285 & Human PD-1$^+$ CD8$^+$ TIL & Oncovirus TIL (pMHC multimer) & HPV16 E2 Tet$^+$ ($n=56$) vs. unlabeled PD-1$^+$ ($n=710$) \\
+Pulliam MCC [\hyperlink{ref-16}{16}] & \code{GSE227708} / 38340723 & Human CD8$^+$ TIL \& blood & Oncovirus TIL \& active blood (pMHC multimer) & MCPyV multimer$^+$ vs. unlabeled TIL or viral blood \\
+Oh Bladder [\hyperlink{ref-17}{17}] & \code{GSE149652} / 32497499 & Human sorted CD4$^+$ TIL & CD4 Treg control (State / tissue; 88.5\% CD4 dropout) & Author Treg vs. cytotoxic/CXCL13 effector CD4$^+$ \\
+Boland Colon [\hyperlink{ref-18}{18}] & \code{GSE125527} / 32948673 & Human CD8$^+$ TRM \& PBMC & Non-tumor TRM \& UC (State / tissue) & Colon TRM vs. matched blood; UC vs. healthy TRM \\
+10x Healthy Blood [\hyperlink{ref-19}{19}] & \code{10x-Donors-1-2} & Human resting CD8$^+$ PBMC & Resting blood (pMHC multimer; VDJdb holdout) & Flu/EBV/CMV memory vs. naive MART-1 dextramer$^+$ \\
+Minervina COVID [\hyperlink{ref-20}{20}] & \code{Zenodo:6232103} / 35383307 & Human CD8$^+$ PBMC & Acute vaccine recall (pMHC multimer; VDJdb holdout) & Post-dose-2 Day-7 vs. convalescent dextramer$^+$ \\
+Fischer COVID [\hyperlink{ref-21}{21}] & \code{GSE171037} / 34301934 & Human CD8$^+$/CD4$^+$ PBMC & 16 h paired restimulation (Ex vivo restim.) & 16 h Spike-stimulated vs. paired unstimulated well \\
+Ramaswamy MIS-C [\hyperlink{ref-22}{22}] & \code{GSE166489} / 33891889 & Human pediatric PBMC & Acute systemic blood (State / tissue) & Expanded TRBV11-2$^+$ MIS-C vs. non-TRBV11-2$^+$ clones \\
+Bhatt MC38 [\hyperlink{ref-23}{23}] & \code{GSE168944} / 34037681 & Mouse CD8$^+$ multi-organ & Murine solid TIL (State / tissue) & Tumor-exclusive ($\ge 5$ cells) vs. lymphoid-shared \\
+Kasmani NOD [\hyperlink{ref-24}{24}] & \code{GSE200608} / 35667687 & Mouse CD8$^+$ islet/spleen & Autoimmune non-tumor (pMHC multimer; VDJdb holdout) & Islet IGRP Tet$^+$ vs. spleen IGRP Tet$^+$ \& islet Tet$^-$ \\
+Khatun LCMV [\hyperlink{ref-25}{25}] & \code{GSE158896} / 33201171 & Mouse CD4$^+$ spleen & Acute viral CD4$^+$ (pMHC multimer) & GP66:I-A$^b$ Tet$^+$ Th1/Tfh state \& germline assembly \\
 \bottomrule
 \end{tabularx}}
 \end{table}
 
 \begin{table}[tbp]
 \centering
-\caption{Complete specification of all 19 transcriptional scoring panels in \code{tcrsift.signature\_\allowbreak{}methods} (plus legacy PRISM, $-\text{Ppost}$, and clone size = 21 evaluated rules).}
+\caption{Complete specification of all 19 transcriptional scoring panels in \code{tcrsift.signature\_\allowbreak{}methods} (20 rows listing human and mouse \code{TumorReactive} separately). Figure 2 evaluates 18 transcriptional panels (omitting \code{Proliferation}, tested separately in 16 h restimulation) together with legacy PRISM, $-\text{Ppost}$, and clone size (21 rules total).}
 \label{tab:S2}
 \vspace{2pt}
 {\scriptsize
@@ -789,98 +802,98 @@ Khatun LCMV [\hyperlink{ref-25}{25}] & \code{GSE158896} / 33201171 & Mouse CD4$^
 
 \begin{figure}[!hbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/h2h_prioritize_auroc.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_prioritize_auroc.pdf}
 \caption{Head-to-head clone-level AUROC comparing TCRsift against \code{Scanpy} (\code{sc.tl.score\_\allowbreak{}genes}) and \code{pyucell} across solid-tumor and blood benchmark cohorts.}
 \label{fig:S1}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/h2h_prioritize_cd4_treg.pdf}
-\caption{Intratumoral FOXP3$^+$ Treg contamination in Veatch melanoma CD4$^+$ TILs: \code{--exclude-treg} cuts Treg picks to 0\% (vs. 23\% \code{Scanpy} and 41\% \code{pyucell}) while keeping 9/9 validated neoantigen-reactive clones.}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_prioritize_cd4_treg.pdf}
+\caption{Intratumoral Treg contamination across CD4$^+$ TIL shortlists in Veatch melanoma (left) and Oh bladder cancer (right). Enabling \code{--exclude-treg} cuts FOXP3$^+$ Treg picks to 0\% in Veatch melanoma (vs. 23\% \code{Scanpy} and 41\% \code{pyucell}) while keeping 9/9 validated neoantigen-reactive clones; residual picks in Oh bladder reflect author-annotated \code{CD4IL2RAHI} Tregs with partial \code{FOXP3} transcript dropout.}
 \label{fig:S2}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/h2h_db_matching_scirpy.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_db_matching_scirpy.pdf}
 \caption{Study-held-out VDJdb exact matching (parity with \code{scirpy}) and paired TCRdist ($r \le 48$) recall, precision, and wall-clock runtime (12.7$\times$ speedup vs. \code{tcrdist3}).}
 \label{fig:S3}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/h2h_multimer_counts.pdf}
-\caption{False-positive call reduction on sticky CMV \code{KLGGALQAK} and negative-control HIV Gag dextramers in 10x Healthy Donors using TCRsift clonal concordance vs. 10x per-cell thresholds and \code{muon} DSB.}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_multimer_counts.pdf}
+\caption{False-positive calls on sticky CMV \code{KLGGALQAK} and negative-control HIV Gag dextramers versus canonical Flu/EBV/CMV clones in 10x Healthy Donors across five callers: 10x per-cell threshold, CLR $z \ge 3$, \code{muon} DSB, 2-component GMM, and TCRsift clonal concordance.}
 \label{fig:S4}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/h2h_multimer_precision.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_multimer_precision.pdf}
 \caption{Independent study-held-out paired VDJdb cognate precision of multimer-called clones (109/109 = 100\% for TCRsift clonal concordance vs. 101/103 = 98.1\% for \code{muon} DSB).}
 \label{fig:S5}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/h2h_pgen_olga.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_pgen_olga.pdf}
 \caption{Cross-donor $\beta$-chain sharing AUROC and wall-clock runtime comparing TCRsift’s bundled k-mer \code{Ppost} against \code{OLGA} and \code{soNNia} across human ($n = 1{,}500$) and mouse ($n = 1{,}781$) test sets (400–1,300$\times$ faster at parity accuracy).}
 \label{fig:S6}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/h2h_assembly_stitchr.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_assembly_stitchr.pdf}
 \caption{Full-length in-frame TCR construct completion and donor V(D)J polymorphism preservation across intact human (Minervina), 5$'$-truncated human (Fischer), and murine (MC38 + Khatun) clones vs. \code{stitchr}/\code{thimble}.}
 \label{fig:S7}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/h2h_codon_opt_dnachisel.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_codon_opt_dnachisel.pdf}
 \caption{DNA synthesis-hazard clearance (restriction sites, homopolymers, repeats, GC bounds) and native donor codon retention (97.8\% vs. 46.2\%) comparing TCRsift focal optimization against \code{DNAChisel}.}
 \label{fig:S8}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/background_reference.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/background_reference.pdf}
 \caption{Simulated stratum illustrating size-matched empirical null distributions of random $n$-cell group means ($n = 2$ and $n = 20$) used by TCRsift’s mean evidence route.}
 \label{fig:S9}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/background_floor.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/background_floor.pdf}
 \caption{Size-specific 99th-percentile mean-route threshold across clone sizes $n$: a five-cell clone (Clone B) and twenty-cell clone (Clone C) with identical mean score (0.42) fall below and above their respective size-matched thresholds.}
 \label{fig:S10}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/subset_cells.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/subset_cells.pdf}
 \caption{Within-clone score distribution for a simulated heterogeneous 25-cell clone in which 10 cells exceed the stratum’s 90th percentile while the clone mean (0.22) lies below the mean-route threshold (0.30).}
 \label{fig:S11}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.37\textheight,keepaspectratio]{../figures/subset_probability.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/subset_probability.pdf}
 \caption{One-sided hypergeometric null distribution for the number of high-scoring cells drawn by chance in a 25-cell clone, rescuing heterogeneous clones missed by clone-mean averaging.}
 \label{fig:S12}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.90\textwidth,height=0.40\textheight,keepaspectratio]{../figures/benchmark_selection_reactive.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/benchmark_selection_reactive.pdf}
 \caption{Validated tumor-reactive (TR) clones recovered across synthesis budgets (25, 50, 100, and 200 slots) in Meng PDAC [11], comparing priority-tiered round-robin scheduling against flat 9-signature round-robin, single-panel \code{TumorReactive}, largest clones, and random abundant baselines.}
 \label{fig:S13}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.90\textwidth,height=0.40\textheight,keepaspectratio]{../figures/benchmark_selection_nonreactive.pdf}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/benchmark_selection_nonreactive.pdf}
 \caption{Tested non-reactive (NTR) clones admitted across the same Meng PDAC synthesis budgets [11], illustrating why priority-tiered scheduling avoids the bystander burden of clone-size ranking while preserving low false-positive rates across budgets.}
 \label{fig:S14}
 \end{figure}

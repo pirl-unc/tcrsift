@@ -117,88 +117,28 @@ L 284.085806 20.73
       <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="284.085806" y="241.86852" transform="rotate(-0 284.085806 241.86852)">100%</text>
      </g>
     </g>
-    <g id="xtick_6">
-     <g id="line2d_11">
-      <path d="M 333.202961 226.12452 
-L 333.202961 20.73 
-" clip-path="url(#p1ac2a78a4a)" style="fill: none; stroke: #eaecef; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_12">
-      <g>
-       <use xlink:href="#m3a85aa697d" x="333.202961" y="226.12452" style="fill: #161616; stroke: #161616; stroke-width: 0.75"/>
-      </g>
-     </g>
-     <g id="text_6">
-      <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="333.202961" y="241.86852" transform="rotate(-0 333.202961 241.86852)">125%</text>
-     </g>
-    </g>
-    <g id="xtick_7">
-     <g id="line2d_13">
-      <path d="M 382.320116 226.12452 
-L 382.320116 20.73 
-" clip-path="url(#p1ac2a78a4a)" style="fill: none; stroke: #eaecef; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_14">
-      <g>
-       <use xlink:href="#m3a85aa697d" x="382.320116" y="226.12452" style="fill: #161616; stroke: #161616; stroke-width: 0.75"/>
-      </g>
-     </g>
-     <g id="text_7">
-      <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="382.320116" y="241.86852" transform="rotate(-0 382.320116 241.86852)">150%</text>
-     </g>
-    </g>
-    <g id="xtick_8">
-     <g id="line2d_15">
-      <path d="M 431.43727 226.12452 
-L 431.43727 20.73 
-" clip-path="url(#p1ac2a78a4a)" style="fill: none; stroke: #eaecef; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_16">
-      <g>
-       <use xlink:href="#m3a85aa697d" x="431.43727" y="226.12452" style="fill: #161616; stroke: #161616; stroke-width: 0.75"/>
-      </g>
-     </g>
-     <g id="text_8">
-      <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="431.43727" y="241.86852" transform="rotate(-0 431.43727 241.86852)">175%</text>
-     </g>
-    </g>
-    <g id="xtick_9">
-     <g id="line2d_17">
-      <path d="M 480.554425 226.12452 
-L 480.554425 20.73 
-" clip-path="url(#p1ac2a78a4a)" style="fill: none; stroke: #eaecef; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_18">
-      <g>
-       <use xlink:href="#m3a85aa697d" x="480.554425" y="226.12452" style="fill: #161616; stroke: #161616; stroke-width: 0.75"/>
-      </g>
-     </g>
-     <g id="text_9">
-      <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="480.554425" y="241.86852" transform="rotate(-0 480.554425 241.86852)">200%</text>
-     </g>
-    </g>
-    <g id="text_10">
+    <g id="text_6">
      <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="288.997522" y="256.93602" transform="rotate(-0 288.997522 256.93602)">Fraction of donor VDJ codons preserved verbatim (46 Minervina constructs)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
-     <g id="line2d_19"/>
-     <g id="text_11">
+     <g id="line2d_11"/>
+     <g id="text_7">
       <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(29.415 49.410615)">TCRsift focal</text>
       <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(50.163594 60.744115)">(default)</text>
      </g>
     </g>
     <g id="ytick_2">
-     <g id="line2d_20"/>
-     <g id="text_12">
+     <g id="line2d_12"/>
+     <g id="text_8">
       <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(37.681484 122.34901)">TCRsift full</text>
       <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(54.7325 133.68251)">recode</text>
      </g>
     </g>
     <g id="ytick_3">
-     <g id="line2d_21"/>
-     <g id="text_13">
+     <g id="line2d_13"/>
+     <g id="text_9">
       <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(22.358281 195.287405)">DNAChisel 3.2</text>
       <text style="font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(5.76 206.620905)">(CAI + constraints)</text>
      </g>
@@ -230,19 +170,19 @@ z
    </g>
    <g id="patch_6">
     <path d="M 87.617188 226.12452 
-L 490.377856 226.12452 
+L 284.085806 226.12452 
 " style="fill: none; stroke: #222222; stroke-width: 0.75; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="text_14">
+   <g id="text_10">
     <text style="font-weight: 700; font-size: 7.8px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #2b5c8f" x="283.692869" y="53.445065" transform="rotate(-0 283.692869 53.445065)">97.8% donor codons | 46/46 RE-free | 46/46 repeat&lt;20bp | 1.21s</text>
    </g>
-   <g id="text_15">
+   <g id="text_11">
     <text style="font-size: 7.8px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="171.921872" y="126.30936" transform="rotate(-0 171.921872 126.30936)">40.9% donor codons | 46/46 RE-free | 46/46 repeat&lt;20bp | 1.71s</text>
    </g>
-   <g id="text_16">
+   <g id="text_12">
     <text style="font-size: 7.8px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="182.275768" y="199.247755" transform="rotate(-0 182.275768 199.247755)">46.2% donor codons | 46/46 RE-free | 46/46 repeat&lt;20bp | 2.23s</text>
    </g>
-   <g id="text_17">
+   <g id="text_13">
     <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #161616" x="87.617188" y="14.73" transform="rotate(-0 87.617188 14.73)">Synthesis codon optimization (5 enzymes + homopolymers + repeats + GC): TCRsift vs DNAChisel</text>
    </g>
   </g>

@@ -43,25 +43,25 @@ ANTIGEN_PALETTE: dict[str, tuple[str, str]] = {
 COHORT_SPECS: list[tuple[str, str, str, str]] = [
     # (csv_key, x_tick_label, antigen_class_key, short_ribbon_code)
     # 0..3: Chronic solid-tumor TILs (antigen-validated)
-    ("Meng PDAC",                "Meng\nPDAC TIL\nReact. vs Neg",       "tumor",    "Tumor"),
-    ("Chiffelle Melanoma",       "Chiffelle\nMelanoma\nReact. vs Neg",   "tumor",    "Tumor"),
-    ("Caushi Lung",              "Caushi\nNSCLC TIL\nMANA vs Vir",       "tumor",    "NeoAg"),
-    ("Veatch CD4 TIL",           "Veatch\nMel. CD4\nNeo vs Unl",         "tumor",    "NeoAg"),
+    ("Meng PDAC",                "Meng\nPDAC TIL\nTR vs. NTR",           "tumor",    "Tumor"),
+    ("Chiffelle Melanoma",       "Chiffelle\nMelanoma\nTR vs. NTR",       "tumor",    "Tumor"),
+    ("Caushi Lung",              "Caushi\nNSCLC TIL\nMANA vs. Vir",       "tumor",    "NeoAg"),
+    ("Veatch CD4 TIL",           "Veatch\nMel. CD4\nNeo vs. Unl",         "tumor",    "NeoAg"),
     # 4..7: Chronic non-tumor tissue / TRM & autoimmunity
     ("Boland Colon TRM/Blood",   "Boland\nColon TRM\nvs. Blood",         "state",    "TRM"),
     ("Boland UC vs Healthy TRM", "Boland\nUlc. Colitis\nvs. Healthy",    "self",     "Colitis"),
-    ("Caushi Normal/LN",         "Caushi\nNorm./LN\nMANA vs Vir",        "tumor",    "NeoAg"),
+    ("Caushi Normal/LN",         "Caushi\nNorm./LN\nMANA vs. Vir",       "tumor",    "NeoAg"),
     ("Kasmani Islet/Spl.",       "Kasmani\nMouse Islet\nvs. Spleen",     "self",     "Self"),
     # 8..11: Active blood (cancer blood, vaccine recall, acute infection) & 16h stim
-    ("Pulliam MCC Blood",        "Pulliam\nMCC Blood\nMCPyV vs Vir",     "oncovir",  "Oncovirus"),
+    ("Pulliam MCC Blood",        "Pulliam\nMCC Blood\nMCPyV vs. Vir",    "oncovir",  "Oncovirus"),
     ("Minervina Vax Recall",     "Minervina\nVax Recall\nvs. Conval.",   "pathogen", "Vaccine"),
     ("Ramaswamy MIS-C Blood",    "Ramaswamy\nAcute MIS-C\nvs. Healthy",  "pathogen", "Viral"),
     ("Fischer 16h Stim",         "Fischer\n16h Spike\nvs. Unstim",       "pathogen", "Viral"),
     # 12: Steady-state healthy resting blood (memory vs. naive baseline)
     ("10x Blood Mem/MART1*",     "10x Blood\nViral Mem.\nvs. MART-1",    "pathogen", "Viral"),
     # 13..14: Oncovirus TILs (PD-1+ pre-sorted / unlabeled TIL background)
-    ("Eberhardt HPV+ HN",        "Eberhardt\nHPV+ PD-1+\nTet+ vs Unl",   "oncovir",  "Oncovirus"),
-    ("Pulliam MCC",              "Pulliam\nMCC TIL\nMCPyV vs Unl",       "oncovir",  "Oncovirus"),
+    ("Eberhardt HPV+ HN",        "Eberhardt\nHPV+ PD-1+\nTet+ vs. Unl",  "oncovir",  "Oncovirus"),
+    ("Pulliam MCC",              "Pulliam\nMCC TIL\nMCPyV vs. Unl",      "oncovir",  "Oncovirus"),
     # 15: Intratumoral Treg (Treg vs. CD4 effector; flipped so red = fires on Treg)
     ("Oh CD4 vs Treg",           "Oh Bladder\nCD4 TIL\nTreg vs. Eff.",   "state",    "Treg"),
 ]
@@ -140,7 +140,7 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
     })
 
     # Wide aspect ratio maximizing horizontal heatmap area (horizontal colorbar below)
-    fig, ax = plt.subplots(figsize=(15.0, 10.6), constrained_layout=False)
+    fig, ax = plt.subplots(figsize=(15.2, 11.2), constrained_layout=False)
     fig.subplots_adjust(left=0.165, right=0.915, top=0.84, bottom=0.11)
     cmap = plt.get_cmap("RdBu_r").copy()
     cmap.set_bad(color="#ECEFF1")
@@ -166,8 +166,8 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
     # Custom two-tier left row labels: bold signature name on top, compact wrapped details below
     for i, (r_name, r_det) in enumerate(zip(row_names, row_details)):
         is_multiline_det = "\n" in r_det
-        y_name = i - (0.24 if is_multiline_det else 0.14)
-        y_det = i + (0.18 if is_multiline_det else 0.21)
+        y_name = i - (0.23 if is_multiline_det else 0.14)
+        y_det = i + (0.16 if is_multiline_det else 0.19)
         ax.text(
             -0.60, y_name, r_name,
             ha="right", va="center", fontsize=8.4, fontweight="bold",
@@ -175,8 +175,8 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
         )
         ax.text(
             -0.60, y_det, r_det,
-            ha="right", va="center", fontsize=6.1 if is_multiline_det else 6.5,
-            color="#5A646E", clip_on=False, linespacing=1.10,
+            ha="right", va="center", fontsize=6.0 if is_multiline_det else 6.4,
+            color="#5A646E", clip_on=False, linespacing=1.06,
         )
 
     # Fine cell grid
@@ -272,7 +272,7 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
 
     ax.text(
         7.5, -3.72,
-        "21 scoring rules across 16 public cohorts (5 functional axes × 6 biological regimes)",
+        "21 scoring rules across 16 public single-cell contrasts",
         ha="center", va="bottom", fontsize=11.6, fontweight="bold",
         color=MPL_NAVY, clip_on=False,
     )

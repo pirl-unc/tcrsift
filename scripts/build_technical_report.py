@@ -7,7 +7,7 @@ and builds:
 - ``docs/assets/technical-report/tcrsift-technical-report.pdf``
 - ``docs/assets/technical-report/tcrsift-technical-report.docx``
 
-This script never touches the frozen bioRxiv preprint snapshot in ``preprint/``;
+This script never touches the frozen preprint snapshot in ``preprint/``;
 rebuild the preprint independently via ``python preprint/build_preprint.py``.
 """
 

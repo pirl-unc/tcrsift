@@ -25,8 +25,6 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import yaml
-
 PREPRINT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PREPRINT_DIR.parent
 DOCS_DIR = REPO_ROOT / "docs"
@@ -233,8 +231,9 @@ def render_table_tex(
     twocolumn: bool = False,
 ) -> str:
     env = "table*" if twocolumn else "table"
+    pos_opt = "[!hbp]" if tab_id == "S1" else "[tbp]"
     colspec, fsize = table_colspec(rows)
-    out = [rf"\begin{{{env}}}[tbp]", r"\centering"]
+    out = [rf"\begin{{{env}}}{pos_opt}", r"\centering"]
     if caption:
         out.append(rf"\caption{{{md_inline_to_tex(caption, link_refs=False)}}}")
         if tab_id:
@@ -281,8 +280,8 @@ def render_single_figure_tex(
         )
     elif "public_datasets_ground_truth" in pdf_rel:
         dims = r"width=0.99\textwidth,height=0.58\textheight,keepaspectratio"
-    elif any(k in pdf_rel for k in ("background_", "subset_", "round_robin", "h2h_")):
-        dims = r"width=0.88\textwidth,height=0.37\textheight,keepaspectratio"
+    elif any(k in pdf_rel for k in ("background_", "subset_", "round_robin", "h2h_", "benchmark_selection_")):
+        dims = r"width=0.88\textwidth,height=0.34\textheight,keepaspectratio"
     else:
         dims = r"width=0.90\textwidth,height=0.40\textheight,keepaspectratio"
     return "\n".join(
@@ -295,63 +294,6 @@ def render_single_figure_tex(
             rf"\end{{{env}}}",
         ]
     )
-
-
-def _panel_box(pdf_rel: str, label: str, width_spec: str, max_h: str) -> str:
-    header = (
-        rf"\noindent\textbf{{\textsf{{\small {label}}}}}\par\vspace{{1pt}}"
-        if label
-        else ""
-    )
-    return "\n".join(
-        [
-            rf"\begin{{minipage}}[t]{{{width_spec}}}",
-            header,
-            rf"\centering\includegraphics[width=\linewidth,height={max_h},keepaspectratio]{{../{pdf_rel}}}",
-            r"\end{minipage}",
-        ]
-    )
-
-
-def render_multipanel_figure_tex(spec: dict, *, twocolumn: bool = False, here_first: bool = False) -> str:
-    env = "figure*" if twocolumn else "figure"
-    pos_opt = "[!hbp]" if here_first else "[tbp]"
-    fig_id = str(spec["id"])
-    layout = spec["layout"]
-    panels = spec["panels"]
-    caption = spec["caption"]
-
-    body: list[str] = [rf"\begin{{{env}}}{pos_opt}", r"\centering"]
-    if layout == "methods5":
-        # 2x2 grid (A,B; C,D) + centered bottom panel E
-        body.append(_panel_box(panels[0]["file"], panels[0]["label"], r"0.485\textwidth", r"0.23\textheight"))
-        body.append(r"\hfill")
-        body.append(_panel_box(panels[1]["file"], panels[1]["label"], r"0.485\textwidth", r"0.23\textheight"))
-        body.append(r"\par\vspace{6pt}")
-        body.append(_panel_box(panels[2]["file"], panels[2]["label"], r"0.485\textwidth", r"0.23\textheight"))
-        body.append(r"\hfill")
-        body.append(_panel_box(panels[3]["file"], panels[3]["label"], r"0.485\textwidth", r"0.23\textheight"))
-        body.append(r"\par\vspace{6pt}")
-        body.append(_panel_box(panels[4]["file"], panels[4]["label"], r"0.68\textwidth", r"0.22\textheight"))
-    elif layout == "row2":
-        body.append(_panel_box(panels[0]["file"], panels[0]["label"], r"0.485\textwidth", r"0.34\textheight"))
-        body.append(r"\hfill")
-        body.append(_panel_box(panels[1]["file"], panels[1]["label"], r"0.485\textwidth", r"0.34\textheight"))
-    elif layout == "top1_bot2":
-        body.append(_panel_box(panels[0]["file"], panels[0]["label"], r"0.74\textwidth", r"0.31\textheight"))
-        body.append(r"\par\vspace{8pt}")
-        body.append(_panel_box(panels[1]["file"], panels[1]["label"], r"0.485\textwidth", r"0.29\textheight"))
-        body.append(r"\hfill")
-        body.append(_panel_box(panels[2]["file"], panels[2]["label"], r"0.485\textwidth", r"0.29\textheight"))
-    elif layout == "single":
-        body.append(_panel_box(panels[0]["file"], panels[0].get("label", ""), r"0.76\textwidth", r"0.38\textheight"))
-    else:
-        raise ValueError(f"Unknown figure layout: {layout}")
-
-    body.append(rf"\caption{{{md_inline_to_tex(caption, link_refs=False)}}}")
-    body.append(rf"\label{{fig:{fig_id}}}")
-    body.append(rf"\end{{{env}}}")
-    return "\n".join(body)
 
 
 def md_body_to_tex(
@@ -412,20 +354,6 @@ def md_body_to_tex(
                 i += 1
             continue
 
-        # Multi-panel :::figure ... ::: block
-        if line == ":::figure":
-            close_itemize()
-            i += 1
-            yaml_lines: list[str] = []
-            while i < len(lines) and lines[i].strip() != ":::":
-                yaml_lines.append(lines[i])
-                i += 1
-            i += 1  # consume closing :::
-            spec = yaml.safe_load("\n".join(yaml_lines))
-            here_first = str(spec.get("id", "")) == "S1"
-            out.append(render_multipanel_figure_tex(spec, twocolumn=twocolumn, here_first=here_first))
-            continue
-
         # Major section heading (## ...)
         if line.startswith("## "):
             close_itemize()
@@ -444,7 +372,11 @@ def md_body_to_tex(
                 kicker_text = lines[i].strip()[1:-1]
                 i += 1
             if heading_text in {"Supplementary Tables", "Supplementary Figures"}:
+                if is_supplement and heading_text == "Supplementary Tables":
+                    out.append(r"\endgroup")
                 out.append(r"\clearpage")
+            if is_supplement and heading_text == "Supplementary Methods":
+                out.append(r"\begingroup\setstretch{1.05}\setlength{\parskip}{3.2pt}")
             if kicker_text:
                 out.append(rf"\sectionkicker{{{escape_tex(kicker_text.upper())}}}")
             out.append(rf"\section*{{{md_inline_to_tex(heading_text, link_refs=False)}}}")
@@ -486,7 +418,7 @@ def md_body_to_tex(
         # Bullet item ("- ...")
         if line.startswith("- "):
             if not in_itemize:
-                out.append(r"\begin{itemize}[leftmargin=1.4em, itemsep=3pt, topsep=4pt]")
+                out.append(r"\begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt, parsep=1pt]")
                 in_itemize = True
             out.append(r"\item " + md_inline_to_tex(line[2:].strip()))
             i += 1
@@ -686,9 +618,18 @@ def build_latex_document(
 \color{{ink}}
 \setstretch{{1.14}}
 \setlength{{\parindent}}{{0pt}}
-\setlength{{\parskip}}{{5.2pt}}
+\setlength{{\parskip}}{{5.0pt}}
 \setlength{{\columnsep}}{{18pt}}
 \emergencystretch=1.5em
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\AtBeginDocument{{%
+  \setlength{{\abovedisplayskip}}{{5pt plus 2pt minus 2pt}}%
+  \setlength{{\belowdisplayskip}}{{5pt plus 2pt minus 2pt}}%
+  \setlength{{\abovedisplayshortskip}}{{3pt plus 1pt minus 1pt}}%
+  \setlength{{\belowdisplayshortskip}}{{3pt plus 1pt minus 1pt}}%
+}}
 
 % Inline code styling
 \newcommand{{\code}}[1]{{\texttt{{\color{{codeink}}#1}}}}
