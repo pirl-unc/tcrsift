@@ -16,6 +16,7 @@ Computes and writes JSON + CSV summaries to ``benchmarks/head_to_head/results/``
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 import tracemalloc
@@ -33,7 +34,9 @@ REPO_ROOT = HERE.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-CACHE_ROOT = Path("/Users/iskander/Library/Caches/tcrsift_benchmarks")
+CACHE_ROOT = Path(
+    os.environ.get("TCRSIFT_BENCH_CACHE", Path.home() / "Library" / "Caches" / "tcrsift_benchmarks")
+)
 RAW = CACHE_ROOT / "raw"
 RUNS = CACHE_ROOT / "runs"
 OUT_DIR = HERE / "results"
@@ -385,9 +388,15 @@ def run_ablations_and_fixed_k() -> dict:
             m = signature_pass_mask(cs, s, evidence=evidence)
             for d, c in zip(cs.loc[m, "donor"], cs.loc[m, "CDR3ab"]):
                 pass_keys.add((str(d), str(c)))
+        not_excluded = (
+            ch_tab["excluded_reason"].fillna("").astype(str).eq("")
+            if "excluded_reason" in ch_tab.columns
+            else pd.Series(True, index=ch_tab.index)
+        )
         cc["eligible_for_review"] = (
             cc["cell_count"].ge(2)
             & cc["max_frequency"].ge(0.001)
+            & not_excluded.to_numpy(dtype=bool)
             & pd.Series([(str(d), str(c)) in pass_keys for d, c in zip(cc["donor"], cc["CDR3ab"])])
         )
         if pooled_no_rr:

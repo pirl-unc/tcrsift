@@ -37,7 +37,7 @@ OUT_SUPP_PDF = PREPRINT_DIR / "tcrsift-preprint-supplement.pdf"
 OUT_COMBINED_PDF = PREPRINT_DIR / "tcrsift-preprint-combined.pdf"
 
 SUPPLEMENT_MARKER = "<!-- PART: SUPPLEMENT -->"
-TAG = "v3.46.1"
+TAG = "v3.46.2"
 TITLE_TEXT = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
 SUBTITLE_TEXT = "Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts"
 AUTHORS_TEXT = "Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent"
@@ -197,7 +197,7 @@ def table_colspec(rows: list[list[str]]) -> tuple[str, str]:
     if ncols == 4 and h0 == "Cohort":
         return r">{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}X r r", r"\small"
     if ncols == 4 and h0 == "Study and shortlist budget":
-        return r">{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth}", r"\small"
+        return r">{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.19\linewidth} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.17\linewidth}", r"\small"
     if ncols == 3 and h0 == "Experimental regime":
         return r">{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.29\linewidth} >{\raggedright\arraybackslash}X", r"\footnotesize"
     if ncols == 2 and h0 == "Measurement":

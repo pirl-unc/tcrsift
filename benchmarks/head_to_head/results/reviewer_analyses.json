@@ -71,39 +71,39 @@
       },
       "no_tiered_backfill_flat": {
         "k": 197,
-        "tp": 24,
+        "tp": 22,
         "fp": 18,
-        "precision": 0.5714
+        "precision": 0.55
       },
       "no_subset_route_mean_only": {
-        "k": 187,
-        "tp": 22,
+        "k": 186,
+        "tp": 21,
         "fp": 10,
-        "precision": 0.6875
+        "precision": 0.6774
       },
       "no_empirical_null_rank_only": {
         "k": 197,
-        "tp": 15,
+        "tp": 14,
         "fp": 11,
-        "precision": 0.5769
+        "precision": 0.56
       },
       "no_chain_exclusivity": {
         "k": 197,
-        "tp": 30,
+        "tp": 28,
         "fp": 13,
-        "precision": 0.6977
+        "precision": 0.6829
       },
       "no_donor_round_robin_pooled": {
         "k": 197,
-        "tp": 30,
+        "tp": 28,
         "fp": 13,
-        "precision": 0.6977
+        "precision": 0.6829
       },
       "tier1_only_single_TumorReactive": {
-        "k": 64,
-        "tp": 12,
+        "k": 63,
+        "tp": 11,
         "fp": 7,
-        "precision": 0.6316
+        "precision": 0.6111
       },
       "scanpy_NeoTCR8_pooled": {
         "k": 197,
@@ -268,9 +268,9 @@
       "50": {
         "tcrsift": {
           "k": 50,
-          "tp": 8,
+          "tp": 7,
           "fp": 7,
-          "precision": 0.5333
+          "precision": 0.5
         },
         "scanpy_NeoTCR8": {
           "k": 50,
@@ -294,9 +294,9 @@
       "100": {
         "tcrsift": {
           "k": 100,
-          "tp": 16,
+          "tp": 14,
           "fp": 11,
-          "precision": 0.5926
+          "precision": 0.56
         },
         "scanpy_NeoTCR8": {
           "k": 100,
@@ -320,9 +320,9 @@
       "197": {
         "tcrsift": {
           "k": 197,
-          "tp": 30,
+          "tp": 28,
           "fp": 13,
-          "precision": 0.6977
+          "precision": 0.6829
         },
         "scanpy_NeoTCR8": {
           "k": 197,

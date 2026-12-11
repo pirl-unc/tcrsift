@@ -214,12 +214,14 @@ PRF1 recur across the state panels, the nine lists are correlated views rather
 than independent votes. Exact gene lists and scoring formulas are in the
 [signature reference](api/signatures.md).
 
-The figure below shows TumorReactive across all five cohorts (it is independent
-of every dataset and leads in both cohorts with tested negatives). Hollow
-points denote cohorts without tested negatives, where positives are compared
-against unlabeled clones.
+The figure below pairs TumorReactive (blue circles) against clone size (slate
+squares) across all five cohorts (`TumorReactive` is independent of every
+dataset and leads in every cohort with defined negative controls, while
+inverting against clone size in unlabeled backgrounds). Hollow points denote
+cohorts without tested negatives, where positives are compared against unlabeled
+clones.
 
-![TumorReactive AUROC by dataset](assets/figures/benchmark_auroc_by_dataset.svg)
+![Paired TumorReactive vs clone-size AUROC by dataset](assets/figures/benchmark_auroc_by_dataset.svg)
 
 The next three figures compare all nine signatures (plus clone size) in the
 three cohorts that have negative labels. In the lung plot, the circular
