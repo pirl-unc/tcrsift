@@ -1,8 +1,8 @@
-# TCRsift Preprint Draft — Work in Progress (`v3.46.0`)
+# TCRsift Preprint Draft — Work in Progress (`v3.46.1`)
 
 > **Work in Progress (WIP):** This directory contains an active draft preprint manuscript under preparation and **not yet submitted** for peer review or posted to a preprint server.
 
-This directory is a **self-contained, XeLaTeX-compiled preprint draft** of **TCRsift** (`v3.46.0`). It is strictly public-data-only (15 harmonized public cohorts + 9 head-to-head external tools; zero Appendices, zero H37/MART-1 data) and is **completely decoupled** from the living Technical Report in [`docs/technical-report.md`](../docs/technical-report.md).
+This directory is a **self-contained, XeLaTeX-compiled preprint draft** of **TCRsift** (`v3.46.1`). It is strictly public-data-only (15 harmonized public cohorts + 9 head-to-head external tools; zero Appendices, zero H37/MART-1 data) and is **completely decoupled** from the living Technical Report in [`docs/technical-report.md`](../docs/technical-report.md).
 
 ## Output Files
 
@@ -37,7 +37,7 @@ Rebuilding the living Technical Report (`python scripts/build_technical_report.p
   3. **Benjamin G. Vincent** — Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA
 - **Funding:** Jaime Leandro Foundation
 - **License (recommended):** CC-BY 4.0
-- **Data Availability:** All 15 human and mouse datasets are publicly available via NCBI GEO, Zenodo, and 10x Genomics (Supplementary Table S1). Code is open-source under Apache-2.0 at `https://github.com/pirl-unc/tcrsift` (`v3.46.0`).
+- **Data Availability:** All 15 human and mouse datasets are publicly available via NCBI GEO, Zenodo, and 10x Genomics (Supplementary Table S1). Code is open-source under Apache-2.0 at `https://github.com/pirl-unc/tcrsift` (`v3.46.1`).
 - **Human Subjects / Ethics:** Secondary analysis of publicly available, de-identified datasets only.
 
 ## Pre-Upload Checklist

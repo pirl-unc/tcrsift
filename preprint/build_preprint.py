@@ -37,7 +37,7 @@ OUT_SUPP_PDF = PREPRINT_DIR / "tcrsift-preprint-supplement.pdf"
 OUT_COMBINED_PDF = PREPRINT_DIR / "tcrsift-preprint-combined.pdf"
 
 SUPPLEMENT_MARKER = "<!-- PART: SUPPLEMENT -->"
-TAG = "v3.46.0"
+TAG = "v3.46.1"
 TITLE_TEXT = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
 SUBTITLE_TEXT = "Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts"
 AUTHORS_TEXT = "Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent"
