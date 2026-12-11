@@ -153,10 +153,12 @@ def plot_set_overlap(
 
     upset_fig = None
     try:
+        import builtins
         import warnings
 
-        import upsetplot
         from pandas.errors import PerformanceWarning
+
+        upsetplot = builtins.__import__("upsetplot")
 
         # upsetplot ≤0.9 uses deprecated pandas idioms internally (chained
         # ``fillna(..., inplace=True)``, object-dtype downcasting, fragmenting
@@ -201,7 +203,7 @@ def plot_set_overlap(
     # Labels are already prettified+ordered above; just space the ∩ for reading.
     labels = [s.replace("+", " ∩ ") for s in table["sets"].values]
     fig, ax = plt.subplots(figsize=(max(7, 0.4 * len(table) + 3), 5))
-    ax.bar(range(len(table)), table["n_clones"].values, color="#4c72b0")
+    ax.bar(range(len(table)), table["n_clones"].to_numpy(), color="#4c72b0")
     ax.set_xticks(range(len(table)))
     ax.set_xticklabels(labels, rotation=60, ha="right", fontsize=8)
     ax.set_ylabel("clones")
@@ -386,7 +388,7 @@ def plot_freq_prism_scatter(
         # stronger candidate, so the selected prism/both points cluster in one
         # corner. invert_yaxis() is idempotent per-axis (one call each).
         ax.invert_yaxis()
-        ax.set_title(pretty_method(condition))
+        ax.set_title(pretty_method(str(condition)))
     for ax in flat_axes[len(conditions):]:
         ax.set_visible(False)
     handles = [
@@ -524,7 +526,7 @@ def plot_cross_donor_venn(
             for r, (col, label) in enumerate(keys):
                 for c, (a, b) in enumerate(pairs):
                     matplotlib_venn.venn2(
-                        [sets_by_key[col][a], sets_by_key[col][b]],
+                        (sets_by_key[col][a], sets_by_key[col][b]),
                         set_labels=(a, b), ax=axes[r][c],
                     )
                     axes[r][c].set_title(f"{label}: {a} vs {b}", fontsize=11)
@@ -660,7 +662,7 @@ def _render_frequency_heatmap_page(
     if annotations is not None:
         cats = annotations.reindex(data.index)
         colors = _category_color_strip(cats)
-        seen: dict[str, str] = {}
+        seen: dict[str, str | tuple[float, float, float, float]] = {}
         for v, c in zip(cats.fillna("none").astype(str), colors):
             seen.setdefault(v, c)
         if set(seen) - {"none"}:
@@ -691,7 +693,7 @@ def _render_frequency_heatmap_page(
     fig = plt.figure(figsize=(fig_w, fig_h))
 
     def _ax(x, y, w, h):
-        return fig.add_axes([x / fig_w, y / fig_h, w / fig_w, h / fig_h])
+        return fig.add_axes((x / fig_w, y / fig_h, w / fig_w, h / fig_h))
 
     cbar_ax = _ax(left, y0, _FREQ_CBAR_W, heat_h)
     hx = left + _FREQ_CBAR_W + gap
@@ -841,7 +843,7 @@ def plot_leader_summary(
         # Row 0: top-N distinct leaders by count.
         vc = s.value_counts().head(top_n)
         ax = axes[0][j]
-        ax.barh(range(len(vc)), vc.values, color="#4c78a8")
+        ax.barh(range(len(vc)), vc.to_numpy(), color="#4c78a8")
         ax.set_yticks(range(len(vc)))
         ax.set_yticklabels(
             [f"{x[:18]}{'…' if len(x) > 18 else ''} (len {len(x)})" for x in vc.index],
@@ -917,17 +919,17 @@ def plot_method_recovery(
         offsets = (i - (n_donors - 1) / 2) * width
         ax.bar(
             x + offsets,
-            sub["fraction"].fillna(0).values,
+            sub["fraction"].fillna(0).to_numpy(dtype=float),
             width,
             label=str(donor),
             color=palette[i % len(palette)],
         )
         # Annotate "recovered/total" above each bar.
-        for j, (_, row) in enumerate(sub.iterrows()):
+        for j, row in enumerate(sub.to_dict(orient="records")):
             if pd.isna(row.get("total")) or pd.isna(row.get("recovered")):
                 continue
             frac = row.get("fraction")
-            y_pos = (0.0 if pd.isna(frac) else float(frac)) + 0.02
+            y_pos = (0.0 if frac is None or pd.isna(frac) else float(frac)) + 0.02
             ax.text(
                 x[j] + offsets,
                 y_pos,

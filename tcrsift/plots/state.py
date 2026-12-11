@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 import math
 from pathlib import Path
+from typing import Any
 
 import anndata as ad
 import matplotlib.pyplot as plt
@@ -144,7 +145,7 @@ DB_CATEGORY_PALETTE: dict[str | None, str] = {
 
 def _category_color_strip(
     series: pd.Series, palette: dict[str | None, str] | None = None
-) -> list[str]:
+) -> list[str | tuple[float, float, float, float]]:
     """Map each value in ``series`` to a color, honouring the shared
     category palette where possible, otherwise hashing the value to a
     matplotlib tab20 slot."""
@@ -217,9 +218,13 @@ def _per_cell_signature(adata: ad.AnnData, gene_ids: list[str]) -> np.ndarray:
             idx.append(int(matches[0]))
     if not idx:
         return np.zeros(adata.n_obs)
-    X = adata.X[:, idx]
-    if hasattr(X, "toarray"):
-        X = X.toarray()
+    X_src: Any = adata.X
+    if X_src is None:
+        return np.zeros(adata.n_obs)
+    X = X_src[:, idx]
+    toarray = getattr(X, "toarray", None)
+    if callable(toarray):
+        X = toarray()
     X = np.asarray(X, dtype=float)
     if X.ndim == 1:
         X = X[:, None]

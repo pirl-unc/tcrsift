@@ -101,6 +101,7 @@ def _load_til_from_h5ad(path: Path, sample_name: str) -> pd.DataFrame:
 
     adata = ad.read_h5ad(path)
     rehydrate_obs(adata)
+    assert isinstance(adata.obs, pd.DataFrame)
     df = adata.obs.copy()
 
     # Ensure sample column
@@ -293,8 +294,10 @@ def summarize_til_clonotypes(
         )
 
     # Normalize til_data to dict format
+    til_dict: dict[str, pd.DataFrame]
     if isinstance(til_data, ad.AnnData):
         rehydrate_obs(til_data)
+        assert isinstance(til_data.obs, pd.DataFrame)
         til_dict = {"TIL": til_data.obs.copy()}
     elif isinstance(til_data, pd.DataFrame):
         til_dict = {"TIL": til_data.copy()}
@@ -303,23 +306,22 @@ def summarize_til_clonotypes(
     else:
         raise TypeError(f"til_data must be AnnData, DataFrame, or dict, got {type(til_data)}")
 
-    sample_stats = {}
+    sample_stats: dict[str, tuple[dict[str, int], int]] = {}
     for sample_name, df in til_dict.items():
         clone_key, valid_mask = _build_til_cdr3_key(df, match_by)
-        clone_counts = clone_key[valid_mask].value_counts().to_dict()
+        clone_counts: dict[str, int] = {
+            str(k): int(v) for k, v in clone_key[valid_mask].value_counts().items()
+        }
         total_cells = int(valid_mask.sum())
 
-        sample_stats[sample_name] = {
-            "clone_counts": clone_counts,
-            "total_cells": total_cells,
-        }
+        sample_stats[sample_name] = (clone_counts, total_cells)
 
-    total_til_cells = sum(stats["total_cells"] for stats in sample_stats.values())
+    total_til_cells = sum(total_cells for _, total_cells in sample_stats.values())
     all_clones = sorted(
         {
             clone
-            for stats in sample_stats.values()
-            for clone in stats["clone_counts"].keys()
+            for clone_counts, _ in sample_stats.values()
+            for clone in clone_counts.keys()
             if clone not in {"", "_"}
         }
     )
@@ -342,11 +344,11 @@ def summarize_til_clonotypes(
 
         sample_hits = []
         total_count = 0
-        for sample_name, stats in sample_stats.items():
-            count = int(stats["clone_counts"].get(clone, 0))
+        for sample_name, (clone_counts, sample_total_cells) in sample_stats.items():
+            count = int(clone_counts.get(clone, 0))
             row[f"til_cell_count.{sample_name}"] = count
             row[f"til_frequency.{sample_name}"] = safe_divide(
-                count, stats["total_cells"], default=0.0
+                count, sample_total_cells, default=0.0
             )
             if count > 0:
                 sample_hits.append(sample_name)
@@ -422,7 +424,8 @@ def match_til(
     # Normalize til_data to dict format
     if isinstance(til_data, ad.AnnData):
         rehydrate_obs(til_data)
-        til_dict = {"TIL": til_data.obs.copy()}
+        assert isinstance(til_data.obs, pd.DataFrame)
+        til_dict: dict[str, pd.DataFrame] = {"TIL": til_data.obs.copy()}
     elif isinstance(til_data, pd.DataFrame):
         til_dict = {"TIL": til_data.copy()}
     elif isinstance(til_data, dict):
@@ -455,20 +458,19 @@ def match_til(
         )
 
     # Process each TIL sample
-    sample_stats = {}
+    sample_stats: dict[str, tuple[dict[str, int], int]] = {}
     for sample_name, til_df in til_dict.items():
         clone_key, valid_cdr3_mask = _build_til_cdr3_key(til_df, match_by)
         til_df["CDR3ab"] = clone_key
-        clone_counts = clone_key[valid_cdr3_mask].value_counts().to_dict()
+        clone_counts: dict[str, int] = {
+            str(k): int(v) for k, v in clone_key[valid_cdr3_mask].value_counts().items()
+        }
         total_til = int(valid_cdr3_mask.sum())
 
-        sample_stats[sample_name] = {
-            "clone_counts": clone_counts,
-            "total_til": total_til,
-        }
+        sample_stats[sample_name] = (clone_counts, total_til)
 
     # Total TIL cells across all samples (for combined frequency)
-    total_til_all = sum(s["total_til"] for s in sample_stats.values())
+    total_til_all = sum(total_til for _, total_til in sample_stats.values())
 
     n_rows = len(df)
     til_match_arr = np.zeros(n_rows, dtype=bool)
@@ -500,9 +502,9 @@ def match_til(
 
         # Accumulate across all TIL samples BEFORE applying min_til_cells so a
         # clone split across multiple TIL samples/slices isn't falsely dropped (#448).
-        for sample_name, stats in sample_stats.items():
-            if cdr3ab in stats["clone_counts"]:
-                count = stats["clone_counts"][cdr3ab]
+        for sample_name, (clone_counts, sample_total_til) in sample_stats.items():
+            if cdr3ab in clone_counts:
+                count = clone_counts[cdr3ab]
                 if count > 0:
                     matching_samples.append(sample_name)
                     total_count += count
@@ -510,7 +512,7 @@ def match_til(
                         (
                             sample_name,
                             count,
-                            safe_divide(count, stats["total_til"], default=0.0),
+                            safe_divide(count, sample_total_til, default=0.0),
                         )
                     )
 
@@ -561,7 +563,8 @@ def match_til(
             bucket = donor_clone_counts.setdefault(str(donor), {})
             for clone, n in counts.items():
                 if n > 0:
-                    bucket[clone] = bucket.get(clone, 0) + int(n)
+                    clone_key_s = str(clone)
+                    bucket[clone_key_s] = bucket.get(clone_key_s, 0) + int(n)
 
     if donor_clone_counts:
         # Filter per-donor totals against min_til_cells AFTER summing across samples (#448)
@@ -698,6 +701,7 @@ def identify_til_specific_clones(
         TIL-specific clones
     """
     rehydrate_obs(til_data)
+    assert isinstance(til_data.obs, pd.DataFrame)
     til_df = til_data.obs.copy()
 
     # Build clone identifier (excluding incomplete / single-chain rows)

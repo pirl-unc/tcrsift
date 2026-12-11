@@ -567,7 +567,7 @@ def _resolve_symbol_series(
         s = s.map(
             lambda n: mapping.get(
                 n,
-                strip_ensembl_version(n) if str(n).startswith(("ENSG", "ENSMUSG")) else n,
+                strip_ensembl_version(str(n)) if str(n).startswith(("ENSG", "ENSMUSG")) else n,
             )
         )
     return s.astype(str).str.upper().to_numpy()

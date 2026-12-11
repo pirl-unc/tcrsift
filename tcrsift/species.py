@@ -21,7 +21,7 @@ from __future__ import annotations
 import logging
 import math
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, SupportsFloat
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -110,7 +110,11 @@ def normalize_species(
         if mod.startswith(("numpy", "pandas")):
             if type(value).__name__ in ("NAType", "NaTType"):
                 return default
-            if not isinstance(value, bool) and math.isnan(float(value)):
+            if (
+                not isinstance(value, bool)
+                and isinstance(value, SupportsFloat)
+                and math.isnan(float(value))
+            ):
                 return default
     except (TypeError, ValueError):
         pass

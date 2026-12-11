@@ -34,24 +34,31 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+from typing import TYPE_CHECKING
 
-try:
-    from datacache.cli_help import (
-        HelpArgumentParser,
-        HelpFormatter,
-        enable_argcomplete,
-    )
-except ImportError:
-    HelpArgumentParser = argparse.ArgumentParser
-    HelpFormatter = argparse.RawDescriptionHelpFormatter
+if TYPE_CHECKING:
+    from argparse import ArgumentParser as HelpArgumentParser
+    from argparse import RawDescriptionHelpFormatter as HelpFormatter
 
-    def enable_argcomplete(parser, **_kwargs):
-        try:
-            import argcomplete
-        except ImportError:
-            return False
-        argcomplete.autocomplete(parser)
-        return True
+    def enable_argcomplete(parser: argparse.ArgumentParser, **_kwargs) -> bool: ...
+else:
+    try:
+        from datacache.cli_help import (
+            HelpArgumentParser,
+            HelpFormatter,
+            enable_argcomplete,
+        )
+    except ImportError:
+        HelpArgumentParser = argparse.ArgumentParser
+        HelpFormatter = argparse.RawDescriptionHelpFormatter
+
+        def enable_argcomplete(parser, **_kwargs):
+            try:
+                import argcomplete
+            except ImportError:
+                return False
+            argcomplete.autocomplete(parser)
+            return True
 
 from ..version import __version__
 from . import annotate, assemble, cells, data, filter, load, pipeline, report, til

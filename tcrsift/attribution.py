@@ -43,6 +43,7 @@ their canonical ID.
 from __future__ import annotations
 
 import logging
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -179,7 +180,7 @@ def _attribute_single_pool(
         pd.Series(cs_keys).value_counts() if len(cs_keys)
         else pd.Series(dtype=int)
     )
-    prior_of = priors.to_dict()
+    prior_of: dict[str, int] = {str(k): int(v) for k, v in priors.items()}
 
     # --- Dual-alpha recurrence-merge detection ----------------------------
     dual_alpha = va1 & va2 & vb1 & (~vb2)
@@ -202,11 +203,11 @@ def _attribute_single_pool(
         max_partners = getattr(config, "dual_alpha_max_beta_partners", 0)
 
         da_idx = np.where(dual_alpha)[0]
-        triples = []
+        triples: list[tuple[str, str, str]] = []
         for i in da_idx:
-            a_lo, a_hi = sorted((A1[i], A2[i]))
-            triples.append((a_lo, a_hi, B1[i]))
-        triple_counts = pd.Series(triples).value_counts()
+            a_lo, a_hi = sorted((str(A1[i]), str(A2[i])))
+            triples.append((a_lo, a_hi, str(B1[i])))
+        triple_counts = Counter(triples)
         n_rejected = 0
         accepted_edges: list[tuple[str, str]] = []
         accepted_meta: list[tuple[str, str, str, int, int]] = []

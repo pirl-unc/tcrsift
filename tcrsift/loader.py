@@ -21,6 +21,7 @@ import logging
 import tempfile
 import warnings
 from pathlib import Path
+from typing import Any
 
 import anndata as ad
 import numpy as np
@@ -76,11 +77,13 @@ def _add_obs_columns(adata: ad.AnnData, new_cols: dict) -> None:
             built[key] = [val] * adata.n_obs
         else:
             built[key] = val
-    new_df = pd.DataFrame(built, index=adata.obs.index)
-    overlap = [c for c in new_df.columns if c in adata.obs.columns]
+    obs = adata.obs
+    assert isinstance(obs, pd.DataFrame)
+    new_df = pd.DataFrame(built, index=obs.index)
+    overlap = [c for c in new_df.columns if c in obs.columns]
     if overlap:
-        adata.obs = adata.obs.drop(columns=overlap)
-    adata.obs = pd.concat([adata.obs, new_df], axis=1)
+        obs = obs.drop(columns=overlap)
+    adata.obs = pd.concat([obs, new_df], axis=1)
 
 
 # VDJ segment columns for full sequence assembly
@@ -678,9 +681,11 @@ def load_cellranger_gex(
         # every name-based gene lookup fail; an h5 sample combined with a
         # matrix-directory sample also needs the same gene axis.
         if "gene_ids" in adata.var.columns:
-            adata.var["gene_symbols"] = adata.var_names.astype(str)
-            adata.var_names = adata.var["gene_ids"].astype(str)
-            adata.var = adata.var.drop(columns="gene_ids")
+            var = adata.var
+            assert isinstance(var, pd.DataFrame)
+            var["gene_symbols"] = adata.var_names.astype(str)
+            adata.var_names = var["gene_ids"].astype(str).tolist()
+            adata.var = var.drop(columns="gene_ids")
             adata.var.index.name = None
     else:
         logger.info(f"Loading GEX from matrix directory: {resolved_source}")
@@ -807,10 +812,12 @@ def _extract_tcell_markers(adata: ad.AnnData) -> pd.DataFrame:
     for pos, vname in enumerate(var_names):
         name_to_positions.setdefault(vname, []).append(pos)
 
+    X: Any = adata.X
+
     def _best_pos(positions: list[int]) -> int:
-        if len(positions) == 1 or adata.X is None or adata.n_obs == 0:
+        if len(positions) == 1 or X is None or adata.n_obs == 0:
             return positions[0]
-        sub_x = adata.X[:, positions]
+        sub_x = X[:, positions]
         if hasattr(sub_x, "toarray"):
             means = np.asarray(sub_x.mean(axis=0)).ravel().astype(float)
         else:
@@ -844,10 +851,11 @@ def _extract_tcell_markers(adata: ad.AnnData) -> pd.DataFrame:
     for sym in missing_symbols:
         logger.warning(f"T cell marker {sym} not found in gene expression data")
 
-    if present_positions:
-        block = adata.X[:, present_positions]
-        if hasattr(block, "toarray"):
-            block = block.toarray()
+    if present_positions and X is not None:
+        block = X[:, present_positions]
+        toarray = getattr(block, "toarray", None)
+        if callable(toarray):
+            block = toarray()
         # asarray is defensive: covers the h5py-dataset path under backed
         # mode where .X is neither sparse nor an ndarray.
         block = np.asarray(block)
@@ -947,15 +955,15 @@ def combine_gex_and_vdj(
         for col in vdj_pivoted.columns:
             src = vdj_pivoted[col]
             reindexed = src.reindex(mapped_barcodes)
-            values = reindexed.values
+            values = reindexed.to_numpy()
             # reindex upcasts bool/int to object when missing barcodes introduce NaN,
             # which then breaks h5ad serialization. Restore the original dtype with
             # the natural "absent" fill value.
-            missing = pd.isna(values)
+            missing = np.asarray(pd.isna(values), dtype=bool)
             if src.dtype == bool:
                 values = np.where(missing, False, values).astype(bool)
             elif pd.api.types.is_integer_dtype(src.dtype):
-                values = np.where(missing, 0, values).astype(src.dtype)
+                values = pd.Series(np.where(missing, 0, values)).astype(src.dtype).to_numpy()
             new_cols[col] = values
         _add_obs_columns(adata, new_cols)
 
@@ -1176,10 +1184,11 @@ def _ensure_x(adata: ad.AnnData) -> None:
        the same shape applies to COO, `csc_array` (scipy 1.11+ sparse
        arrays), etc.
     """
-    if adata.X is None:
+    X: Any = adata.X
+    if X is None:
         adata.X = csr_matrix((adata.n_obs, 0))
-    elif issparse(adata.X) and getattr(adata.X, "format", "csr") != "csr":
-        adata.X = adata.X.tocsr()
+    elif issparse(X) and getattr(X, "format", "csr") != "csr":
+        adata.X = X.tocsr()
 
 
 def load_samples(
@@ -1400,6 +1409,7 @@ def load_samples(
     )
     explicit_sp = species if (species and species != "auto") else None
     sheet_species = explicit_sp or getattr(sample_sheet, "species", None)
+    assert isinstance(combined.obs, pd.DataFrame)
     combined.uns["species"] = resolve_species(
         sheet_species or "auto",
         adata=combined if combined.n_vars > 0 else None,

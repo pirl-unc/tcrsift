@@ -752,7 +752,7 @@ def pick_representative_cell(
     available = [c for c in umi_cols if c in clone_df.columns]
     if available:
         score = clone_df[available].fillna(0).sum(axis=1)
-        position = int(score.to_numpy().argmax())
+        position = int(np.argmax(score.to_numpy()))
     else:
         position = 0
     # By position: barcodes repeat across samples, and a label lookup on a

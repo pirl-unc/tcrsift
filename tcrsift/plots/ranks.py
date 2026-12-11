@@ -123,7 +123,7 @@ def _per_sample_rank_table(clonotypes: pd.DataFrame) -> dict[str, pd.DataFrame]:
         )
         if tier_lookup is not None:
             sample_df["tier"] = sample_df["CDR3ab"].map(tier_lookup)
-        sample_df.index = range(1, len(sample_df) + 1)
+        sample_df.index = pd.RangeIndex(1, len(sample_df) + 1)
         sample_df.index.name = "rank"
         out[sample] = sample_df
     return out
@@ -221,7 +221,7 @@ def plot_cumulative_coverage(
     fig, ax = plt.subplots(figsize=(10, 6))
     palette = plt.get_cmap("tab10")
     for i, (sample, df) in enumerate(tables.items()):
-        cum = df["frequency"].cumsum().values
+        cum = df["frequency"].cumsum().to_numpy(dtype=float)
         ax.plot(
             range(1, len(cum) + 1),
             cum,
@@ -304,7 +304,7 @@ def plot_top_n_labeled_bars_per_sample(
         else:
             colors = "#1f77b4"
 
-        ax.bar(positions, df["frequency"].values, color=colors, edgecolor="white")
+        ax.bar(positions, df["frequency"].to_numpy(dtype=float), color=colors, edgecolor="white")
         ax.set_yscale("log")
         ax.set_xticks(positions)
         # Show CDR3αβ but truncate to avoid an unreadable axis on long
@@ -322,7 +322,7 @@ def plot_top_n_labeled_bars_per_sample(
         # Cell-count annotation on the leading bars.
         if cell_count_lookup is not None:
             top_to_label = df.head(annotate_top)
-            for pos, (_, row) in zip(positions, top_to_label.iterrows()):
+            for pos, row in zip(positions, top_to_label.to_dict(orient="records")):
                 count = cell_count_lookup.get(row["CDR3ab"])
                 if pd.notna(count):
                     ax.annotate(
@@ -385,9 +385,9 @@ def plot_top_n_cumulative_stacked(
     for rank in pivot.columns:
         ax.bar(
             pivot.index,
-            pivot[rank].values,
-            bottom=bottom.values,
-            color=cmap((rank - 1) / max(1, n - 1)),
+            pivot[rank].to_numpy(dtype=float),
+            bottom=bottom.to_numpy(dtype=float),
+            color=cmap((int(rank) - 1) / max(1, n - 1)),
             edgecolor="white",
             linewidth=0.5,
         )
@@ -647,27 +647,29 @@ def plot_clones_by_n_methods(
 
     fig, ax = plt.subplots(figsize=(max(6, 0.7 * max_m + 3), 5))
     x = np.arange(len(bins))
+    surviving_vals = surviving.to_numpy(dtype=float)
     if tier_subset is not None:
-        ax.bar(x - 0.2, surviving.values, width=0.38, label="all surviving clones",
+        tier_vals = tier_subset.to_numpy(dtype=float)
+        ax.bar(x - 0.2, surviving_vals, width=0.38, label="all surviving clones",
                color="#1f77b4")
-        ax.bar(x + 0.2, tier_subset.values, width=0.38,
+        ax.bar(x + 0.2, tier_vals, width=0.38,
                label=f"{'+'.join(highlight_tiers)}", color="#d62728")
-        for xi, v in zip(x - 0.2, surviving.values):
+        for xi, v in zip(x - 0.2, surviving_vals):
             if v > 0:
-                ax.text(xi, v, f"{int(v)}", ha="center", va="bottom", fontsize=8)
-        for xi, v in zip(x + 0.2, tier_subset.values):
+                ax.text(float(xi), float(v), f"{int(v)}", ha="center", va="bottom", fontsize=8)
+        for xi, v in zip(x + 0.2, tier_vals):
             if v > 0:
-                ax.text(xi, v, f"{int(v)}", ha="center", va="bottom",
+                ax.text(float(xi), float(v), f"{int(v)}", ha="center", va="bottom",
                         fontsize=8, color="#7f1d1d")
     else:
-        ax.bar(x, surviving.values, width=0.6, color="#1f77b4",
+        ax.bar(x, surviving_vals, width=0.6, color="#1f77b4",
                label="all surviving clones")
-        for xi, v in zip(x, surviving.values):
+        for xi, v in zip(x, surviving_vals):
             if v > 0:
-                ax.text(xi, v, f"{int(v)}", ha="center", va="bottom", fontsize=8)
+                ax.text(float(xi), float(v), f"{int(v)}", ha="center", va="bottom", fontsize=8)
 
     ax.set_xticks(x)
-    ax.set_xticklabels(bins)
+    ax.set_xticklabels([str(b) for b in bins])
     ax.set_xlabel("Distinct samples / enrichment methods clone appears in")
     ax.set_ylabel("Number of clones")
     ax.set_yscale("symlog", linthresh=10)
@@ -759,7 +761,7 @@ def plot_clone_freq_vs_signature_per_sample(
 
     # Long-format frequency lookup from sample_frequencies.
     freq_rows = []
-    for _, row in clonotypes.iterrows():
+    for row in clonotypes.to_dict(orient="records"):
         freqs = _parse_sample_frequencies(row.get("sample_frequencies"))
         for sample, freq in freqs.items():
             if freq > 0:

@@ -257,6 +257,7 @@ def run_pipeline(
         max_mito_pct=config.load.max_mito_pct,
         species=requested_species,
     )
+    assert isinstance(adata.obs, pd.DataFrame)
     run_species = resolve_species(
         requested_species
         if requested_species != "auto"
@@ -365,9 +366,10 @@ def run_pipeline(
 
                 stim_adata = adata.copy()
                 already_log1p = "log1p" in getattr(stim_adata, "uns", {})
-                if not already_log1p and stim_adata.n_obs and stim_adata.n_vars:
-                    x_min = float(stim_adata.X.min())
-                    x_max = float(stim_adata.X.max())
+                stim_X: Any = stim_adata.X
+                if not already_log1p and stim_adata.n_obs and stim_adata.n_vars and stim_X is not None:
+                    x_min = float(stim_X.min())
+                    x_max = float(stim_X.max())
                     if x_min >= 0 and x_max > 25:
                         sc.pp.normalize_total(stim_adata, target_sum=10_000)
                         sc.pp.log1p(stim_adata)
@@ -391,6 +393,7 @@ def run_pipeline(
                 "patient_id" in adata.obs.columns
                 and adata.obs["patient_id"].dropna().nunique() > 1
             ):
+                assert isinstance(adata.obs, pd.DataFrame)
                 per_donor_resp = []
                 for _, donor_idx in adata.obs.groupby("patient_id", observed=True).indices.items():
                     donor_adata = adata[donor_idx]
@@ -535,7 +538,7 @@ def run_pipeline(
                 f"  Wrote expansion_qc.csv: {len(exp_qc)} samples "
                 f"(top1% / effective-clones / clonality per sample)"
             )
-            for _, r in exp_qc[exp_qc["unexpanded"]].iterrows():
+            for r in exp_qc[exp_qc["unexpanded"]].to_dict(orient="records"):
                 print(f"  ⚠️  sample {r['sample']!r}: {r['warning']}")
 
     if "sample" in adata.obs.columns:
@@ -551,7 +554,7 @@ def run_pipeline(
             jac = inter_sample_barcode_jaccard(adata)
             if not jac.empty:
                 jac.to_csv(data_dir / "sample_barcode_jaccard.csv")
-            for _, r in sample_qc[sample_qc["warning"] != ""].iterrows():
+            for r in sample_qc[sample_qc["warning"] != ""].to_dict(orient="records"):
                 print(f"  ⚠️  sample {r['sample']!r}: {r['warning']}")
 
     if "enrichment_method" in adata.obs.columns:
@@ -568,7 +571,7 @@ def run_pipeline(
                 f"  Wrote sort_consistency_qc.csv: {len(sort_qc)} "
                 "(donor, sort) rows (signature enrichment vs label)"
             )
-            for _, r in sort_qc[sort_qc["warning"] != ""].iterrows():
+            for r in sort_qc[sort_qc["warning"] != ""].to_dict(orient="records"):
                 print(f"  ⚠️  {r['donor']}/{r['enrichment_method']}: {r['warning']}")
 
     if should_emit_long and long_df is not None:
@@ -985,6 +988,7 @@ def run_pipeline(
             })
             expr, apply_sig_log1p = _prepare_signature_expression(adata, genes)
             obs_sig = adata.obs
+            assert isinstance(obs_sig, pd.DataFrame)
             if "CDR3ab" not in obs_sig.columns and {
                 "CDR3_alpha", "CDR3_beta"
             } <= set(obs_sig.columns):

@@ -642,7 +642,7 @@ def allele_audit_report(
     if not novel.empty:
         lines.append("")
         lines.append("  Observed polymorphisms (contig vs. canonical):")
-        for _, row in novel.iterrows():
+        for row in novel.to_dict(orient="records"):
             verdict_tag = (
                 "← novel_allele_candidate"
                 if row["verdict"] == "novel_allele_candidate"

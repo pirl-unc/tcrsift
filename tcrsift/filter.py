@@ -768,15 +768,15 @@ def filter_clonotypes_logistic(
     from ._schema import truthy_flag_series
     from .model import analytical_logistic_threshold
 
-    target_above_min = (df["max_frequency"] > min_freq_threshold).values
+    target_above_min = (df["max_frequency"] > min_freq_threshold).to_numpy(dtype=bool)
 
     if only_avoid_viral and "is_viral" in df.columns:
-        target = target_above_min & (~truthy_flag_series(df["is_viral"])).values
+        target = target_above_min & (~truthy_flag_series(df["is_viral"])).to_numpy(dtype=bool)
     else:
         condition_counts, _ = _get_condition_count_info(df)
         if condition_counts is not None:
             # Single-condition specificity
-            target = target_above_min & (condition_counts == 1).values
+            target = target_above_min & (condition_counts == 1).to_numpy(dtype=bool)
         else:
             target = target_above_min
 
@@ -800,7 +800,9 @@ def filter_clonotypes_logistic(
 
     # Fit logistic regression
     try:
-        model = fit_frequency_logistic_model(df["max_frequency"].values, target.astype(float))
+        model = fit_frequency_logistic_model(
+            df["max_frequency"].to_numpy(dtype=float), target.astype(float)
+        )
         weight = float(model.params[0])
     except Exception as e:
         logger.warning(

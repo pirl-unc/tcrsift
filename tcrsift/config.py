@@ -414,7 +414,7 @@ class OutputConfig:
     baseline_markers: list[str] | None = None
 
 
-_SECTION_CLASSES: dict[str, type] = {
+_SECTION_CLASSES: dict[str, Any] = {
     "load": LoadConfig,
     "phenotype": PhenotypeConfig,
     "clonotype": ClonotypeConfig,

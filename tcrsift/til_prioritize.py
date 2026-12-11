@@ -168,9 +168,10 @@ def _trav12_2_mask(df: pd.DataFrame) -> pd.Series:
 
 
 def _join_flags(df: pd.DataFrame, columns: list[tuple[str, str]]) -> pd.Series:
-    values = []
-    for _, row in df.iterrows():
-        values.append(";".join(label for col, label in columns if bool(row[col])))
+    values = [
+        ";".join(label for col, label in columns if bool(row[col]))
+        for row in df.to_dict(orient="records")
+    ]
     return pd.Series(values, index=df.index, dtype="string")
 
 
@@ -409,6 +410,7 @@ def run_til_prioritize(
     adata = load_samples(sheet, **{key: getattr(args, key) for key in QC_DEFAULTS})
     sheet_species = getattr(sheet, "species", None)
     requested_species = arg_species if arg_species != "auto" else (sheet_species or "auto")
+    assert isinstance(adata.obs, pd.DataFrame)
     resolved_species = resolve_species(
         requested_species,
         adata=adata if adata.n_vars > 0 else None,
@@ -891,17 +893,13 @@ def run_til_prioritize(
                 if contig_root
                 else None
             )
-            leader_kwargs = (
-                {"alpha_leader": "from_contig", "beta_leader": "from_contig"}
-                if contig_root
-                else {}
-            )
             constructs = assemble_full_sequences(
                 candidates,
                 contigs_dir=contig_root,
                 sample_name_from="sheet" if contig_root else "parent",
                 sample_sheet=contig_sheet,
-                **leader_kwargs,
+                alpha_leader="from_contig" if contig_root else "CD28",
+                beta_leader="from_contig" if contig_root else "CD8A",
                 include_constant=True,
                 linker=linker_arg,
                 species=resolved_species,
@@ -935,7 +933,7 @@ def run_til_prioritize(
                 )
             else:
                 with open(constructs_fasta, "w") as fh:
-                    for idx_r, row_r in constructs.iterrows():
+                    for idx_r, row_r in zip(constructs.index, constructs.to_dict(orient="records")):
                         cab = row_r.get("CDR3ab", idx_r)
                         ca = row_r.get("CDR3_alpha", "")
                         cb = row_r.get("CDR3_beta", "")

@@ -159,8 +159,8 @@ def phenotype_cells(
         logger.info("  Classifying cells by CD4/CD8 expression...")
 
     # Vectorized classification (much faster than row-by-row iteration)
-    cd4_expr = adata.obs["CD4"].fillna(0).values
-    cd8_expr = adata.obs["CD8"].fillna(0).values
+    cd4_expr = adata.obs["CD4"].fillna(0).to_numpy(dtype=float)
+    cd8_expr = adata.obs["CD8"].fillna(0).to_numpy(dtype=float)
 
     # Compute ratios with +1 to avoid division by zero
     cd4_safe = cd4_expr + 1
@@ -258,10 +258,12 @@ def validate_phenotype_vs_expected(
     """
     warnings = []
 
-    if "expected_tcell_type" not in adata.obs.columns or "sample" not in adata.obs.columns:
+    obs = adata.obs
+    assert isinstance(obs, pd.DataFrame)
+    if "expected_tcell_type" not in obs.columns or "sample" not in obs.columns:
         return warnings
 
-    for sample, sample_data in adata.obs.dropna(subset=["sample"]).groupby("sample", observed=True):
+    for sample, sample_data in obs.dropna(subset=["sample"]).groupby("sample", observed=True):
 
         expected = sample_data["expected_tcell_type"].iloc[0]
         if pd.isna(expected) or expected == "mixed":
@@ -404,14 +406,16 @@ def get_phenotype_summary(adata: ad.AnnData) -> pd.DataFrame:
     pd.DataFrame
         Summary with counts and percentages per sample
     """
-    if "Tcell_type" not in adata.obs.columns:
+    obs = adata.obs
+    assert isinstance(obs, pd.DataFrame)
+    if "Tcell_type" not in obs.columns:
         raise ValueError("AnnData must have Tcell_type column. Run phenotype_cells first.")
 
     summary_data = []
-    if "sample" in adata.obs.columns:
-        groups = adata.obs.dropna(subset=["sample"]).groupby("sample", observed=True)
+    if "sample" in obs.columns:
+        groups = obs.dropna(subset=["sample"]).groupby("sample", observed=True)
     else:
-        groups = [("all", adata.obs)]
+        groups = [("all", obs)]
     for sample, sample_data in groups:
         total = len(sample_data)
 

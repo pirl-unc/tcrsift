@@ -111,6 +111,7 @@ def aggregate_clonotypes(
 
     logger.info(f"Aggregating clonotypes by {group_by} from {len(adata):,} cells")
 
+    assert isinstance(adata.obs, pd.DataFrame)
     df = adata.obs.copy()
 
     # Surface a high multi-chain ("doublet") rate unconditionally (#165) —
@@ -503,7 +504,7 @@ def _aggregate_clone_data(
         # CDR3 sequences
         if group_by == "CDR3ab":
             # Split on first underscore only to handle edge cases
-            parts = cdr3ab.split("_", 1)
+            parts = str(cdr3ab).split("_", 1)
             record["CDR3_alpha"] = parts[0] if len(parts) > 0 else ""
             record["CDR3_beta"] = parts[1] if len(parts) > 1 else ""
         else:
@@ -880,6 +881,7 @@ def calculate_clone_frequencies(
     from ._schema import clean_cdr3_series, valid_clone_mask
 
     rehydrate_obs(adata)
+    assert isinstance(adata.obs, pd.DataFrame)
     df = adata.obs.copy()
 
     if group_by is None:
@@ -941,8 +943,7 @@ def calculate_clone_frequencies(
     df_complete = df[df["is_complete_clone"].astype(bool)]
 
     freq_data = []
-    for _, clone_row in clonotypes.iterrows():
-        cdr3ab = clone_row["CDR3ab"]
+    for cdr3ab in clonotypes["CDR3ab"]:
         clone_cells = df_complete[df_complete["_freq_clone_key"] == cdr3ab]
 
         sample_freqs = {}
@@ -1002,6 +1003,7 @@ def build_clone_sample_long(adata: ad.AnnData, attribution=None, *, min_umi: int
     """
     validate_numeric_param(min_umi, "min_umi", min_value=0)
     rehydrate_obs(adata)
+    assert isinstance(adata.obs, pd.DataFrame)
     obs = adata.obs.copy()
 
     if "sample" not in obs.columns:
