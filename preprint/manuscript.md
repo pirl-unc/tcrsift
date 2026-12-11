@@ -6,6 +6,8 @@ Statistical clonotype selection and empirical evaluation across 15 harmonized pu
 
 *Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA · \*Correspondence: alex.rubinsteyn@unc.edu*
 
+*WORK IN PROGRESS — Draft preprint under active preparation (not yet submitted).*
+
 ### Abstract
 
 Single-cell RNA and paired V(D)J sequencing routinely recover thousands of T cell receptor (TCR) clonotypes per sample, yet downstream cloning can test only tens to hundreds. Candidate selection is confounded by clone-size variance, coreceptor transcript dropout, regulatory T cell (Treg) infiltration, chain-pairing promiscuity, and tissue-specific shifts in T cell state.

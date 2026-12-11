@@ -333,15 +333,11 @@ def md_body_to_tex(
             i += 1
             continue
 
-        # Skip cover block lines (emitted by template header)
+        # Skip cover block lines up to first section/abstract heading (emitted by template header)
         if line.startswith("# "):
             i += 1
-            # skip subtitle, authors, affiliation lines
-            for _ in range(3):
-                while i < len(lines) and not lines[i].strip():
-                    i += 1
-                if i < len(lines) and not lines[i].strip().startswith("#"):
-                    i += 1
+            while i < len(lines) and not lines[i].strip().startswith("#"):
+                i += 1
             continue
 
         # Abstract block (extracted for framed tcolorbox)
@@ -521,7 +517,23 @@ def build_latex_document(
 \noindent\textit{{\fontsize{{8.6}}{{11.8}}\selectfont\color{{muted}}{escape_tex(AFFILIATION_TEXT)} $\cdot$ {escape_tex(CORRESPONDENCE_TEXT)}}}\par\vspace{{5pt}}
 \noindent\textsf{{\fontsize{{8.0}}{{10.5}}\selectfont\color{{muted}}{meta_tex}}}\par\vspace{{6pt}}
 }}
-\noindent\textcolor{{ink}}{{\rule{{\textwidth}}{{0.65pt}}}}\par\vspace{{10pt}}
+\begin{{tcolorbox}}[
+  colback=wipbg,
+  colframe=wipborder,
+  boxrule=0.5pt,
+  leftrule=2.2pt,
+  borderline west={{2.2pt}}{{0pt}}{{wipaccent}},
+  arc=0pt,
+  left=8pt,
+  right=8pt,
+  top=4.5pt,
+  bottom=4.5pt,
+  before skip=2pt,
+  after skip=6pt
+]
+\noindent\textsf{{\fontsize{{8.2}}{{11}}\selectfont\textbf{{\color{{wipaccent}}WORK IN PROGRESS (DRAFT):}} \color{{ink}}This manuscript is an active working draft and has not yet been submitted for peer review or posted to a preprint server.}}
+\end{{tcolorbox}}
+\noindent\textcolor{{ink}}{{\rule{{\textwidth}}{{0.65pt}}}}\par\vspace{{8pt}}
 """
 
     abstract_block = ""
@@ -613,6 +625,9 @@ def build_latex_document(
 \definecolor{{codeink}}{{HTML}}{{26323D}}
 \definecolor{{rulegray}}{{HTML}}{{D2D7DC}}
 \definecolor{{tint}}{{HTML}}{{F7F8FA}}
+\definecolor{{wipbg}}{{HTML}}{{FDF8EC}}
+\definecolor{{wipborder}}{{HTML}}{{E6D2A2}}
+\definecolor{{wipaccent}}{{HTML}}{{8C5A00}}
 
 \color{{ink}}
 \setstretch{{1.14}}
@@ -733,10 +748,10 @@ def main() -> None:
 
     # 1. Main Manuscript PDF
     main_tex = build_latex_document(
-        eyebrow=r"PREPRINT $\cdot$ BIOINFORMATICS / IMMUNOLOGY",
-        meta_tex=rf"TCRsift {TAG} $\cdot$ December 2026 $\cdot$ Code \& harmonized public benchmarks: \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
+        eyebrow=r"WORK IN PROGRESS $\cdot$ DRAFT PREPRINT $\cdot$ BIOINFORMATICS / IMMUNOLOGY",
+        meta_tex=rf"WIP Draft (not yet submitted) $\cdot$ TCRsift {TAG} $\cdot$ December 2026 $\cdot$ Code \& harmonized public benchmarks: \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
         running_left=r"Rubinsteyn et al. $\cdot$ TCRsift",
-        running_right=r"Preprint $\cdot$ December 2026",
+        running_right=r"Preprint (WIP Draft) $\cdot$ December 2026",
         abstract_tex=abstract_tex,
         main_body_tex=main_body_tex,
         supp_body_tex=None,
@@ -750,10 +765,10 @@ def main() -> None:
 
     # 2. Supplementary Information PDF
     supp_tex = build_latex_document(
-        eyebrow=r"SUPPLEMENTARY INFORMATION $\cdot$ PREPRINT",
-        meta_tex=rf"Supplementary Methods, Tables S1--S3, and Figures S1--S14 $\cdot$ TCRsift {TAG} $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
+        eyebrow=r"WORK IN PROGRESS $\cdot$ SUPPLEMENTARY INFORMATION $\cdot$ DRAFT PREPRINT",
+        meta_tex=rf"WIP Draft $\cdot$ Supplementary Methods, Tables S1--S3, and Figures S1--S14 $\cdot$ TCRsift {TAG} $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
         running_left=r"Rubinsteyn et al. $\cdot$ TCRsift (Supplementary Information)",
-        running_right=r"Supplement $\cdot$ December 2026",
+        running_right=r"Supplement (WIP Draft) $\cdot$ December 2026",
         abstract_tex="",
         main_body_tex=supp_body_tex,
         supp_body_tex=None,
@@ -767,10 +782,10 @@ def main() -> None:
 
     # 3. Combined Main + Supplement PDF (single-file upload option)
     combined_tex = build_latex_document(
-        eyebrow=r"PREPRINT $\cdot$ BIOINFORMATICS / IMMUNOLOGY",
-        meta_tex=rf"TCRsift {TAG} $\cdot$ December 2026 $\cdot$ Main Manuscript + Supplementary Information $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
+        eyebrow=r"WORK IN PROGRESS $\cdot$ DRAFT PREPRINT $\cdot$ BIOINFORMATICS / IMMUNOLOGY",
+        meta_tex=rf"WIP Draft (not yet submitted) $\cdot$ TCRsift {TAG} $\cdot$ December 2026 $\cdot$ Main Manuscript + Supplementary Information $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
         running_left=r"Rubinsteyn et al. $\cdot$ TCRsift",
-        running_right=r"Preprint $\cdot$ December 2026",
+        running_right=r"Preprint (WIP Draft) $\cdot$ December 2026",
         abstract_tex=abstract_tex,
         main_body_tex=main_body_tex,
         supp_body_tex=supp_body_tex,

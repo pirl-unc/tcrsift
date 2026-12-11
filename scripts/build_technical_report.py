@@ -51,7 +51,7 @@ OUT_REPORT_DOCX = DOCS / "assets" / "technical-report" / "tcrsift-technical-repo
 
 TAG = "v3.46.0"
 GH_DOCS = f"https://github.com/pirl-unc/tcrsift/blob/{TAG}/docs/"
-AUTHORS_META = "Alex Rubinsteyn, Sarah Bennett, Benjamin G. Vincent"
+AUTHORS_META = "Personalized Immunotherapy Research Lab (PIRL), UNC Lineberger"
 TITLE_META = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
 SUBTITLE_META = "Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts"
 
@@ -490,11 +490,10 @@ def render_markdown_to_pdf(
         story.append(Paragraph(escape_xml(eyebrow), styles["eyebrow"]))
         story.append(Paragraph(escape_xml(TITLE_META), styles["title"]))
         story.append(Paragraph(escape_xml(SUBTITLE_META), styles["subtitle"]))
-        story.append(Paragraph("Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent", styles["authors"]))
         story.append(
             Paragraph(
                 "Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, "
-                "University of North Carolina at Chapel Hill, Chapel Hill, NC, USA · *Correspondence: alex.rubinsteyn@unc.edu",
+                "University of North Carolina at Chapel Hill, Chapel Hill, NC, USA",
                 styles["affiliation"],
             )
         )
@@ -1310,7 +1309,7 @@ def main() -> None:
                 f'TCRsift {TAG}  ·  Living Technical Report (December 2026)  ·  Code &amp; benchmarks: '
                 '<a href="https://github.com/pirl-unc/tcrsift" color="#1B4F72">github.com/pirl-unc/tcrsift</a>'
             ),
-            running_left="Rubinsteyn et al.  ·  TCRsift Technical Report",
+            running_left="TCRsift Technical Report",
             running_right=f"Technical Report ({TAG})  ·  December 2026",
         )
         print(f"Wrote Technical Report PDF: {OUT_REPORT_PDF}")

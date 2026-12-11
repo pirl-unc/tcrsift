@@ -1,12 +1,14 @@
-# TCRsift Preprint Snapshot (`v3.45.0`)
+# TCRsift Preprint Draft — Work in Progress (`v3.46.0`)
 
-This directory is a **frozen, self-contained, XeLaTeX-compiled preprint snapshot** of **TCRsift** (`v3.45.0`). It is strictly public-data-only (15 harmonized public cohorts + 9 head-to-head external tools; zero Appendices, zero H37/MART-1 data) and is **completely decoupled** from the living Technical Report in [`docs/technical-report.md`](../docs/technical-report.md).
+> **Work in Progress (WIP):** This directory contains an active draft preprint manuscript under preparation and **not yet submitted** for peer review or posted to a preprint server.
+
+This directory is a **self-contained, XeLaTeX-compiled preprint draft** of **TCRsift** (`v3.46.0`). It is strictly public-data-only (15 harmonized public cohorts + 9 head-to-head external tools; zero Appendices, zero H37/MART-1 data) and is **completely decoupled** from the living Technical Report in [`docs/technical-report.md`](../docs/technical-report.md).
 
 ## Output Files
 
 | File | Purpose | Contents |
 | --- | --- | --- |
-| [`tcrsift-preprint-main.pdf`](tcrsift-preprint-main.pdf) | **Main Manuscript** | Title, Authors, Abstract, Introduction, Results (Figs 1–6, Tables 1–3), Discussion (Table 4), Methods (Table 5), Declarations, References (1–38) — 6 empirical main figures, compiled via XeLaTeX with vector PDF figures |
+| [`tcrsift-preprint-main.pdf`](tcrsift-preprint-main.pdf) | **Main Manuscript (WIP Draft)** | Title, Authors, WIP notice, Abstract, Introduction, Results (Figs 1–7, Tables 1–3), Discussion (Table 4), Methods (Table 5), Declarations, References (1–47) — compiled via XeLaTeX with vector PDF figures |
 | [`tcrsift-preprint-supplement.pdf`](tcrsift-preprint-supplement.pdf) | **Supplementary Information** | Supplementary Methods (display equations), Supplementary Tables S1–S3, Supplementary Figures S1–S14 (8 head-to-head external tool benchmarks + 4 empirical-null/subset schematics + 2 Meng PDAC budget curves) |
 | [`tcrsift-preprint-combined.pdf`](tcrsift-preprint-combined.pdf) | **Combined single-PDF** | Main Manuscript + Supplementary Information in one file (zero Appendices) |
 | [`manuscript.md`](manuscript.md) | **Frozen Markdown source** | Edit this file to tweak the preprint without affecting the Technical Report |
@@ -35,12 +37,12 @@ Rebuilding the living Technical Report (`python scripts/build_technical_report.p
   3. **Benjamin G. Vincent** — Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA
 - **Funding:** Jaime Leandro Foundation
 - **License (recommended):** CC-BY 4.0
-- **Data Availability:** All 15 human and mouse datasets are publicly available via NCBI GEO, Zenodo, and 10x Genomics (Supplementary Table S1). Code is open-source under Apache-2.0 at `https://github.com/pirl-unc/tcrsift` (`v3.45.0`).
+- **Data Availability:** All 15 human and mouse datasets are publicly available via NCBI GEO, Zenodo, and 10x Genomics (Supplementary Table S1). Code is open-source under Apache-2.0 at `https://github.com/pirl-unc/tcrsift` (`v3.46.0`).
 - **Human Subjects / Ethics:** Secondary analysis of publicly available, de-identified datasets only.
 
 ## Pre-Upload Checklist
 
 - [ ] Confirm author spelling (**Sarah Bennett**, **Benjamin G. Vincent**) and affiliations; add ORCIDs prior to submission.
-- [ ] Finalize the **Competing Interests** wording in `preprint/manuscript.md` and re-run `python preprint/build_preprint.py`.
-- [ ] Optionally mint a **Zenodo DOI** for the tagged `v3.45.0` GitHub release and insert it into `Data and code availability`.
-- [ ] Verify all 38 reference DOIs resolve cleanly before submitting.
+- [ ] Remove the **Work in Progress (WIP)** banner and header tags in `preprint/build_preprint.py` and `preprint/manuscript.md` once ready to submit.
+- [ ] Optionally mint a **Zenodo DOI** for the tagged release and insert it into `Data and code availability`.
+- [ ] Verify all 47 reference DOIs resolve cleanly before submitting.
