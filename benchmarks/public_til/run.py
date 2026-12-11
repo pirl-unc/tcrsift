@@ -596,6 +596,7 @@ def rate_row(scores, passed, **tags):
 
 def run_meng(data_dir):
     from tcrsift.prioritize import (
+        BACKFILL_CONTEXT_SIGNATURES,
         PRIORITY_CONTEXT_SIGNATURES,
         resolve_signatures,
         select_round_robin,
@@ -638,18 +639,26 @@ def run_meng(data_dir):
 
     # 3. Selection: the real round-robin against two simple alternatives.
     clones = scores[["donor", "CDR3ab", "label", "cells", "frequency"]].copy()
+    active_tiered = [
+        *(s for s in PRIORITY_CONTEXT_SIGNATURES["solid-tumor"] if s in signatures),
+        *(s for s in (BACKFILL_CONTEXT_SIGNATURES["solid-tumor"] or ()) if s in signatures),
+    ]
     clones["eligible_for_review"] = (clones.cells.ge(2) & clones.frequency.ge(0.001)
                                      & any_pass(scores, signatures))
+    clones_tiered = clones.assign(
+        eligible_for_review=clones.cells.ge(2) & clones.frequency.ge(0.001) & any_pass(scores, active_tiered)
+    )
     abundant = clones[clones.cells.ge(2) & clones.frequency.ge(0.001)]
     selection = []
     for budget in (*BUDGETS, 0):
         picked = select_round_robin(
-            clones,
+            clones_tiered,
             scores,
             signatures,
             max_clones=budget,
             evidence="either",
             priority_signatures=PRIORITY_CONTEXT_SIGNATURES["solid-tumor"],
+            backfill_signatures=BACKFILL_CONTEXT_SIGNATURES["solid-tumor"],
         )
         picked = picked[picked.selected_for_review]
         size = len(picked)

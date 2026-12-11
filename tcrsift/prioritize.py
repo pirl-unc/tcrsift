@@ -40,17 +40,18 @@ CORE_SIGNATURES = (
 CONTEXT_SIGNATURES = {
     "generic": CORE_SIGNATURES,
     "blood": ("CirculatingMemory", *CORE_SIGNATURES),
-    "blood-tumor": ("NeoTCR_PBL", "CirculatingMemory", *CORE_SIGNATURES),
-    "solid-tumor": ("TumorReactive", "MANAscore", "NeoTCR8", "NeoTCR4", *CORE_SIGNATURES),
+    "blood-tumor": ("NeoTCR_PBL", "TRTpred", "MANAscore", "CirculatingMemory", *CORE_SIGNATURES),
+    "solid-tumor": ("TumorReactive", "TRTpred", "MANAscore", "NeoTCR8", "NeoTCR4", *CORE_SIGNATURES),
     # Avoid the epithelial-residency component of TumorReactive in effusions.
-    "mpe": ("MANAscore", "NeoTCR8", "NeoTCR4", "CirculatingMemory", *CORE_SIGNATURES),
-    # No leukemia-specific predictor is shipped. Use broad state coverage.
+    "mpe": ("TRTpred", "MANAscore", "NeoTCR8", "NeoTCR4", "CirculatingMemory", *CORE_SIGNATURES),
+    # Bone marrow / hematologic malignancies do not adopt canonical solid-tumor exhaustion
+    # (Kehl et al., Cancer Cell 2026); use broad effector/memory panels or plug in TFiT via --external-scores.
     "heme": ("CirculatingMemory", *CORE_SIGNATURES),
     # Short-term (6-24 h) ex vivo peptide/antigen restimulation without a paired
     # unstimulated control (when paired controls exist, use `tcrsift run --method stimulation`).
     "peptide-stim": ("AIM", "AcuteActivation", "Proliferation", "Cytolytic", "Differentiated", "AntigenExperienced"),
 }
-# Human neoantigen-reactivity signatures (NeoTCR4/8/PBL, MANAscore) contain
+# Human neoantigen-reactivity signatures (NeoTCR4/8/PBL, MANAscore, TRTpred) contain
 # primate-restricted genes and human lncRNAs, so default mouse presets omit them.
 CONTEXT_SIGNATURES_MOUSE = {
     "generic": CORE_SIGNATURES,
@@ -63,15 +64,28 @@ CONTEXT_SIGNATURES_MOUSE = {
 }
 # Dedicated tumor/neoantigen-reactivity or assay-specific programs receive Tier-1
 # round-robin priority under round_robin_mode="tiered" (default when --signatures
-# is unset) before broader state panels backfill any remaining budget.
+# is unset) before broader activation panels backfill any remaining budget.
 PRIORITY_CONTEXT_SIGNATURES = {
     "generic": (),
     "blood": (),
-    "blood-tumor": ("NeoTCR_PBL",),
-    "solid-tumor": ("TumorReactive", "MANAscore", "NeoTCR8", "NeoTCR4"),
-    "mpe": ("MANAscore", "NeoTCR8", "NeoTCR4"),
+    "blood-tumor": ("NeoTCR_PBL", "TRTpred", "MANAscore"),
+    "solid-tumor": ("TumorReactive", "TRTpred", "MANAscore", "NeoTCR8", "NeoTCR4"),
+    "mpe": ("TRTpred", "MANAscore", "NeoTCR8", "NeoTCR4"),
     "heme": (),
     "peptide-stim": ("AIM", "AcuteActivation", "Proliferation", "Cytolytic"),
+}
+# Under round_robin_mode="tiered", tumor contexts restrict Tier-2 backfill to
+# activation/proliferation panels rather than resting-blood memory panels
+# (CirculatingMemory, Differentiated, Cytolytic), which remain scored in
+# all_scored_clones.csv for audit and participate when --round-robin-mode flat.
+BACKFILL_CONTEXT_SIGNATURES: dict[str, tuple[str, ...] | None] = {
+    "generic": None,
+    "blood": None,
+    "blood-tumor": ("AIM", "AcuteActivation", "Proliferation"),
+    "solid-tumor": ("AIM", "AcuteActivation", "Proliferation"),
+    "mpe": ("AIM", "AcuteActivation", "Proliferation"),
+    "heme": None,
+    "peptide-stim": None,
 }
 
 
@@ -105,8 +119,8 @@ CONTEXT_ONTOLOGY: dict[str, ContextSpec] = {
         compartment="Fresh / untreated solid tumor",
         antigen_exposure="Chronic in-situ tumor antigen",
         summary=(
-            "Fresh solid-tumor TILs. Tier 1 scores TumorReactive, MANAscore, "
-            "NeoTCR8 (CD8), and NeoTCR4 (CD4) before backfilling with core state panels."
+            "Fresh solid-tumor TILs. Tier 1 scores TumorReactive, TRTpred, MANAscore, "
+            "NeoTCR8 (CD8), and NeoTCR4 (CD4) before activation/proliferation backfill."
         ),
         recommended_flags=("--exclude-treg (for CD4 TILs)", "--assemble"),
     ),
@@ -117,7 +131,8 @@ CONTEXT_ONTOLOGY: dict[str, ContextSpec] = {
         antigen_exposure="Circulating tumor-reactive T cells (CXCL13-negative)",
         summary=(
             "Peripheral blood from cancer patients where CXCL13 is absent. "
-            "Tier 1 prioritizes NeoTCR_PBL before CirculatingMemory and core state panels."
+            "Tier 1 prioritizes NeoTCR_PBL, TRTpred, and MANAscore before "
+            "activation/proliferation backfill (omitting resting viral-memory backfill)."
         ),
     ),
     "blood": ContextSpec(
@@ -173,8 +188,14 @@ CONTEXT_ONTOLOGY: dict[str, ContextSpec] = {
         name="heme",
         category="Circulating T cells",
         compartment="Blood / bone marrow (hematologic malignancy)",
-        antigen_exposure="Systemic / marrow exposure (non-solid)",
-        summary="Compatibility alias for `blood` (identical CirculatingMemory + core panels).",
+        antigen_exposure="Systemic / marrow latent-effector exposure (non-solid)",
+        summary=(
+            "Compatibility alias for `blood` (CirculatingMemory + core panels without "
+            "solid-tumor exhaustion). For MM/AML bone marrow latent-effector classifiers "
+            "such as TFiT (Kehl et al., Cancer Cell 2026), supply per-cell probabilities "
+            "via `--external-scores`."
+        ),
+        recommended_flags=("--external-scores <tfit_scores.csv> (optional)",),
         primary=False,
         alias_of="blood",
     ),
@@ -230,6 +251,9 @@ class PrioritizeConfig:
     exclude_public_quantile: float | None = None
     exclude_treg: bool = False
     treg_foxp3_fraction: float = 0.5
+    treg_comarker_rescue: bool = True
+    external_scores: Path | None = None
+    external_score_cols: list[str] = field(default_factory=list)
     assemble: bool = False
     germline_vdj_fallback: bool = True
     allow_canonical_fallback: bool = True
@@ -261,7 +285,7 @@ class PrioritizeConfig:
     def __post_init__(self) -> None:
         self.sample_sheet = Path(self.sample_sheet)
         self.output_dir = Path(self.output_dir)
-        for attr in ("vdjdb", "iedb", "iedb_epitope", "cedar", "cache_dir"):
+        for attr in ("vdjdb", "iedb", "iedb_epitope", "cedar", "cache_dir", "external_scores"):
             val = getattr(self, attr)
             if isinstance(val, str) and not val.strip():
                 setattr(self, attr, None)
@@ -274,6 +298,7 @@ class PrioritizeConfig:
             "exclude_v_gene",
             "include_j_gene",
             "exclude_j_gene",
+            "external_score_cols",
         ):
             if getattr(self, list_attr) is None:
                 setattr(self, list_attr, [])
@@ -475,7 +500,8 @@ def signature_pass_mask(scores, signature, quantile=0.9, min_score=None, cutoff=
 def select_round_robin(clones, scores, signatures, max_clones=200, quantile=0.9,
                        min_score=None, cutoff="background", evidence="mean",
                        min_high_cells=5, min_high_fraction=0.0, max_subset_p=0.01,
-                       *, priority_signatures=None, prism_deflate: bool = True):
+                       *, priority_signatures=None, backfill_signatures=None,
+                       prism_deflate: bool = True):
     """Take one unseen clone per (signature, sample, lineage) list each round.
 
     One budget covers the entire run. Clone identity includes the donor;
@@ -636,11 +662,16 @@ def select_round_robin(clones, scores, signatures, max_clones=200, quantile=0.9,
                 break
 
     priority_set = set(priority_signatures or ())
-    pools = (
-        ([e for e in lists if e[0] in priority_set], [e for e in lists if e[0] not in priority_set])
-        if priority_set
-        else (lists,)
-    )
+    if priority_set:
+        tier1 = [e for e in lists if e[0] in priority_set]
+        if backfill_signatures is not None:
+            backfill_set = set(backfill_signatures) - priority_set
+            tier2 = [e for e in lists if e[0] in backfill_set]
+        else:
+            tier2 = [e for e in lists if e[0] not in priority_set]
+        pools = (tier1, tier2)
+    else:
+        pools = (lists,)
     for pool in pools:
         if pool and len(selected) < limit:
             _run_pool(pool)

@@ -113,7 +113,7 @@
 \noindent\textit{\fontsize{10.6}{14}\selectfont\color{muted}Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts}\par\vspace{7pt}
 \noindent\textsf{\textbf{\fontsize{9.6}{13}\selectfont\color{ink}Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent}}\par\vspace{2pt}
 \noindent\textit{\fontsize{8.6}{11.8}\selectfont\color{muted}Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA $\cdot$ *Correspondence: alex.rubinsteyn@unc.edu}\par\vspace{5pt}
-\noindent\textsf{\fontsize{8.0}{10.5}\selectfont\color{muted}Supplementary Methods, Tables S1--S3, and Figures S1--S14 $\cdot$ TCRsift v3.45.0 $\cdot$ \href{https://github.com/pirl-unc/tcrsift}{github.com/pirl-unc/tcrsift}}\par\vspace{6pt}
+\noindent\textsf{\fontsize{8.0}{10.5}\selectfont\color{muted}Supplementary Methods, Tables S1--S3, and Figures S1--S14 $\cdot$ TCRsift v3.46.0 $\cdot$ \href{https://github.com/pirl-unc/tcrsift}{github.com/pirl-unc/tcrsift}}\par\vspace{6pt}
 }
 \noindent\textcolor{ink}{\rule{\textwidth}{0.65pt}}\par\vspace{10pt}
 
@@ -132,7 +132,7 @@
 
 \subsection*{Harmonized benchmark software and reference snapshot}
 
-Every public benchmark suite, AUROC heatmap, and head-to-head comparison in the main manuscript was generated on one unified codebase (\code{TCRsift v3.45.0}) using:
+Every public benchmark suite, AUROC heatmap, and head-to-head comparison in the main manuscript was generated on one unified codebase (\code{TCRsift v3.46.0}) using:
 
 
 \begin{itemize}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt, parsep=1pt]
@@ -229,7 +229,7 @@ Khatun LCMV [\hyperlink{ref-25}{25}] & \code{GSE158896} / 33201171 & Mouse CD4$^
 
 \begin{table}[tbp]
 \centering
-\caption{Complete specification of all 19 transcriptional scoring panels in \code{tcrsift.signature\_\allowbreak{}methods} (20 rows listing human and mouse \code{TumorReactive} separately). Figure 2 evaluates 18 transcriptional panels (omitting \code{Proliferation}, tested separately in 16 h restimulation) together with legacy PRISM, $-\text{Ppost}$, and clone size (21 rules total).}
+\caption{Complete specification of all 19 transcriptional scoring panels in \code{tcrsift.signature\_\allowbreak{}methods} (20 rows listing human and mouse \code{TumorReactive} separately). Figure 3 evaluates 18 transcriptional panels (omitting \code{Proliferation}, tested separately in 16 h restimulation) together with legacy PRISM, $-\text{Ppost}$, and clone size (21 rules total).}
 \label{tab:S2}
 \vspace{2pt}
 {\scriptsize
@@ -379,7 +379,7 @@ Khatun LCMV [\hyperlink{ref-25}{25}] & \code{GSE158896} / 33201171 & Mouse CD4$^
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/benchmark_selection_reactive.pdf}
-\caption{Validated tumor-reactive (TR) clones recovered across synthesis budgets (25, 50, 100, and 200 slots) in Meng PDAC [11], comparing priority-tiered round-robin scheduling against flat 9-signature round-robin, single-panel \code{TumorReactive}, largest clones, and random abundant baselines.}
+\caption{Validated tumor-reactive (TR) clones recovered across synthesis budgets (25, 50, 100, and 200 slots) in Meng PDAC [11], comparing priority-tiered round-robin scheduling against flat unfiltered-backfill round-robin, Tier-1-only tumor signatures, single-panel \code{TumorReactive}, largest clones, and random abundant baselines.}
 \label{fig:S13}
 \end{figure}
 

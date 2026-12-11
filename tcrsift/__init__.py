@@ -62,9 +62,14 @@ _MODULE_EXPORTS = {
         "CONTEXT_ONTOLOGY",
         "CONTEXT_SIGNATURES",
         "PRIORITY_CONTEXT_SIGNATURES",
+        "BACKFILL_CONTEXT_SIGNATURES",
         "resolve_signatures",
         "select_round_robin",
         "signature_pass_mask",
+    ),
+    ".repertoire": (
+        "summarize_repertoire",
+        "cluster_tcr_motifs",
     ),
     ".til_prioritize": (
         "run_til_prioritize",

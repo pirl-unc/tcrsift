@@ -37,7 +37,7 @@ OUT_SUPP_PDF = PREPRINT_DIR / "tcrsift-preprint-supplement.pdf"
 OUT_COMBINED_PDF = PREPRINT_DIR / "tcrsift-preprint-combined.pdf"
 
 SUPPLEMENT_MARKER = "<!-- PART: SUPPLEMENT -->"
-TAG = "v3.45.0"
+TAG = "v3.46.0"
 TITLE_TEXT = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
 SUBTITLE_TEXT = "Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts"
 AUTHORS_TEXT = "Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent"
@@ -278,6 +278,8 @@ def render_single_figure_tex(
                 rf"\end{{{env}}}",
             ]
         )
+    elif "tcrsift_pipeline_overview" in pdf_rel:
+        dims = r"width=0.99\textwidth,height=0.44\textheight,keepaspectratio"
     elif "public_datasets_ground_truth" in pdf_rel:
         dims = r"width=0.99\textwidth,height=0.58\textheight,keepaspectratio"
     elif fig_id.startswith("S"):

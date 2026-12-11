@@ -49,7 +49,7 @@ REPORT_MD = DOCS / "technical-report.md"
 OUT_REPORT_PDF = DOCS / "assets" / "technical-report" / "tcrsift-technical-report.pdf"
 OUT_REPORT_DOCX = DOCS / "assets" / "technical-report" / "tcrsift-technical-report.docx"
 
-TAG = "v3.45.0"
+TAG = "v3.46.0"
 GH_DOCS = f"https://github.com/pirl-unc/tcrsift/blob/{TAG}/docs/"
 AUTHORS_META = "Alex Rubinsteyn, Sarah Bennett, Benjamin G. Vincent"
 TITLE_META = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"

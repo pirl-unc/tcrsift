@@ -575,3 +575,80 @@ class TCRDistIndex:
         if not best_pos or best_d > radius:
             return None
         return best_d, np.sort(np.concatenate(best_pos))
+
+    def query_radius(
+        self,
+        cdr3_beta: str,
+        *,
+        v_beta: str | None = None,
+        cdr3_alpha: str | None = None,
+        v_alpha: str | None = None,
+        max_distance: int | None = None,
+    ) -> np.ndarray:
+        """Return sorted DB row positions whose TCRdist is ``<= max_distance``."""
+        if not _is_nonempty_str(cdr3_beta) or (self.paired and not _is_nonempty_str(cdr3_alpha)):
+            return np.empty(0, dtype=np.int64)
+        radius = (
+            (DEFAULT_PAIRED_RADIUS if self.paired else DEFAULT_BETA_RADIUS)
+            if max_distance is None
+            else int(max_distance)
+        )
+        if radius < 0:
+            return np.empty(0, dtype=np.int64)
+        tb = trim_cdr3(cdr3_beta)
+        qb = _encode_seq(tb)
+        lqb = len(qb)
+        if self.paired:
+            ta = trim_cdr3(cdr3_alpha or "")
+            qa = _encode_seq(ta)
+            lqa = len(qa)
+        else:
+            ta = ""
+            qa = None
+            lqa = 0
+
+        bucket_cands, needs_exact_fallback = self._candidate_v_buckets(v_alpha, v_beta, radius)
+        if needs_exact_fallback:
+            exact_pos = self._exact_trimmed_pos.get((ta, tb))
+            return np.sort(exact_pos) if exact_pos is not None else np.empty(0, dtype=np.int64)
+
+        hit_pos: list[np.ndarray] = []
+        gap_unit = DEFAULT_GAP_PENALTY * DEFAULT_CDR3_WEIGHT
+
+        for vd, va_k, vb_k, exact_a, exact_b in bucket_cands:
+            if vd > radius:
+                break
+            rem_cdr3_unweighted = (radius - vd) // DEFAULT_CDR3_WEIGHT
+            for la, lb, mat_a, mat_b, pos_groups in self._buckets[(va_k, vb_k)]:
+                if (exact_b and lb != lqb) or (self.paired and exact_a and la != lqa):
+                    continue
+                len_lb = (abs(lqb - lb) + (abs(lqa - la) if self.paired else 0)) * gap_unit
+                if vd + len_lb > radius:
+                    continue
+                db_raw = _cdr3_dist_batch_diff_len(qb, mat_b)
+                if not self.paired:
+                    if exact_b:
+                        hits = np.flatnonzero(db_raw == 0)
+                    else:
+                        hits = np.flatnonzero(vd + db_raw * DEFAULT_CDR3_WEIGHT <= radius)
+                else:
+                    b_limit = 0 if exact_b else rem_cdr3_unweighted
+                    keep = np.flatnonzero(db_raw <= b_limit)
+                    if len(keep) == 0:
+                        continue
+                    assert qa is not None and mat_a is not None
+                    da_raw = _cdr3_dist_batch_diff_len(qa, mat_a[keep])
+                    if exact_a:
+                        ok_a = np.flatnonzero(da_raw == 0)
+                        if len(ok_a) == 0:
+                            continue
+                        keep = keep[ok_a]
+                        da_raw = da_raw[ok_a]
+                    tot = vd + (da_raw + db_raw[keep]) * DEFAULT_CDR3_WEIGHT
+                    hits = keep[np.flatnonzero(tot <= radius)]
+                if len(hits):
+                    hit_pos.extend(pos_groups[h] for h in hits)
+
+        if not hit_pos:
+            return np.empty(0, dtype=np.int64)
+        return np.unique(np.concatenate(hit_pos))

@@ -8,6 +8,21 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.46.0
+
+Standalone XeLaTeX preprint + Technical Report split, upgraded tumor/blood presets with tissue-matched Tier-2 backfill, FOXP3-dropout Treg co-marker rescue, external ML score ingestion, and zero-dependency repertoire/motif summaries (#465):
+
+- **Upgraded `solid-tumor`, `blood-tumor`, and `mpe` presets (`tcrsift.prioritize`, `til_prioritize`)**:
+  Added `TRTpred` to Tier-1 tumor presets (`solid-tumor`, `mpe`) and paired `NeoTCR_PBL`, `TRTpred`, and `MANAscore` in Tier 1 of `blood-tumor`. Added `BACKFILL_CONTEXT_SIGNATURES` so Tier-2 backfill in tumor contexts restricts to activation panels (`AIM`, `AcuteActivation`, `Proliferation`) while keeping resting-blood memory panels scored in `all_scored_clones.csv` for audit without diluting shortlists (opt-out via `--round-robin-mode flat`). Improved Meng PDAC tested precision from `82.9%` (`58/12`) to `89.7%` (`52/6`, highest validated TR count), Chiffelle melanoma from `26/17` (`60.5%`) to `27/13` (`67.5%`, beating `Scanpy` and `pyucell` on both recall and precision), and Pulliam MCC blood from `3/1` (`75.0%`) to `4/0` (`100%`).
+- **FOXP3-dropout Treg co-marker rescue (`tcrsift.prioritize`, `til_prioritize`, `cli.til`)**:
+  Under `--exclude-treg`, enabled default `--treg-comarker-rescue` (opt-out via `--no-treg-comarker-rescue`) combining `FOXP3` positivity with `RTKN2` and `IL2RA` co-expression (`FOXP3`/`RTKN2`/`IKZF2`). Cuts Oh bladder `CD4IL2RAHI` Treg contamination in half (`22.6% → 11.3%`) with zero effector loss while keeping Veatch melanoma at `0.0%` Treg and `9/9` `CD4_neo` clones.
+- **External ML classifier score ingestion (`--external-scores`, `--external-score-cols`)**:
+  Attach per-cell (`(sample, barcode)`, `barcode`, `obs_name`) or per-clone (`(donor, CDR3ab)`, `CDR3ab`, `CDR3_beta`) score tables—or pre-attached `adata.obs` columns—from external classifiers such as bone-marrow `TFiT` or `PredicTCR` directly into Tier-1 size-matched empirical-null calibration, Treg exclusion, chain-exclusivity deflation, round-robin budgeting, and construct assembly.
+- **Zero-dependency repertoire diversity & TCRdist motif clustering (`tcrsift.repertoire`, `tcrdist`)**:
+  Added `summarize_repertoire` (Shannon entropy, normalized clonality, Gini, Simpson/inverse-Simpson, D50, singleton/top-1/top-10 fractions; emitted automatically as `repertoire_summary.csv` by `tcrsift prioritize`) and `cluster_tcr_motifs` (connected components within paired/TRB TCRdist radius via `TCRDistIndex.query_radius`).
+- **Standalone XeLaTeX Preprint & Technical Report (`preprint/`, `docs/technical-report.md`, `scripts/build_technical_report.py`)**:
+  Renamed the living whitepaper to Technical Report (`docs/technical-report.md`) and created a frozen, 100%-public XeLaTeX preprint snapshot (`preprint/manuscript.md` → `tcrsift-preprint-{main,supplement,combined}.pdf`) with a new pipeline overview Figure 1, 47 verified references, and an expanded related-work comparison.
+
 ## 3.45.0
 
 Abundance-weighted PRISM chain exclusivity, ten primary-source-verified published tumor-reactive signatures, unified 15-cohort `datacache` benchmarks, and Nature/Cell-style preprint whitepaper overhaul:
