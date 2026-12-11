@@ -75,9 +75,9 @@ Circulating effector panels show the exact opposite sign. They actively avoid Tr
 
 Zooming into the five human solid-tumor CD8⁺ TIL cohorts (33 patients) clarifies why transcriptional scores dominate some tumor biopsies and invert in others (Figure 3; Table 2). **Meng** (PDAC, `GSE254250` [11]) and **Chiffelle** (melanoma baseline, `GSE222448` [12]) tested cloned TCRs against autologous tumor cells, establishing verified tumor-reactive (TR) and non-reactive (NTR) controls. **Caushi** (NSCLC post-anti-PD-1, `GSE176021` [13]) separated MANAFEST neoantigen (MANA) from Flu/EBV/CMV viral clones. By contrast, **Eberhardt** (HPV⁺ HNSCC, `GSE180268` [15]) and **Pulliam** (MCC, `GSE227708` [16]) labeled oncovirus-specific clones via pMHC multimers against *unlabeled* TILs.
 
-![The TumorReactive expression score across five human tumor cohorts. An AUROC of 0.50 represents chance ordering for the stated comparison.](assets/figures/benchmark_auroc_by_dataset.svg)
+![Paired TumorReactive versus clone-size AUROC across five human solid-tumor CD8+ TIL cohorts. An AUROC of 0.50 represents chance ordering for the stated comparison.](assets/figures/benchmark_auroc_by_dataset.svg)
 
-*Figure 3.  Clone-level AUROC of TCRsift’s nine-gene TumorReactive score (95% bootstrap intervals) across five human solid-tumor CD8⁺ TIL cohorts. Dashed line marks chance (0.50).*
+*Figure 3.  Paired clone-level AUROC (95% bootstrap intervals) comparing TCRsift’s nine-gene TumorReactive score (blue circles) against clone size (slate squares) across five human solid-tumor CD8⁺ TIL cohorts. Solid symbols mark cohorts with defined negative controls; hollow symbols mark unlabeled backgrounds. Dashed line marks chance (0.50).*
 
 **Table 2.** Clone-level AUROC of `TumorReactive` versus clone size across five human solid-tumor CD8⁺ TIL cohorts.
 

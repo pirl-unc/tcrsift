@@ -37,7 +37,7 @@ OUT_SUPP_PDF = PREPRINT_DIR / "tcrsift-preprint-supplement.pdf"
 OUT_COMBINED_PDF = PREPRINT_DIR / "tcrsift-preprint-combined.pdf"
 
 SUPPLEMENT_MARKER = "<!-- PART: SUPPLEMENT -->"
-TAG = "v3.46.1"
+TAG = "v3.46.2"
 TITLE_TEXT = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
 SUBTITLE_TEXT = "Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts"
 AUTHORS_TEXT = "Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent"
@@ -197,7 +197,7 @@ def table_colspec(rows: list[list[str]]) -> tuple[str, str]:
     if ncols == 4 and h0 == "Cohort":
         return r">{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}X r r", r"\small"
     if ncols == 4 and h0 == "Study and shortlist budget":
-        return r">{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth}", r"\small"
+        return r">{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.19\linewidth} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.17\linewidth}", r"\small"
     if ncols == 3 and h0 == "Experimental regime":
         return r">{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.29\linewidth} >{\raggedright\arraybackslash}X", r"\footnotesize"
     if ncols == 2 and h0 == "Measurement":
@@ -219,6 +219,8 @@ def table_colspec(rows: list[list[str]]) -> tuple[str, str]:
         ), r"\scriptsize"
     if ncols == 3 and h0 == "Tool":
         return r">{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.23\linewidth} >{\raggedright\arraybackslash}X", r"\footnotesize"
+    if ncols == 3 and h0 == "Variant or comparator":
+        return r">{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.27\linewidth}", r"\footnotesize"
     return " ".join([r">{\raggedright\arraybackslash}X"] * ncols), r"\small"
 
 
@@ -766,7 +768,7 @@ def main() -> None:
     # 2. Supplementary Information PDF
     supp_tex = build_latex_document(
         eyebrow=r"WORK IN PROGRESS $\cdot$ SUPPLEMENTARY INFORMATION $\cdot$ DRAFT PREPRINT",
-        meta_tex=rf"WIP Draft $\cdot$ Supplementary Methods, Tables S1--S3, and Figures S1--S14 $\cdot$ TCRsift {TAG} $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
+        meta_tex=rf"WIP Draft $\cdot$ Supplementary Methods, Tables S1--S4, and Figures S1--S14 $\cdot$ TCRsift {TAG} $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
         running_left=r"Rubinsteyn et al. $\cdot$ TCRsift (Supplementary Information)",
         running_right=r"Supplement (WIP Draft) $\cdot$ December 2026",
         abstract_tex="",

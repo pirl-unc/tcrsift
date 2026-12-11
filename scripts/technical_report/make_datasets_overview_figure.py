@@ -49,10 +49,10 @@ COHORTS = [
     (1, "Meng 2023 · PDAC TIL", "Hu", "CD8", "tumor", True, 94, 55, "94 / 55"),
     (1, "Chiffelle 2024 · Melanoma TIL", "Hu", "CD8", "tumor", True, 72, 94, "72 / 94"),
     (1, "Caushi 2021 · NSCLC TIL", "Hu", "CD8", "tumor", True, 18, 13, "18 / 13"),
-    (1, "Veatch 2022 · Melanoma CD4", "Hu", "CD4", "tumor", False, 28, 646, "28 / 646"),
+    (1, "Veatch 2022 · Melanoma CD4", "Hu", "CD4", "tumor", False, 28, 646, "28 / 646 (non-Treg)"),
     # Tier 2: pMHC multimer / tetramer / dextramer (6)
     (2, "Eberhardt 2021 · HPV+ HNSCC", "Hu", "CD8", "oncovir", False, 56, 710, "56 / 710"),
-    (2, "Pulliam 2024 · MCC blood & TIL", "Hu", "CD8", "oncovir", True, 32, 14, "32 / 14 (blood)"),
+    (2, "Pulliam 2024 · MCC blood & TIL", "Hu", "CD8", "oncovir", True, 32, 14, "32 / 14 blood; 5 / 53 TIL"),
     (2, "10x Genomics · Healthy blood", "Hu", "CD8", "pathogen", True, 2157, 161, "2,157 / 161"),
     (2, "Minervina 2022 · SARS-CoV-2", "Hu", "CD8", "pathogen", True, 46, 603, "46 / 603"),
     (2, "Kasmani 2022 · NOD islet/spleen", "Mo", "CD8", "self", True, 59, 75, "59 / 75"),

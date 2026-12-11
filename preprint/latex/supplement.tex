@@ -116,7 +116,7 @@
 \noindent\textit{\fontsize{10.6}{14}\selectfont\color{muted}Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts}\par\vspace{7pt}
 \noindent\textsf{\textbf{\fontsize{9.6}{13}\selectfont\color{ink}Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent}}\par\vspace{2pt}
 \noindent\textit{\fontsize{8.6}{11.8}\selectfont\color{muted}Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA $\cdot$ *Correspondence: alex.rubinsteyn@unc.edu}\par\vspace{5pt}
-\noindent\textsf{\fontsize{8.0}{10.5}\selectfont\color{muted}WIP Draft $\cdot$ Supplementary Methods, Tables S1--S3, and Figures S1--S14 $\cdot$ TCRsift v3.46.1 $\cdot$ \href{https://github.com/pirl-unc/tcrsift}{github.com/pirl-unc/tcrsift}}\par\vspace{6pt}
+\noindent\textsf{\fontsize{8.0}{10.5}\selectfont\color{muted}WIP Draft $\cdot$ Supplementary Methods, Tables S1--S4, and Figures S1--S14 $\cdot$ TCRsift v3.46.2 $\cdot$ \href{https://github.com/pirl-unc/tcrsift}{github.com/pirl-unc/tcrsift}}\par\vspace{6pt}
 }
 \begin{tcolorbox}[
   colback=wipbg,
@@ -190,6 +190,8 @@ S(c) = \frac{z_{\text{CXCL13}}(c) + z_{\text{ENTPD1}}(c) - z_{\text{IL7R}}(c)}{\
 \end{equation*}
 
 \item \textbf{Control-subtracted module enrichment (\code{geneset\_\allowbreak{}enrichment}):} \code{Scanpy}-style expression-binned control subtraction (\code{sc.tl.score\_\allowbreak{}genes}) across 25 expression bins with 50 control genes per bin for \code{NeoTCR8}, \code{NeoTCR4}, \code{NeoTCR\_\allowbreak{}PBL}, and \code{Meng\_\allowbreak{}TR30}.
+
+\item \textbf{Legacy 4-term PRISM (\code{PRISM\_\allowbreak{}legacy\_\allowbreak{}4term} in Figure 3):} Equal-weight average within-stratum percentile rank across four terms: low $\alpha$-chain post-selection probability ($-\text{Ppost}_\alpha$), low $\beta$-chain post-selection probability ($-\text{Ppost}_\beta$), high \code{AcuteActivation}, and high \code{Differentiated}. \code{Sequence rarity} (\code{PRISM\_\allowbreak{}ppost\_\allowbreak{}only}) averages only $-\text{Ppost}_\alpha$ and $-\text{Ppost}_\beta$.
 
 \item \textbf{Abundance-weighted chain exclusivity:} For paired clonotype $(\alpha, \beta)$ with cell count $w_{\alpha\beta}$ inside a donor, let $w_\alpha = \sum_{\beta'} w_{\alpha,\beta'}$ and $w_\beta = \sum_{\alpha'} w_{\alpha',\beta}$ be total donor cell counts carrying CDR3$\alpha$ or CDR3$\beta$ across all partner chains before gating. Then
 
@@ -301,6 +303,30 @@ Khatun LCMV [\hyperlink{ref-25}{25}] & \code{GSE158896} / 33201171 & Mouse CD4$^
 \code{soNNia} [\hyperlink{ref-8}{8}] & \code{0.4.0} (\code{torch 2.15.0}) & Post-thymic selection probability (\code{Ppost}) \\
 \code{stitchr} / \code{thimble} [\hyperlink{ref-9}{9}] & \code{1.3.1} (\code{HUMAN} + \code{MOUSE} IMGT) & Full-length TCR coding-sequence stitching \\
 \code{DNAChisel} [\hyperlink{ref-10}{10}] & \code{3.2.16} & Codon optimization \& DNA synthesis-hazard clearance \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Component ablation and donor-balanced comparator decomposition on Meng PDAC ($K = 150$) and Chiffelle melanoma ($K = 197$ paired clonotypes; \code{27/\allowbreak{}13} after $\beta$-chain collapse in Table 2).}
+\label{tab:S4}
+\vspace{2pt}
+{\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.27\linewidth}}
+\toprule
+\textbf{\textsf{Variant or comparator}} & \textbf{\textsf{Meng PDAC TR / NTR (precision)}} & \textbf{\textsf{Chiffelle Melanoma TR / NTR (precision)}} \\
+\midrule
+\textbf{TCRsift full (\code{solid-tumor})} & \textbf{52 / 6 (89.7\%)} & \textbf{28 / 13 (68.3\%)} \\
+Without tissue-matched backfill (flat) & 48 / 9 (84.2\%) & 22 / 18 (55.0\%) \\
+Without subset route (mean route only) & 49 / 4 (92.5\%, $K=139$) & 21 / 10 (67.7\%, $K=186$) \\
+Without empirical null (raw rank $\ge 0.90$) & 38 / 2 (95.0\%) & 14 / 11 (56.0\%) \\
+Single Tier-1 signature (\code{TumorReactive} only) & 44 / 2 (95.7\%, $K=83$) & 11 / 7 (61.1\%, $K=63$) \\
+\code{Scanpy (NeoTCR8)} pooled top-$K$ & 50 / 1 (98.0\%) & 11 / 7 (61.1\%) \\
+\code{Scanpy (NeoTCR8)} donor-balanced (TCRsift quotas) & 46 / 4 (92.0\%) & 20 / 12 (62.5\%) \\
+\code{pyucell (NeoTCR8)} pooled top-$K$ & 47 / 1 (97.9\%) & 14 / 9 (60.9\%) \\
+\code{pyucell (NeoTCR8)} donor-balanced (TCRsift quotas) & 46 / 1 (97.9\%) & 20 / 10 (66.7\%) \\
 \bottomrule
 \end{tabularx}}
 \end{table}

@@ -8,6 +8,16 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.46.2
+
+Preprint peer-review revisions, empirical ablations, and figure polish (#467):
+
+- **Preprint & benchmark analyses (`preprint/`, `benchmarks/head_to_head/reviewer_analyses.py`)**:
+  - Merged redundant Table 2 into a paired **Figure 4** (`TumorReactive` vs. `Clone size` with 95% bootstrap intervals across five human solid-tumor CD8⁺ TIL cohorts) and added per-donor AUROC distributions (`Meng` 7/8 patients, `Chiffelle` 8/9 patients) plus formal two-sided bootstrap $p$-values for Chiffelle T0 vs. Day-30 post-ACT collapse.
+  - Added full component ablation and donor-balanced `Scanpy`/`pyucell` decomposition (**Supplementary Table S4**) alongside fixed-$K$ ($K = 25, 50, 100$) and matched-$K$ comparisons (**Table 2**).
+  - Added empirical `--external-scores` demonstrations (`Chiffelle` `Scanpy NeoTCR8` 4/2 → 12/7; `Veatch` `pyucell NeoTCR4` Treg 33.3% → 0.0%), independent conventional CD4⁺ effector negative-control checks for `--treg-comarker-rescue` (`0/28` Veatch `CD4_neo`, `0/982` Khatun LCMV `GP66`), and 100k-cell `prioritize` runtime/memory scaling (`46.3 s`, `40 MB` peak heap).
+  - Reconciled Figure 2 (15 cohorts) vs. Figure 3 (16 contrasts) and Veatch `646` vs. `1,122` counts, clarified `TRTpred`/`MANAscore` gene-set proxies, defined legacy 4-term PRISM in Supplementary Methods, and expanded Methods coverage of dual-$\alpha$ T cells, $n < 5$ clones, and degenerate strata.
+
 ## 3.46.1
 
 Documentation and manuscript metadata polish (#466):

@@ -103,8 +103,8 @@ SIG_SPECS: list[tuple[str, str, str]] = [
     ("AntigenExperienced", "AntigenExperienced", "5+: IFNG, GZMB, PRF1,\nGNLY, NKG7"),
     ("CirculatingMemory", "CirculatingMemory", "2+/1−: +GZMK, IL7R / −CCR7"),
     # Family 5 (18..20): Sequence publicness & clonal expansion baselines
-    ("PRISM_legacy_4term", "PRISM legacy", "4-term: −Ppost, +Acute, −Naive"),
-    ("PRISM_ppost_only", "PRISM (−Ppost)", "α/β sequence rarity only"),
+    ("PRISM_legacy_4term", "Legacy PRISM", "4-term: −Ppost α/β, +Acute, +Diff."),
+    ("PRISM_ppost_only", "Sequence rarity", "−Ppost (α & β chains only)"),
     ("clone_size", "Clone size", "cell count baseline"),
 ]
 
@@ -140,8 +140,8 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
     })
 
     # Wide aspect ratio maximizing horizontal heatmap area (horizontal colorbar below)
-    fig, ax = plt.subplots(figsize=(15.2, 11.2), constrained_layout=False)
-    fig.subplots_adjust(left=0.165, right=0.915, top=0.84, bottom=0.11)
+    fig, ax = plt.subplots(figsize=(15.2, 11.8), constrained_layout=False)
+    fig.subplots_adjust(left=0.168, right=0.915, top=0.84, bottom=0.105)
     cmap = plt.get_cmap("RdBu_r").copy()
     cmap.set_bad(color="#ECEFF1")
     masked = np.ma.masked_invalid(mat)
@@ -166,17 +166,17 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
     # Custom two-tier left row labels: bold signature name on top, compact wrapped details below
     for i, (r_name, r_det) in enumerate(zip(row_names, row_details)):
         is_multiline_det = "\n" in r_det
-        y_name = i - (0.23 if is_multiline_det else 0.14)
-        y_det = i + (0.16 if is_multiline_det else 0.19)
+        y_name = i - (0.21 if is_multiline_det else 0.13)
+        y_det = i + (0.14 if is_multiline_det else 0.17)
         ax.text(
             -0.60, y_name, r_name,
-            ha="right", va="center", fontsize=8.4, fontweight="bold",
+            ha="right", va="center", fontsize=8.3, fontweight="bold",
             color=MPL_NAVY, clip_on=False,
         )
         ax.text(
             -0.60, y_det, r_det,
-            ha="right", va="center", fontsize=6.0 if is_multiline_det else 6.4,
-            color="#5A646E", clip_on=False, linespacing=1.06,
+            ha="right", va="center", fontsize=5.75 if is_multiline_det else 6.3,
+            color="#5A646E", clip_on=False, linespacing=1.04,
         )
 
     # Fine cell grid

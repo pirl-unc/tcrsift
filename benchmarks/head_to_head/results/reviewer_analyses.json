@@ -1,0 +1,610 @@
+{
+  "ablation": {
+    "meng_pdac": {
+      "full_tcrsift": {
+        "k": 150,
+        "tp": 52,
+        "fp": 6,
+        "precision": 0.8966
+      },
+      "no_tiered_backfill_flat": {
+        "k": 150,
+        "tp": 48,
+        "fp": 9,
+        "precision": 0.8421
+      },
+      "no_subset_route_mean_only": {
+        "k": 139,
+        "tp": 49,
+        "fp": 4,
+        "precision": 0.9245
+      },
+      "no_empirical_null_rank_only": {
+        "k": 150,
+        "tp": 38,
+        "fp": 2,
+        "precision": 0.95
+      },
+      "no_donor_round_robin_pooled": {
+        "k": 150,
+        "tp": 52,
+        "fp": 6,
+        "precision": 0.8966
+      },
+      "tier1_only_single_TumorReactive": {
+        "k": 83,
+        "tp": 44,
+        "fp": 2,
+        "precision": 0.9565
+      },
+      "scanpy_NeoTCR8_pooled": {
+        "k": 150,
+        "tp": 50,
+        "fp": 1,
+        "precision": 0.9804
+      },
+      "scanpy_NeoTCR8_donor_balanced": {
+        "k": 150,
+        "tp": 46,
+        "fp": 4,
+        "precision": 0.92
+      },
+      "pyucell_NeoTCR8_pooled": {
+        "k": 150,
+        "tp": 47,
+        "fp": 1,
+        "precision": 0.9792
+      },
+      "pyucell_NeoTCR8_donor_balanced": {
+        "k": 150,
+        "tp": 46,
+        "fp": 1,
+        "precision": 0.9787
+      }
+    },
+    "chiffelle_melanoma": {
+      "full_tcrsift": {
+        "k": 197,
+        "tp": 28,
+        "fp": 13,
+        "precision": 0.6829
+      },
+      "no_tiered_backfill_flat": {
+        "k": 197,
+        "tp": 22,
+        "fp": 18,
+        "precision": 0.55
+      },
+      "no_subset_route_mean_only": {
+        "k": 186,
+        "tp": 21,
+        "fp": 10,
+        "precision": 0.6774
+      },
+      "no_empirical_null_rank_only": {
+        "k": 197,
+        "tp": 14,
+        "fp": 11,
+        "precision": 0.56
+      },
+      "no_chain_exclusivity": {
+        "k": 197,
+        "tp": 28,
+        "fp": 13,
+        "precision": 0.6829
+      },
+      "no_donor_round_robin_pooled": {
+        "k": 197,
+        "tp": 28,
+        "fp": 13,
+        "precision": 0.6829
+      },
+      "tier1_only_single_TumorReactive": {
+        "k": 63,
+        "tp": 11,
+        "fp": 7,
+        "precision": 0.6111
+      },
+      "scanpy_NeoTCR8_pooled": {
+        "k": 197,
+        "tp": 11,
+        "fp": 7,
+        "precision": 0.6111
+      },
+      "scanpy_NeoTCR8_donor_balanced": {
+        "k": 197,
+        "tp": 20,
+        "fp": 12,
+        "precision": 0.625
+      },
+      "pyucell_NeoTCR8_pooled": {
+        "k": 197,
+        "tp": 14,
+        "fp": 9,
+        "precision": 0.6087
+      },
+      "pyucell_NeoTCR8_donor_balanced": {
+        "k": 197,
+        "tp": 20,
+        "fp": 10,
+        "precision": 0.6667
+      }
+    }
+  },
+  "fixed_k": {
+    "meng_pdac": {
+      "25": {
+        "tcrsift": {
+          "k": 25,
+          "tp": 13,
+          "fp": 0,
+          "precision": 1.0
+        },
+        "scanpy_NeoTCR8": {
+          "k": 25,
+          "tp": 10,
+          "fp": 0,
+          "precision": 1.0
+        },
+        "scanpy_donor_balanced": {
+          "k": 25,
+          "tp": 11,
+          "fp": 0,
+          "precision": 1.0
+        },
+        "pyucell_NeoTCR8": {
+          "k": 25,
+          "tp": 8,
+          "fp": 0,
+          "precision": 1.0
+        }
+      },
+      "50": {
+        "tcrsift": {
+          "k": 50,
+          "tp": 26,
+          "fp": 2,
+          "precision": 0.9286
+        },
+        "scanpy_NeoTCR8": {
+          "k": 50,
+          "tp": 20,
+          "fp": 0,
+          "precision": 1.0
+        },
+        "scanpy_donor_balanced": {
+          "k": 50,
+          "tp": 21,
+          "fp": 1,
+          "precision": 0.9545
+        },
+        "pyucell_NeoTCR8": {
+          "k": 50,
+          "tp": 16,
+          "fp": 1,
+          "precision": 0.9412
+        }
+      },
+      "100": {
+        "tcrsift": {
+          "k": 100,
+          "tp": 43,
+          "fp": 3,
+          "precision": 0.9348
+        },
+        "scanpy_NeoTCR8": {
+          "k": 100,
+          "tp": 32,
+          "fp": 1,
+          "precision": 0.9697
+        },
+        "scanpy_donor_balanced": {
+          "k": 100,
+          "tp": 35,
+          "fp": 1,
+          "precision": 0.9722
+        },
+        "pyucell_NeoTCR8": {
+          "k": 100,
+          "tp": 34,
+          "fp": 1,
+          "precision": 0.9714
+        }
+      },
+      "150": {
+        "tcrsift": {
+          "k": 150,
+          "tp": 52,
+          "fp": 6,
+          "precision": 0.8966
+        },
+        "scanpy_NeoTCR8": {
+          "k": 150,
+          "tp": 50,
+          "fp": 1,
+          "precision": 0.9804
+        },
+        "scanpy_donor_balanced": {
+          "k": 150,
+          "tp": 46,
+          "fp": 4,
+          "precision": 0.92
+        },
+        "pyucell_NeoTCR8": {
+          "k": 150,
+          "tp": 47,
+          "fp": 1,
+          "precision": 0.9792
+        }
+      }
+    },
+    "chiffelle_melanoma": {
+      "25": {
+        "tcrsift": {
+          "k": 25,
+          "tp": 3,
+          "fp": 3,
+          "precision": 0.5
+        },
+        "scanpy_NeoTCR8": {
+          "k": 25,
+          "tp": 1,
+          "fp": 1,
+          "precision": 0.5
+        },
+        "scanpy_donor_balanced": {
+          "k": 25,
+          "tp": 1,
+          "fp": 2,
+          "precision": 0.3333
+        },
+        "pyucell_NeoTCR8": {
+          "k": 25,
+          "tp": 1,
+          "fp": 0,
+          "precision": 1.0
+        }
+      },
+      "50": {
+        "tcrsift": {
+          "k": 50,
+          "tp": 7,
+          "fp": 7,
+          "precision": 0.5
+        },
+        "scanpy_NeoTCR8": {
+          "k": 50,
+          "tp": 4,
+          "fp": 1,
+          "precision": 0.8
+        },
+        "scanpy_donor_balanced": {
+          "k": 50,
+          "tp": 3,
+          "fp": 5,
+          "precision": 0.375
+        },
+        "pyucell_NeoTCR8": {
+          "k": 50,
+          "tp": 3,
+          "fp": 1,
+          "precision": 0.75
+        }
+      },
+      "100": {
+        "tcrsift": {
+          "k": 100,
+          "tp": 14,
+          "fp": 11,
+          "precision": 0.56
+        },
+        "scanpy_NeoTCR8": {
+          "k": 100,
+          "tp": 6,
+          "fp": 4,
+          "precision": 0.6
+        },
+        "scanpy_donor_balanced": {
+          "k": 100,
+          "tp": 13,
+          "fp": 8,
+          "precision": 0.619
+        },
+        "pyucell_NeoTCR8": {
+          "k": 100,
+          "tp": 6,
+          "fp": 4,
+          "precision": 0.6
+        }
+      },
+      "197": {
+        "tcrsift": {
+          "k": 197,
+          "tp": 28,
+          "fp": 13,
+          "precision": 0.6829
+        },
+        "scanpy_NeoTCR8": {
+          "k": 197,
+          "tp": 11,
+          "fp": 7,
+          "precision": 0.6111
+        },
+        "scanpy_donor_balanced": {
+          "k": 197,
+          "tp": 21,
+          "fp": 12,
+          "precision": 0.6364
+        },
+        "pyucell_NeoTCR8": {
+          "k": 197,
+          "tp": 14,
+          "fp": 9,
+          "precision": 0.6087
+        }
+      }
+    }
+  },
+  "external_scores_demo": {
+    "chiffelle_scanpy_neotcr8": {
+      "raw_scanpy_topk_at_matched_k": {
+        "k": 64,
+        "tp": 4,
+        "fp": 2,
+        "precision": 0.6667
+      },
+      "external_score_in_tcrsift": {
+        "k": 64,
+        "tp": 12,
+        "fp": 7,
+        "precision": 0.6316
+      }
+    },
+    "veatch_pyucell_neotcr4": {
+      "k": 48,
+      "raw_pyucell_neo": 4,
+      "raw_pyucell_treg": 16,
+      "raw_pyucell_treg_frac": 0.3333,
+      "tcrsift_ext_neo": 5,
+      "tcrsift_ext_treg": 0,
+      "tcrsift_ext_treg_frac": 0.0
+    }
+  },
+  "per_donor_auroc": {
+    "meng_pdac": [
+      {
+        "donor": "TIPC262",
+        "n_pos": 11,
+        "n_neg": 8,
+        "TumorReactive": 0.875,
+        "clone_size": 0.2273
+      },
+      {
+        "donor": "TIPC282",
+        "n_pos": 14,
+        "n_neg": 5,
+        "TumorReactive": 0.9429,
+        "clone_size": 0.2357
+      },
+      {
+        "donor": "TIPC301",
+        "n_pos": 5,
+        "n_neg": 12,
+        "TumorReactive": 0.3917,
+        "clone_size": 0.625
+      },
+      {
+        "donor": "TIPC309",
+        "n_pos": 21,
+        "n_neg": 13,
+        "TumorReactive": 1.0,
+        "clone_size": 0.456
+      },
+      {
+        "donor": "TIPC413",
+        "n_pos": 10,
+        "n_neg": 3,
+        "TumorReactive": 0.6333,
+        "clone_size": 0.15
+      },
+      {
+        "donor": "TIPC416",
+        "n_pos": 9,
+        "n_neg": 3,
+        "TumorReactive": 0.6667,
+        "clone_size": 0.2963
+      },
+      {
+        "donor": "TIPC418",
+        "n_pos": 5,
+        "n_neg": 8,
+        "TumorReactive": 0.65,
+        "clone_size": 0.4125
+      },
+      {
+        "donor": "TIPC432",
+        "n_pos": 13,
+        "n_neg": 3,
+        "TumorReactive": 0.8718,
+        "clone_size": 0.0
+      }
+    ],
+    "chiffelle_melanoma": [
+      {
+        "donor": "P1",
+        "n_pos": 3,
+        "n_neg": 16,
+        "TumorReactive": 0.7708,
+        "clone_size": 0.1562
+      },
+      {
+        "donor": "P10",
+        "n_pos": 3,
+        "n_neg": 15,
+        "TumorReactive": 0.5333,
+        "clone_size": 0.5
+      },
+      {
+        "donor": "P11",
+        "n_pos": 3,
+        "n_neg": 12,
+        "TumorReactive": 0.9444,
+        "clone_size": 0.8611
+      },
+      {
+        "donor": "P13",
+        "n_pos": 5,
+        "n_neg": 7,
+        "TumorReactive": 0.8857,
+        "clone_size": 0.2571
+      },
+      {
+        "donor": "P2",
+        "n_pos": 19,
+        "n_neg": 8,
+        "TumorReactive": 1.0,
+        "clone_size": 0.3849
+      },
+      {
+        "donor": "P3",
+        "n_pos": 21,
+        "n_neg": 12,
+        "TumorReactive": 0.7262,
+        "clone_size": 0.7123
+      },
+      {
+        "donor": "P7",
+        "n_pos": 10,
+        "n_neg": 3,
+        "TumorReactive": 0.6667,
+        "clone_size": 0.7
+      },
+      {
+        "donor": "P8",
+        "n_pos": 15,
+        "n_neg": 13,
+        "TumorReactive": 0.8359,
+        "clone_size": 0.5718
+      },
+      {
+        "donor": "P9",
+        "n_pos": 4,
+        "n_neg": 10,
+        "TumorReactive": 0.425,
+        "clone_size": 0.3625
+      }
+    ],
+    "veatch_melanoma_cd4": [
+      {
+        "donor": "X197",
+        "n_pos": 2,
+        "n_neg": 271,
+        "uc_neotcr4": 0.7934,
+        "clone_size": 0.9271
+      },
+      {
+        "donor": "X198",
+        "n_pos": 12,
+        "n_neg": 195,
+        "uc_neotcr4": 0.5838,
+        "clone_size": 0.5402
+      },
+      {
+        "donor": "X205",
+        "n_pos": 12,
+        "n_neg": 92,
+        "uc_neotcr4": 0.76,
+        "clone_size": 0.6436
+      },
+      {
+        "donor": "X422",
+        "n_pos": 2,
+        "n_neg": 100,
+        "uc_neotcr4": 0.835,
+        "clone_size": 0.9775
+      }
+    ]
+  },
+  "chiffelle_act_pvalues": {
+    "TumorReactive": {
+      "auroc_t0": 0.7466,
+      "auroc_t30": 0.5699,
+      "diff": 0.1766,
+      "diff_ci95": [
+        -0.0099,
+        0.3667
+      ],
+      "p_two_sided": 0.0692
+    },
+    "NeoTCR8": {
+      "auroc_t0": 0.6837,
+      "auroc_t30": 0.4207,
+      "diff": 0.2629,
+      "diff_ci95": [
+        0.0755,
+        0.4517
+      ],
+      "p_two_sided": 0.0059
+    },
+    "AntigenExperienced": {
+      "auroc_t0": 0.6442,
+      "auroc_t30": 0.2902,
+      "diff": 0.354,
+      "diff_ci95": [
+        0.1633,
+        0.5371
+      ],
+      "p_two_sided": 0.0002
+    },
+    "Differentiated": {
+      "auroc_t0": 0.6243,
+      "auroc_t30": 0.4196,
+      "diff": 0.2047,
+      "diff_ci95": [
+        0.0116,
+        0.3974
+      ],
+      "p_two_sided": 0.0401
+    },
+    "Cytolytic": {
+      "auroc_t0": 0.6349,
+      "auroc_t30": 0.4295,
+      "diff": 0.2054,
+      "diff_ci95": [
+        0.0089,
+        0.3999
+      ],
+      "p_two_sided": 0.0389
+    }
+  },
+  "fischer_cd4_treg_safety": {
+    "total_stim_cd4_clones_ge2": 0,
+    "foxp3_only_flagged": 0,
+    "comarker_rescue_flagged": 0,
+    "naive_il2ra_ge_0.30_flagged": 0,
+    "conv_activated_cd4_clones": 0,
+    "conv_activated_flagged_by_foxp3_only": 0,
+    "conv_activated_flagged_by_comarker_rescue": 0,
+    "conv_activated_flagged_by_naive_il2ra": 0
+  },
+  "runtime_scaling": {
+    "meng_pdac": {
+      "n_cells": 14396,
+      "n_signatures": 10,
+      "seconds": 48.33,
+      "peak_mb": 1112.8
+    },
+    "chiffelle_melanoma": {
+      "n_cells": 12017,
+      "n_signatures": 10,
+      "seconds": 40.04,
+      "peak_mb": 88.1
+    },
+    "synthetic_100k_10donors": {
+      "n_cells": 100000,
+      "n_signatures": 10,
+      "seconds": 46.31,
+      "peak_mb": 39.5
+    }
+  }
+}
