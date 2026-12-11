@@ -38,6 +38,9 @@
 \definecolor{codeink}{HTML}{26323D}
 \definecolor{rulegray}{HTML}{D2D7DC}
 \definecolor{tint}{HTML}{F7F8FA}
+\definecolor{wipbg}{HTML}{FDF8EC}
+\definecolor{wipborder}{HTML}{E6D2A2}
+\definecolor{wipaccent}{HTML}{8C5A00}
 
 \color{ink}
 \setstretch{1.14}
@@ -92,7 +95,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\fontsize{8.2}{10}\selectfont\color{muted}\textit{Rubinsteyn et al. $\cdot$ TCRsift}}
-\fancyhead[R]{\fontsize{7.5}{10}\selectfont\color{muted}\textsf{Preprint $\cdot$ December 2026}}
+\fancyhead[R]{\fontsize{7.5}{10}\selectfont\color{muted}\textsf{Preprint (WIP Draft) $\cdot$ December 2026}}
 \fancyfoot[C]{\fontsize{8.6}{10}\selectfont\color{muted}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
@@ -108,14 +111,30 @@
 \thispagestyle{plain}
 
 {\raggedright
-\noindent\textsf{\textbf{\fontsize{7.8}{10}\selectfont\color{accent}PREPRINT $\cdot$ BIOINFORMATICS / IMMUNOLOGY}}\par\vspace{4pt}
+\noindent\textsf{\textbf{\fontsize{7.8}{10}\selectfont\color{accent}WORK IN PROGRESS $\cdot$ DRAFT PREPRINT $\cdot$ BIOINFORMATICS / IMMUNOLOGY}}\par\vspace{4pt}
 \noindent\textsf{\textbf{\fontsize{16.5}{20.5}\selectfont\color{ink}TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing}}\par\vspace{4pt}
 \noindent\textit{\fontsize{10.6}{14}\selectfont\color{muted}Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts}\par\vspace{7pt}
 \noindent\textsf{\textbf{\fontsize{9.6}{13}\selectfont\color{ink}Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent}}\par\vspace{2pt}
 \noindent\textit{\fontsize{8.6}{11.8}\selectfont\color{muted}Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA $\cdot$ *Correspondence: alex.rubinsteyn@unc.edu}\par\vspace{5pt}
-\noindent\textsf{\fontsize{8.0}{10.5}\selectfont\color{muted}TCRsift v3.46.0 $\cdot$ December 2026 $\cdot$ Code \& harmonized public benchmarks: \href{https://github.com/pirl-unc/tcrsift}{github.com/pirl-unc/tcrsift}}\par\vspace{6pt}
+\noindent\textsf{\fontsize{8.0}{10.5}\selectfont\color{muted}WIP Draft (not yet submitted) $\cdot$ TCRsift v3.46.1 $\cdot$ December 2026 $\cdot$ Code \& harmonized public benchmarks: \href{https://github.com/pirl-unc/tcrsift}{github.com/pirl-unc/tcrsift}}\par\vspace{6pt}
 }
-\noindent\textcolor{ink}{\rule{\textwidth}{0.65pt}}\par\vspace{10pt}
+\begin{tcolorbox}[
+  colback=wipbg,
+  colframe=wipborder,
+  boxrule=0.5pt,
+  leftrule=2.2pt,
+  borderline west={2.2pt}{0pt}{wipaccent},
+  arc=0pt,
+  left=8pt,
+  right=8pt,
+  top=4.5pt,
+  bottom=4.5pt,
+  before skip=2pt,
+  after skip=6pt
+]
+\noindent\textsf{\fontsize{8.2}{11}\selectfont\textbf{\color{wipaccent}WORK IN PROGRESS (DRAFT):} \color{ink}This manuscript is an active working draft and has not yet been submitted for peer review or posted to a preprint server.}
+\end{tcolorbox}
+\noindent\textcolor{ink}{\rule{\textwidth}{0.65pt}}\par\vspace{8pt}
 
 \begin{tcolorbox}[
   colback=tint,

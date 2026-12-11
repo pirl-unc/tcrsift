@@ -8,6 +8,13 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.46.1
+
+Documentation and manuscript metadata polish (#466):
+
+- **Technical Report (`docs/technical-report.md`, `scripts/build_technical_report.py`)**: Removed personal author lines, running-header author names, and author-specific declarations from the living Technical Report while retaining PIRL / UNC Lineberger institutional attribution and rebuilt PDF/DOCX artifacts.
+- **Preprint draft (`preprint/`)**: Preserved author list and clearly marked all compiled preprint PDFs (`main`, `supplement`, `combined`), Markdown source, and README as **Work in Progress (WIP) Draft — not yet submitted**.
+
 ## 3.46.0
 
 Standalone XeLaTeX preprint + Technical Report split, upgraded tumor/blood presets with tissue-matched Tier-2 backfill, FOXP3-dropout Treg co-marker rescue, external ML score ingestion, and zero-dependency repertoire/motif summaries (#465):

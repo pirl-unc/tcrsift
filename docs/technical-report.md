@@ -2,11 +2,9 @@
 
 Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts
 
-**Alex Rubinsteyn\*, Sarah Bennett, Benjamin G. Vincent**
+*Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA*
 
-*Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA · \*Correspondence: alex.rubinsteyn@unc.edu*
-
-**December 2026** · [Download Technical Report PDF](assets/technical-report/tcrsift-technical-report.pdf) · [Download Word](assets/technical-report/tcrsift-technical-report.docx) · [Preprint PDF](https://github.com/pirl-unc/tcrsift/blob/main/preprint/tcrsift-preprint-main.pdf) · [Reanalysis methods](https://github.com/pirl-unc/tcrsift/blob/main/benchmarks/REANALYSIS_METHODS.md)
+**December 2026** · [Download Technical Report PDF](assets/technical-report/tcrsift-technical-report.pdf) · [Download Word](assets/technical-report/tcrsift-technical-report.docx) · [Preprint Draft (WIP) PDF](https://github.com/pirl-unc/tcrsift/blob/main/preprint/tcrsift-preprint-main.pdf) · [Reanalysis methods](https://github.com/pirl-unc/tcrsift/blob/main/benchmarks/REANALYSIS_METHODS.md)
 
 ### Abstract
 
@@ -353,14 +351,6 @@ All analyses reported in this manuscript and its Supplementary Information are s
 ### Funding
 
 This work was supported by the Jaime Leandro Foundation.
-
-### Author contributions
-
-A.R. conceived the framework, designed and implemented TCRsift, ran the harmonized public benchmarks, and wrote the manuscript. S.B. contributed to software requirements, biological validation analysis, and manuscript review. B.G.V. supervised the translational immunology design and reviewed and edited the manuscript.
-
-### Competing interests
-
-A.R. and B.G.V. are co-founders and equity holders in Pathfinder Oncology and Exergy Bio. S.B. declares no competing interests.
 
 ## References
 
