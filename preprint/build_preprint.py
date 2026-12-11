@@ -280,7 +280,7 @@ def render_single_figure_tex(
         )
     elif "public_datasets_ground_truth" in pdf_rel:
         dims = r"width=0.99\textwidth,height=0.58\textheight,keepaspectratio"
-    elif any(k in pdf_rel for k in ("background_", "subset_", "round_robin", "h2h_", "benchmark_selection_")):
+    elif fig_id.startswith("S"):
         dims = r"width=0.88\textwidth,height=0.34\textheight,keepaspectratio"
     else:
         dims = r"width=0.90\textwidth,height=0.40\textheight,keepaspectratio"
@@ -360,29 +360,17 @@ def md_body_to_tex(
             close_refs()
             heading_text = line[3:].strip()
             i += 1
-            while i < len(lines) and not lines[i].strip():
-                i += 1
-            kicker_text = None
-            if (
-                i < len(lines)
-                and lines[i].strip().startswith("*")
-                and lines[i].strip().endswith("*")
-                and not lines[i].strip().startswith("**")
-            ):
-                kicker_text = lines[i].strip()[1:-1]
-                i += 1
             if heading_text in {"Supplementary Tables", "Supplementary Figures"}:
                 if is_supplement and heading_text == "Supplementary Tables":
                     out.append(r"\endgroup")
                 out.append(r"\clearpage")
             if is_supplement and heading_text == "Supplementary Methods":
                 out.append(r"\begingroup\setstretch{1.05}\setlength{\parskip}{3.2pt}")
-            if kicker_text:
-                out.append(rf"\sectionkicker{{{escape_tex(kicker_text.upper())}}}")
+            out.append(r"\Needspace{10\baselineskip}")
             out.append(rf"\section*{{{md_inline_to_tex(heading_text, link_refs=False)}}}")
             if heading_text == "References":
-                out.append(r"\begingroup\footnotesize\setlength{\parskip}{1.5pt}")
-                out.append(r"\begin{enumerate}[leftmargin=2.1em, itemsep=2.2pt, topsep=3pt, parsep=0pt]")
+                out.append(r"\begingroup\footnotesize\setlength{\parskip}{1.2pt}")
+                out.append(r"\begin{enumerate}[leftmargin=2.1em, itemsep=1.6pt, topsep=2.5pt, parsep=0pt]")
                 in_references = True
             continue
 
@@ -391,11 +379,20 @@ def md_body_to_tex(
             close_itemize()
             close_refs()
             heading_text = line[4:].strip()
-            if heading_text == "Introduction":
-                out.append(r"\sectionkicker{INTRODUCTION}")
-                out.append(r"\section*{Introduction}")
-            else:
-                out.append(rf"\subsection*{{{md_inline_to_tex(heading_text, link_refs=False)}}}")
+            if not (out and out[-1].startswith(r"\section*{")):
+                out.append(r"\Needspace{5\baselineskip}")
+            out.append(rf"\subsection*{{{md_inline_to_tex(heading_text, link_refs=False)}}}")
+            i += 1
+            continue
+
+        # Subsubsection heading (#### ...)
+        if line.startswith("#### "):
+            close_itemize()
+            close_refs()
+            heading_text = line[5:].strip()
+            if not (out and out[-1].startswith((r"\section*{", r"\subsection*{"))):
+                out.append(r"\Needspace{4\baselineskip}")
+            out.append(rf"\subsubsection*{{{md_inline_to_tex(heading_text, link_refs=False)}}}")
             i += 1
             continue
 
@@ -634,21 +631,21 @@ def build_latex_document(
 % Inline code styling
 \newcommand{{\code}}[1]{{\texttt{{\color{{codeink}}#1}}}}
 
-% Section kickers & headings
-\newcommand{{\sectionkicker}}[1]{{%
-  \par\addvspace{{12pt}}%
-  \Needspace{{8\baselineskip}}%
-  \noindent\textsf{{\textbf{{\fontsize{{7.2}}{{9}}\selectfont\color{{accent}}#1}}}}\par\nobreak\vspace{{1.5pt}}%
-}}
+% Classic academic section hierarchy (Nature / eLife style)
 \titleformat{{\section}}
-  {{\sffamily\bfseries\fontsize{{12.0}}{{15.0}}\selectfont\color{{ink}}}}
-  {{}}{{0pt}}{{}}
-\titlespacing*{{\section}}{{0pt}}{{2pt}}{{4.5pt}}
+  {{\sffamily\bfseries\fontsize{{12.4}}{{15.5}}\selectfont\color{{ink}}}}
+  {{}}{{0pt}}{{}}[{{\vspace{{2pt}}\color{{rulegray}}\titlerule[0.45pt]}}]
+\titlespacing*{{\section}}{{0pt}}{{14pt}}{{6pt}}
 
 \titleformat{{\subsection}}
-  {{\sffamily\bfseries\fontsize{{9.7}}{{13.0}}\selectfont\color{{ink}}}}
+  {{\sffamily\bfseries\fontsize{{10.3}}{{13.5}}\selectfont\color{{ink}}}}
   {{}}{{0pt}}{{}}
-\titlespacing*{{\subsection}}{{0pt}}{{8.5pt}}{{3pt}}
+\titlespacing*{{\subsection}}{{0pt}}{{10pt}}{{3.5pt}}
+
+\titleformat{{\subsubsection}}
+  {{\sffamily\bfseries\fontsize{{9.4}}{{12.5}}\selectfont\color{{accent}}}}
+  {{}}{{0pt}}{{}}
+\titlespacing*{{\subsubsection}}{{0pt}}{{7.5pt}}{{2pt}}
 
 % Float & caption tuning
 \renewcommand{{\topfraction}}{{0.92}}

@@ -58,21 +58,21 @@
 % Inline code styling
 \newcommand{\code}[1]{\texttt{\color{codeink}#1}}
 
-% Section kickers & headings
-\newcommand{\sectionkicker}[1]{%
-  \par\addvspace{12pt}%
-  \Needspace{8\baselineskip}%
-  \noindent\textsf{\textbf{\fontsize{7.2}{9}\selectfont\color{accent}#1}}\par\nobreak\vspace{1.5pt}%
-}
+% Classic academic section hierarchy (Nature / eLife style)
 \titleformat{\section}
-  {\sffamily\bfseries\fontsize{12.0}{15.0}\selectfont\color{ink}}
-  {}{0pt}{}
-\titlespacing*{\section}{0pt}{2pt}{4.5pt}
+  {\sffamily\bfseries\fontsize{12.4}{15.5}\selectfont\color{ink}}
+  {}{0pt}{}[{\vspace{2pt}\color{rulegray}\titlerule[0.45pt]}]
+\titlespacing*{\section}{0pt}{14pt}{6pt}
 
 \titleformat{\subsection}
-  {\sffamily\bfseries\fontsize{9.7}{13.0}\selectfont\color{ink}}
+  {\sffamily\bfseries\fontsize{10.3}{13.5}\selectfont\color{ink}}
   {}{0pt}{}
-\titlespacing*{\subsection}{0pt}{8.5pt}{3pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3.5pt}
+
+\titleformat{\subsubsection}
+  {\sffamily\bfseries\fontsize{9.4}{12.5}\selectfont\color{accent}}
+  {}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{7.5pt}{2pt}
 
 % Float & caption tuning
 \renewcommand{\topfraction}{0.92}
@@ -126,7 +126,7 @@
 \renewcommand{\thetable}{S\arabic{table}}
 \begingroup\setstretch{1.05}\setlength{\parskip}{3.2pt}
 
-\sectionkicker{SUPPLEMENTARY INFORMATION}
+\Needspace{10\baselineskip}
 
 \section*{Supplementary Methods}
 
@@ -146,6 +146,8 @@ Every public benchmark suite, AUROC heatmap, and head-to-head comparison in the 
 \item \textbf{Harmonized \code{datacache} store} (\code{benchmarks/\allowbreak{}cohorts.py}): registers all 15 public cohorts and writes \code{cohorts.csv}, \code{cohorts\_\allowbreak{}manifest.json}, \code{signature\_\allowbreak{}aurocs.csv}, \code{labelled\_\allowbreak{}clones.csv.gz}, and SQLite \code{tcrsift\_\allowbreak{}benchmarks.db}. Full execution runs via \code{python benchmarks/\allowbreak{}run\_\allowbreak{}all.py --bench-env /\allowbreak{}tmp/\allowbreak{}tcrsift-bench-env --figures}.
 
 \end{itemize}
+
+\Needspace{5\baselineskip}
 
 \subsection*{Mathematical definitions of scoring families and chain exclusivity}
 
@@ -180,6 +182,8 @@ When a clone is paired exclusively ($w_{\alpha\beta} = w_\alpha = w_\beta$), $\t
 
 \end{itemize}
 
+\Needspace{5\baselineskip}
+
 \subsection*{Database holdout and head-to-head comparator protocol}
 
 To prevent circular self-retrieval during VDJdb benchmarking, all records linked to the query study’s PMID or accession (\code{PMID:35667687} for Kasmani [\hyperlink{ref-24}{24}], \code{PMID:35383307} for Minervina [\hyperlink{ref-20}{20}], and 10x Genomics Healthy Donor entries [\hyperlink{ref-19}{19}]) are stripped from VDJdb prior to building the query index. All nine external tools were installed in a single isolated Python 3.11 environment (\code{benchmarks/\allowbreak{}setup\_\allowbreak{}bench\_\allowbreak{}env.sh}; Supplementary Table S3) and invoked on identical preprocessed inputs via \code{benchmarks/\allowbreak{}head\_\allowbreak{}to\_\allowbreak{}head/\allowbreak{}run.py --stage all}.
@@ -189,7 +193,7 @@ To prevent circular self-retrieval during VDJdb benchmarking, all records linked
 
 \clearpage
 
-\sectionkicker{SUPPLEMENTARY INFORMATION}
+\Needspace{10\baselineskip}
 
 \section*{Supplementary Tables}
 
@@ -284,21 +288,21 @@ Khatun LCMV [\hyperlink{ref-25}{25}] & \code{GSE158896} / 33201171 & Mouse CD4$^
 
 \clearpage
 
-\sectionkicker{SUPPLEMENTARY INFORMATION}
+\Needspace{10\baselineskip}
 
 \section*{Supplementary Figures}
 
 \begin{figure}[!hbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_prioritize_auroc.pdf}
-\caption{Head-to-head clone-level AUROC comparing TCRsift against \code{Scanpy} (\code{sc.tl.score\_\allowbreak{}genes}) and \code{pyucell} across solid-tumor and blood benchmark cohorts.}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/benchmark_infectious_auroc_memory_vs_naive.pdf}
+\caption{Per-donor clone-level AUROC (95\% bootstrap intervals) separating viral memory (Flu, EBV, CMV) from naive MART-1 precursors across TCRsift’s core blood panels in 10x Healthy Donors 1 and 2 [19].}
 \label{fig:S1}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_prioritize_cd4_treg.pdf}
-\caption{Intratumoral Treg contamination across CD4$^+$ TIL shortlists in Veatch melanoma (left) and Oh bladder cancer (right). Enabling \code{--exclude-treg} cuts FOXP3$^+$ Treg picks to 0\% in Veatch melanoma (vs. 23\% \code{Scanpy} and 41\% \code{pyucell}) while keeping 9/9 validated neoantigen-reactive clones; residual picks in Oh bladder reflect author-annotated \code{CD4IL2RAHI} Tregs with partial \code{FOXP3} transcript dropout.}
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/h2h_prioritize_auroc.pdf}
+\caption{Head-to-head clone-level AUROC comparing TCRsift context presets against \code{Scanpy} (\code{sc.tl.score\_\allowbreak{}genes}) and \code{pyucell} across solid-tumor and blood benchmark cohorts.}
 \label{fig:S2}
 \end{figure}
 

@@ -389,7 +389,7 @@ A.R. and B.G.V. are co-founders and equity holders in Pathfinder Oncology and Ex
 35. Vita, R. et al. The Immune Epitope Database (IEDB): 2018 update. *Nucleic Acids Res.* 47, D339–D343 (2019). [10.1093/nar/gky1006](https://doi.org/10.1093/nar/gky1006)
 36. Koşaloğlu-Yalçın, Z. et al. The Cancer Epitope Database and Analysis Resource (CEDAR). *Nucleic Acids Res.* 51, D845–D852 (2023). [10.1093/nar/gkac902](https://doi.org/10.1093/nar/gkac902)
 37. Lefranc, M.-P. et al. IMGT®, the international ImMunoGeneTics information system® 25 years on. *Nucleic Acids Res.* 43, D413–D422 (2015). [10.1093/nar/gku1056](https://doi.org/10.1093/nar/gku1056)
-38. Kehl, N. et al. Latent effector T cells in multiple myeloma and acute myeloid leukemia bone marrow (TFiT). *Cancer Cell* (2026). `PMID:42575099` · [10.1016/j.ccell.2026.07.011](https://doi.org/10.1016/j.ccell.2026.07.011)
+38. Kehl, N. et al. Latent effector T cells mediate immunotherapy responses in the bone marrow microenvironment. *Cancer Cell* (2026). `PMID:42575099` · [10.1016/j.ccell.2026.07.011](https://doi.org/10.1016/j.ccell.2026.07.011)
 
 <!-- PART: SUPPLEMENT -->
 
