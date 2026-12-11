@@ -35,11 +35,11 @@ Running one calibrated scoring engine across 15 harmonized public human and mous
 | Starting material | Core biological question | Primary selection evidence |
 | --- | --- | --- |
 | Fresh tumor or blood | Which clones occupy a target transcriptional state? | Calibrated expression, chain exclusivity, and clone size |
-| Expansion cultures | Which clones accumulated in one peptide well? | Within-culture counts, frequency, and multi-well exclusivity |
 | Paired restimulation | Which persistent clones responded to short-term peptide? | Paired activation-score delta and Fisher count enrichment |
+| Expansion cultures* | Which clones accumulated in one peptide well? | Within-culture counts, frequency, and multi-well exclusivity |
 | Single-cell atlas* | Which cell types and lineages populate the tissue? | Normalized expression, clustering, and lineage annotations |
 
-*\*This preprint evaluates the clonotype-selection workflows; the companion single-cell atlas module (`tcrsift cells`) is documented in the software documentation.*
+*\*This preprint benchmarks the ex vivo (`tcrsift prioritize`) and paired restimulation workflows on public cohorts; multi-well peptide expansion cultures (`tcrsift filter`) and the single-cell atlas module (`tcrsift cells`) are documented in the software documentation and Technical Report.*
 
 ## Results
 
@@ -49,13 +49,13 @@ To test what single-cell TCR scoring rules actually measure across tissues, anti
 
 ![Taxonomy of all 15 public benchmark datasets.](figures/public_datasets_ground_truth.pdf)
 
-*Figure 2. Overview of the 15 harmonized human and mouse single-cell validation cohorts, grouped by experimental labeling assay (left brackets), showing species, T-cell lineage, antigen class (matching Figure 3), negative comparator type, and evaluated positive versus comparator clonotype counts on a $\log_{10}$ scale (full accessions and caveats in Supplementary Table S1).*
+*Figure 2. Overview of the 15 harmonized human and mouse single-cell validation cohorts, grouped by experimental labeling assay (left brackets), showing species, T-cell lineage, antigen class (matching Figure 3), negative comparator type, and evaluated positive versus comparator clonotype counts on a $\log_{10}$ scale. Thirteen cohorts populate the 16-contrast cross-regime matrix in Figure 3 (splitting Pulliam into blood and TIL, Caushi into tumor and normal lymph node, and Boland into healthy colon TRM and ulcerative colitis), whereas Bhatt MC38 and Khatun LCMV evaluate murine ortholog adaptation, presorted CD4$^+$ rescue, Treg specificity, and construct assembly. Veatch displays the 646 non-Treg untested comparators used in Figure 3 (1,122 total untested clones including 476 FOXP3$^+$ Tregs in Figure 7; full accessions and caveats in Supplementary Table S1).*
 
-We scored 21 rules under identical donor, sample, and lineage stratification across 16 contrasts from these cohorts (Figure 3; Supplementary Table S2). The rules span ten published tumor-reactive signatures [11, 26–33], eight core state panels, legacy 4-term PRISM, sequence-only $-\text{Ppost}$, and clone size. Grouping rows by empirical functional axis and columns by immune regime exposes a clear block structure.
+We scored 21 rules under identical donor, sample, and lineage stratification across 16 contrasts from these cohorts (Figure 3; Supplementary Table S2). The rules span ten published tumor-reactive signatures [11, 26–33], eight core state panels, legacy 4-term PRISM, sequence-only $-\text{Ppost}$, and clone size. To place every gene set on an identical within-stratum statistical footing, published modules with external classifier wrappers (`TRTpred` [26] and `MANAscore` [28]) are evaluated here via their signed z-score and weighted-z gene-set proxies rather than the original authors' supervised machine-learning or mixture-model wrappers. Grouping rows by empirical functional axis and columns by immune regime exposes a clear block structure.
 
 ![Clone-level AUROC across 21 scoring rules and 16 public contrasts.](figures/signature_benchmark_16cohorts.pdf)
 
-*Figure 3. Clone-level AUROC across 16 public contrasts grouped by functional signature axis (right brackets) and biological regime (top brackets) with antigen-class ribbon. Oh Bladder CD4$^+$ TIL is oriented as Treg versus CD4$^+$ effector ($1 - \text{AUROC}$) so red denotes enrichment on Tregs, matching every other non-tumor column. 10x Blood shows the two-donor mean; dashes mark unavailable chains or orthologs.*
+*Figure 3. Clone-level AUROC across 16 public contrasts grouped by functional signature axis (right brackets) and biological regime (top brackets) with antigen-class ribbon. Published modules `TRTpred` and `MANAscore` are scored via their signed z-score and weighted-z gene-set proxies under unified within-stratum normalization (Supplementary Table S2 and Supplementary Methods). Oh Bladder CD4$^+$ TIL is oriented as Treg versus CD4$^+$ effector ($1 - \text{AUROC}$) so red denotes enrichment on Tregs, matching every other non-tumor column. 10x Blood shows the two-donor mean; dashes mark unavailable chains or orthologs.*
 
 #### Published TIL signatures split into exhaustion/TRM-selective versus memory-leaking axes
 
@@ -77,27 +77,17 @@ Circulating effector panels show the opposite sign: they actively avoid Tregs (`
 
 ### Why TIL signatures succeed or invert: denominators, PD-1$^+$ sorting, and therapy timing
 
-Zooming into the five human solid-tumor CD8$^+$ TIL cohorts (33 patients) clarifies why transcriptional scores dominate some tumor biopsies and invert in others (Figure 4; Table 2). Meng (PDAC [11]) and Chiffelle (melanoma baseline [12]) tested cloned TCRs against autologous tumor cells, establishing verified tumor-reactive (TR) and non-reactive (NTR) controls. Caushi (NSCLC post-anti-PD-1 [13]) separated MANAFEST neoantigen (MANA) from Flu/EBV/CMV viral clones. By contrast, Eberhardt (HPV$^+$ HNSCC [15]) and Pulliam (MCC [16]) labeled oncovirus-specific clones via pMHC multimers against *unlabeled* TILs.
+Zooming into the five human solid-tumor CD8$^+$ TIL cohorts (33 patients) clarifies why transcriptional scores dominate some tumor biopsies and invert in others (Figure 4). Meng (PDAC [11]) and Chiffelle (melanoma baseline [12]) tested cloned TCRs against autologous tumor cells, establishing verified tumor-reactive (TR) and non-reactive (NTR) controls. Caushi (NSCLC post-anti-PD-1 [13]) separated MANAFEST neoantigen (MANA) from Flu/EBV/CMV viral clones. By contrast, Eberhardt (HPV$^+$ HNSCC [15]) and Pulliam (MCC [16]) labeled oncovirus-specific clones via pMHC multimers against *unlabeled* TILs.
 
-![TumorReactive expression score across five human tumor cohorts.](figures/benchmark_auroc_by_dataset.pdf)
+![Paired TumorReactive versus clone-size AUROC across five human solid-tumor CD8+ TIL cohorts.](figures/benchmark_auroc_by_dataset.pdf)
 
-*Figure 4. Clone-level AUROC of TCRsift’s nine-gene `TumorReactive` score (95% bootstrap intervals) across five human solid-tumor CD8$^+$ TIL cohorts. Dashed line marks chance (0.50).*
-
-**Table 2.** Clone-level AUROC of `TumorReactive` versus clone size across five human solid-tumor CD8$^+$ TIL cohorts.
-
-| Cohort | Ground-truth comparison | TumorReactive AUROC | Clone size AUROC |
-| --- | --- | --- | --- |
-| Meng, pancreas [11] | 94 autologous TR vs. 55 tested NTR | 0.81 | 0.34 |
-| Chiffelle, melanoma [12] | 72 autologous TR vs. 94 tested NTR | 0.78 | 0.49 |
-| Caushi, lung [13] | 18 MANA neoantigen vs. 13 viral clones | 0.69 | 0.45 |
-| Eberhardt, head & neck [15] | 56 HPV16 E2 Tet$^+$ vs. 710 unlabeled PD-1$^+$ sorted | 0.47 | 0.74 |
-| Pulliam, Merkel cell [16] | 5 MCPyV multimer$^+$ vs. 53 unlabeled TILs | 0.58 | 0.73 |
+*Figure 4. Paired clone-level AUROC (95% bootstrap intervals) comparing TCRsift’s nine-gene `TumorReactive` score (blue circles) against clone size (slate squares) across five human solid-tumor CD8$^+$ TIL cohorts. Solid symbols mark cohorts with defined negative controls; hollow symbols mark unlabeled TIL backgrounds. Dashed line marks chance (0.50); right-hand labels show `TumorReactive` / clone-size AUROCs and evaluated clone counts.*
 
 #### Labeled negative controls favor transcriptional reactivity over clone size
 
-Where tested non-reactive or viral controls were available, exhaustion and reactivity panels decisively outperformed clone size. In Meng PDAC [11], `TumorReactive` reached AUROC 0.81 while clone size dropped to 0.34 because many of the largest intratumoral expansions were verified non-reactive bystanders. Default size-matched cutoffs admitted 73% of reactive clones versus 31% of tested non-reactive clones; priority-tiered scheduling with tissue-matched backfill picked 26 reactive and 2 non-reactive clones at a 50-slot budget (compared with 14 and 1 under flat scheduling) and 43 reactive versus 3 non-reactive clones at 100 slots (compared with 35 and 7 under flat scheduling; Supplementary Figures S13 and S14).
+Where tested non-reactive or viral controls were available, exhaustion and reactivity panels decisively outperformed clone size both in pooled analyses and within individual patients. In Meng PDAC [11], pooled `TumorReactive` reached AUROC 0.81 while clone size dropped to 0.34 because many of the largest intratumoral expansions were verified non-reactive bystanders; across the eight informative donors ($\ge 2$ TR and $\ge 2$ NTR clones), median per-donor `TumorReactive` AUROC was 0.769 (IQR 0.646–0.892) versus 0.266 (IQR 0.208–0.423) for clone size, outperforming clone size in 7 of 8 patients. Default size-matched cutoffs admitted 73% of reactive clones versus 31% of tested non-reactive clones; priority-tiered scheduling with tissue-matched backfill picked 26 reactive and 2 non-reactive clones at a 50-slot budget (compared with 14 and 1 under flat scheduling) and 43 reactive versus 3 non-reactive clones at 100 slots (compared with 35 and 7 under flat scheduling; Supplementary Figures S13 and S14).
 
-In Chiffelle melanoma [12], `TumorReactive` scored 0.78 versus 0.49 for clone size, and TCRsift’s solid-tumor shortlist (196 qualifying slots at a 200-slot budget) recovered 27 reactive versus 13 non-reactive clones (67.5% tested precision). In Caushi NSCLC [13], `TumorReactive` reached 0.69 versus 0.45; `MANAscore` [28] scored 0.78 there, but its three genes were derived on Caushi itself and cannot serve as an independent benchmark.
+In Chiffelle melanoma [12], pooled `TumorReactive` scored 0.78 versus 0.49 for clone size, with median per-donor AUROC 0.771 (IQR 0.667–0.886) versus 0.500 (IQR 0.363–0.700) across nine informative patients (outperforming clone size in 8 of 9 patients), and TCRsift’s solid-tumor shortlist (196 qualifying clones at a 200-slot budget) recovered 27 reactive versus 13 non-reactive clones (67.5% tested precision). In Caushi NSCLC [13], `TumorReactive` reached 0.69 versus 0.45; `MANAscore` [28] scored 0.78 there, but its three genes were derived on Caushi itself and cannot serve as an independent benchmark.
 
 #### PD-1$^+$ pre-sorting and unlabeled backgrounds invert the ranking
 
@@ -107,7 +97,7 @@ Eberhardt FACS-sorted exclusively PD-1$^+$ CD8$^+$ TILs before sequencing, strip
 
 #### Post-ACT inflammation narrows bystander separation over time
 
-Sampling time relative to therapy compresses transcriptional contrast much like PD-1$^+$ pre-sorting. In Chiffelle’s paired pre-ACT (8 biopsies) versus Day-30 post-ACT (6 biopsies) melanoma subset [12] (Figure 5), `TumorReactive` AUROC fell from 0.74 to 0.61. Tested shortlist precision dropped from 10/16 (62.5%) to 2/7 (28.6%) as post-infusion inflammation activated bystander TILs.
+Sampling time relative to therapy compresses transcriptional contrast much like PD-1$^+$ pre-sorting. In Chiffelle’s paired pre-ACT (8 biopsies) versus Day-30 post-ACT (6 biopsies) melanoma subset [12] (Figure 5), memory and effector panels collapsed significantly between T0 and T30 (`AntigenExperienced` $0.644 \to 0.290$, two-sided bootstrap $p = 0.0002$; `NeoTCR8` $0.684 \to 0.421$, $p = 0.0059$; `Cytolytic` $0.635 \to 0.430$, $p = 0.039$; `Differentiated` $0.624 \to 0.420$, $p = 0.040$), while `TumorReactive` showed a concordant downward shift ($0.747 \to 0.570$, $p = 0.069$ on the modest T30 sample) and tested shortlist precision fell from 10/16 (62.5%) to 2/7 (28.6%) as post-infusion inflammation activated bystander TILs.
 
 ![Longitudinal pre-ACT versus Day-30 post-ACT AUROC in Chiffelle melanoma.](figures/blood_cd4_auroc_chiffelle_act.pdf)
 
@@ -147,7 +137,7 @@ Beyond biological context shifts, recurrent cellular and technical confounders d
 
 #### Intratumoral FOXP3$^+$ Treg confounding
 
-Intratumoral FOXP3$^+$ Tregs constitutively express `TNFRSF9`, `TNFRSF4`, `TIGIT`, and `CTLA4`, causing them to dominate activation-based panels in CD4$^+$ TILs (Figure 3). In Veatch melanoma CD4$^+$ TILs [14], enabling Treg exclusion (`--exclude-treg`) cut shortlist Treg contamination to 0% (0/87), compared with 23% (20/87) for `Scanpy` [1], 37% (32/87) for `pyucell` [2], and 52% (45/87) for clone size, while keeping all 9/9 neoantigen-labeled CD4$^+$ clones (Figure 7). In Oh bladder CD4$^+$ TILs [17], where author-annotated `CD4IL2RAHI` Tregs exhibit partial `FOXP3` transcript dropout, pairing `FOXP3` with Treg co-marker rescue (`RTKN2`, `IL2RA`, and `IKZF2`) cut shortlist Treg contamination in half relative to `FOXP3`-only filtering—down to 11.3% (6/53), below `pyucell` (15.1%) and clone size (30.2%)—while retaining all 39/39 qualifying effector CD4$^+$ clones (86.7% effector precision).
+Intratumoral FOXP3$^+$ Tregs constitutively express `TNFRSF9`, `TNFRSF4`, `TIGIT`, and `CTLA4`, causing them to dominate activation-based panels in CD4$^+$ TILs (Figure 3). In Veatch melanoma CD4$^+$ TILs [14] (28 `CD4_neo` versus 1,122 total untested clones including 476 FOXP3$^+$ Tregs), enabling Treg exclusion (`--exclude-treg`) cut shortlist Treg contamination to 0% (0/87), compared with 23% (20/87) for `Scanpy` [1], 37% (32/87) for `pyucell` [2], and 52% (45/87) for clone size, while keeping all 9/9 neoantigen-labeled CD4$^+$ clones (Figure 7). In Oh bladder CD4$^+$ TILs [17], where author-annotated `CD4IL2RAHI` Tregs exhibit partial `FOXP3` transcript dropout, pairing `FOXP3` with Treg co-marker rescue (`RTKN2`, `IL2RA`, and `IKZF2`) cut shortlist Treg contamination in half relative to `FOXP3`-only filtering—down to 11.3% (6/53), below `pyucell` (15.1%) and clone size (30.2%)—while retaining all 39/39 qualifying effector CD4$^+$ clones (86.7% effector precision). Crucially, because conventional activated CD4$^+$ effectors can transiently upregulate `IL2RA` (`CD25`), the co-marker rule requires `IL2RA` to co-occur with at least one Treg-lineage transcript (`FOXP3`, `RTKN2`, or `IKZF2`): across two independent conventional CD4$^+$ effector controls, co-marker rescue flagged 0/28 (0%) validated `CD4_neo` clones in Veatch melanoma (whereas naive `IL2RA` $\ge 0.30$ alone falsely flagged 1/28) and 0/982 (0%) acute viral LCMV `GP66` Th1/Tfh effector clones in Khatun [25].
 
 ![Intratumoral CD4+ Treg contamination in Veatch melanoma and Oh bladder TILs comparing TCRsift against Scanpy and pyucell.](figures/h2h_prioritize_cd4_treg.pdf)
 
@@ -167,17 +157,23 @@ On raw 10x single-cell data, unweighted $1 / \max(k_\alpha, k_\beta)$ flagged 26
 
 We benchmarked all six pipeline stages in one unified Python 3.11 environment against nine open-source tools—`Scanpy` [1], `pyucell` [2], `scirpy` [3], `tcrdist3` [4], `muon` / DSB [5, 6], `OLGA` [7], `soNNia` [8], `stitchr`/`thimble` [9], and `DNAChisel` [10] (exact versions in Supplementary Table S3; Supplementary Figures S2–S8).
 
-#### Shortlist budgeting versus single-panel ranking
+#### Shortlist budgeting, component ablation, and external-score calibration
 
-Single-panel tools (`Scanpy` [1] and `pyucell` [2] ranking one `NeoTCR` panel [27, 33]) focus solely on that panel’s top clones, whereas TCRsift balances slots across donors, strata, and tissue-matched tiered panels (Table 3; Supplementary Figure S2). Across all three CD8$^+$ shortlists evaluated at matched qualifying slot budgets ($K$), restricting Tier-2 backfill in tumor presets to activation panels (`AIM`, `AcuteActivation`, `Proliferation`) while placing `TRTpred` in Tier 1 prevented resting-memory dilution and improved both recall and precision. In Meng PDAC [11] ($K = 150$ qualifying clones at a 200-slot budget), TCRsift recovered the highest number of validated tumor-reactive clones (52/6, 89.7% tested precision) versus `Scanpy` (50/1) and `pyucell` (47/1), while at 50 and 100 slots tiered scheduling achieved 26/2 (92.9%) and 43/3 (93.5%). In Chiffelle melanoma [12] ($K = 196$), TCRsift outperformed both single-panel baselines on recall and precision simultaneously (27/13, 67.5% vs. 11/7, 61.1% for `Scanpy` and 14/9, 60.9% for `pyucell`). In Pulliam MCC blood [16] ($K = 9$), pairing `NeoTCR_PBL`, `TRTpred`, and `MANAscore` in Tier 1 yielded 4/0 (100% precision, zero CMV/EBV/Flu false positives), ahead of `pyucell` (3/0) and closely tracking single-panel `Scanpy` (6/0).
+Single-panel tools (`Scanpy` [1] and `pyucell` [2] ranking one `NeoTCR` panel [27, 33]) focus solely on that panel’s top clones globally, whereas TCRsift combines size-matched empirical nulls, minority-subset rescue, tissue-matched tiered panels, and donor-balanced budgeting (Table 2; Supplementary Figure S2). Across both fixed budgets ($K = 25, 50, 100$) and matched qualifying slot counts, TCRsift recovered more validated tumor-reactive clones than either single-panel baseline on solid tumors. In Meng PDAC [11], TCRsift led validated recovery at every budget—13/0 (100.0%) vs. 10/0 (`Scanpy`) and 8/0 (`pyucell`) at $K = 25$; 26/2 (92.9%) vs. 20/0 and 16/1 at $K = 50$; 43/3 (93.5%) vs. 32/1 and 34/1 at $K = 100$; and 52/6 (89.7%) vs. 50/1 and 47/1 at matched $K = 150$. In Chiffelle melanoma [12], TCRsift led at $K = 50$ (8/7 vs. 4/1 and 3/1), $K = 100$ (16/11 vs. 6/4 and 6/4), and matched $K = 196$, where it outperformed both baselines on recall and precision simultaneously (27/13, 67.5% vs. 11/7, 61.1% for `Scanpy` and 14/9, 60.9% for `pyucell`). In Pulliam MCC blood [16] ($K = 9$ qualifying clones), pairing `NeoTCR_PBL`, `TRTpred`, and `MANAscore` in Tier 1 yielded 4/0 (100.0% precision, zero viral false positives) ahead of `pyucell` (3/0), while single-panel `Scanpy` reached 6/0—highlighting a modest precision-versus-recall tradeoff of multi-panel blood presets at tiny budgets.
 
-**Table 3.** Head-to-head shortlist recovery comparing TCRsift’s context presets against single-panel `NeoTCR` ranking in `Scanpy` and `pyucell` at matched shortlist size $K$.
+Component ablation across Meng and Chiffelle clarifies what drives these gains (Supplementary Table S4). Removing the size-matched empirical null (reverting to a raw 90th-percentile mean cutoff) reduced validated recovery by 14 clones in Meng (52/6 $\to$ 38/2) and nearly halved recall in Chiffelle (28/13 $\to$ 15/11 across paired clonotypes, precision 68.3% $\to$ 57.7%) as noisy tiny clones filled the budget. Disabling the minority-subset route dropped 3 heterogeneous reactive clones in Meng (52 $\to$ 49) and 6 in Chiffelle (28 $\to$ 22), while reverting to unfiltered flat backfill lowered precision on both cohorts (Meng 52/6 $\to$ 48/9; Chiffelle 28/13 $\to$ 24/18). Giving `Scanpy` and `pyucell` TCRsift’s exact per-donor slot quotas on Chiffelle lifted their recall from 11/7 and 14/9 to 20/12 (62.5%) and 20/10 (66.7%), showing that roughly half of TCRsift’s multi-patient recall advantage stems from preventing dominant donors from monopolizing slots, while the remaining gain (20 $\to$ 28 TR clones at 68.3% precision) arises from size-matched empirical nulls, minority-subset rescue, and Tier-1 multi-panel scoring.
+
+The same statistical guardrails transfer directly to external classifiers imported via `--external-scores`. Routing external per-cell `Scanpy NeoTCR8` scores through TCRsift’s empirical-null calibration and donor round-robin on Chiffelle tripled validated recovery at matched $K = 64$ (4/2 raw pooled $\to$ 12/7 calibrated). Likewise, routing external `pyucell NeoTCR4` scores through TCRsift with `--exclude-treg` on Veatch CD4$^+$ TILs ($K = 48$) eliminated Treg contamination (16/48 = 33.3% $\to$ 0/48 = 0.0%) while increasing validated `CD4_neo` recovery (4 $\to$ 5). Across realistic dataset sizes, TCRsift’s 2,000-draw empirical-null engine (10 signatures, single CPU core) ran in 40.0 s (88 MB peak heap) on Chiffelle (12,017 cells), 48.3 s on Meng (14,396 cells), and 46.3 s (40 MB peak heap) on a 100,000-cell 10-donor repertoire, scaling sublinearly with total cells because Monte Carlo nulls are drawn per distinct clone size rather than per cell.
+
+**Table 2.** Head-to-head shortlist recovery comparing TCRsift’s context presets against single-panel `NeoTCR` ranking in `Scanpy` and `pyucell` at both fixed ($K = 50$) and matched qualifying shortlist budgets ($K$).
 
 | Study and shortlist budget | TCRsift (context preset) | Scanpy (`NeoTCR`) | pyucell (`NeoTCR`) |
 | --- | --- | --- | --- |
-| Meng pancreas [11], $K = 150$ | 52 / 6 (89.7%) | 50 / 1 (98.0%) | 47 / 1 (97.9%) |
-| Chiffelle melanoma [12], $K = 196$ | 27 / 13 (67.5%) | 11 / 7 (61.1%) | 14 / 9 (60.9%) |
-| Pulliam MCC blood [16], $K = 9$ | 4 / 0 (100%) | 6 / 0 (100%) | 3 / 0 (100%) |
+| Meng pancreas [11], fixed $K = 50$ | 26 / 2 (92.9%) | 20 / 0 (100.0%) | 16 / 1 (94.1%) |
+| Meng pancreas [11], matched $K = 150$ | 52 / 6 (89.7%) | 50 / 1 (98.0%) | 47 / 1 (97.9%) |
+| Chiffelle melanoma [12], fixed $K = 50$ | 8 / 7 (53.3%) | 4 / 1 (80.0%) | 3 / 1 (75.0%) |
+| Chiffelle melanoma [12], matched $K = 196$ | 27 / 13 (67.5%) | 11 / 7 (61.1%) | 14 / 9 (60.9%) |
+| Pulliam MCC blood [16], matched $K = 9$ | 4 / 0 (100.0%) | 6 / 0 (100.0%) | 3 / 0 (100.0%) |
 
 *Entries report labeled positives / labeled negatives (tested shortlist precision). Untested clones filling remaining slots lie outside both counts.*
 
@@ -201,9 +197,9 @@ Across intact human clones (Minervina [20], $n = 46$), 5$'$-truncated human clon
 
 ### Matching scoring axes to biological context
 
-Running one calibrated framework across 15 public datasets [11–25] shows that no single TCR scoring rule works across all tissues, sorting gates, and timepoints. Because “tumor-reactive” signatures report chronic tissue-localized or actively recalled TCR engagement rather than malignancy per se, reliable candidate selection requires matching the scoring axis and guardrails to the biological regime (Table 4).
+Running one calibrated framework across 15 public datasets [11–25] shows that no single TCR scoring rule works across all tissues, sorting gates, and timepoints. Because “tumor-reactive” signatures report chronic tissue-localized or actively recalled TCR engagement rather than malignancy per se, reliable candidate selection requires matching the scoring axis and guardrails to the biological regime (Table 3).
 
-**Table 4.** Context-to-axis decision guide for single-cell TCR prioritization across biological and experimental regimes.
+**Table 3.** Context-to-axis decision guide for single-cell TCR prioritization across biological and experimental regimes.
 
 | Experimental regime | Best-performing axis | Primary failure mode to guard against |
 | --- | --- | --- |
@@ -241,11 +237,11 @@ Computational prioritization narrows a screening funnel; epitope specificity, HL
 
 ### Barcode joining, droplet QC, and lineage inference
 
-TCRsift joins gene-expression and V(D)J libraries by exact cell barcode within each sample. If suffix mismatches yield zero exact hits, it falls back to barcode prefixes while discarding ambiguous matches. Within each cell, productive alpha (`TRA`) and beta (`TRB`) contigs are ranked by UMI support to pick primary chains; secondary chains are retained for multi-chain flagging and partial-chain attribution (`tcrsift.attribution`). Identical paired CDR3$\alpha\beta$ amino-acid sequences within a donor define a clonotype, and a clone’s frequency is its retained cell count divided by all retained cells in its `(donor, sample, lineage)` stratum.
+TCRsift joins gene-expression and V(D)J libraries by exact cell barcode within each sample. If suffix mismatches yield zero exact hits, it falls back to barcode prefixes while discarding ambiguous matches. Within each cell, productive alpha (`TRA`) and beta (`TRB`) contigs are ranked by UMI support to pick primary chains; because 10–20% of human T cells express two productive $\alpha$ chains, secondary productive chains are retained as explicit audit columns (`multi_chain`, secondary CDR3/V/J calls) and in partial-chain attribution (`tcrsift.attribution`) rather than silently discarded. Identical paired primary CDR3$\alpha\beta$ amino-acid sequences within a donor define a clonotype, and a clone’s frequency is its retained cell count divided by all retained cells in its `(donor, sample, lineage)` stratum.
 
-Cells are filtered using context-specific bounds (Table 5). Ex vivo tissue and blood use a 0–8% mitochondrial transcript window, while expansion cultures add a 2% floor to exclude stripped nuclei. Lineage assignment compares raw `CD4` counts to summed `CD8A + CD8B` counts after adding a pseudocount of one: a ratio above 3 yields a *Confident* call, and a single detected coreceptor yields a *Likely* call. When libraries were physically FACS-sorted (`pre_sorted` metadata), TCRsift rescues CD3$^+$ double-zero droplets into the sorted lineage while still honoring any observed opposing coreceptor transcript.
+Cells are filtered using context-specific bounds (Table 4). Ex vivo tissue and blood use a 0–8% mitochondrial transcript window, while expansion cultures add a 2% floor to exclude stripped nuclei. Lineage assignment compares raw `CD4` counts to summed `CD8A + CD8B` counts after adding a pseudocount of one: a ratio above 3 yields a *Confident* call, and a single detected coreceptor yields a *Likely* call. When libraries were physically FACS-sorted (`pre_sorted` metadata), TCRsift rescues CD3$^+$ double-zero droplets into the sorted lineage while still honoring any observed opposing coreceptor transcript.
 
-**Table 5.** Documented ex vivo droplet quality-control and lineage-calling defaults.
+**Table 4.** Documented ex vivo droplet quality-control and lineage-calling defaults.
 
 | Measurement | Documented ex vivo defaults |
 | --- | --- |
@@ -264,7 +260,7 @@ TCRsift implements signed z-score panels (`zscore`), the weighted z-score `MANAs
 
 The sampling variance of a clone’s mean score scales as $1/n$, so raw clone-mean cutoffs systematically favor tiny clones. TCRsift removes this bias by constructing a size-specific empirical null for every clone size $n$ within each `(donor, sample, lineage)` stratum (Supplementary Figures S9 and S10): when at most 2,000 distinct $n$-cell subsets exist, it enumerates all of them exactly; otherwise it draws 2,000 random $n$-cell groups without replacement. A clone qualifies via the **mean evidence route** when its mean strictly exceeds the 99th percentile of its size-matched null, its within-stratum clone-mean percentile rank is $\ge 0.90$, and the stratum has nonzero variance.
 
-Because cells sharing one TCR often span multiple activation states, TCRsift pairs the mean route with a **subset evidence route** (Supplementary Figures S11 and S12). Cells scoring strictly above the stratum’s 90th percentile are called *high cells*, and a one-sided hypergeometric tail tests how often a random $n$-cell draw from the same stratum would contain at least $k$ high cells. By default, a clone qualifies with $\ge 5$ high cells, hypergeometric tail $P \le 0.01$, and subset-evidence percentile $\ge 0.90$. Passing either route qualifies the clone.
+Because cells sharing one TCR often span multiple activation states, TCRsift pairs the mean route with a **subset evidence route** (Supplementary Figures S11 and S12). Cells scoring strictly above the stratum’s 90th percentile are called *high cells*, and a one-sided hypergeometric tail tests how often a random $n$-cell draw from the same stratum would contain at least $k$ high cells. By default, a clone qualifies with $\ge 5$ high cells, hypergeometric tail $P \le 0.01$, and subset-evidence percentile $\ge 0.90$. Clones with $n < 5$ cells therefore qualify exclusively via the size-matched mean route, while strata with zero signature variance or fewer than two distinct clones are safely skipped from mean-route qualification rather than emitting spurious rank ties; passing either route qualifies larger clones.
 
 Ex vivo selection ordinarily requires $\ge 2$ retained cells per clone, peak frequency $\ge 0.1\%$, and qualification on at least one enabled signature. Before ranking each queue, TCRsift applies a zero-parameter **abundance-weighted chain-exclusivity modifier**:
 
@@ -373,6 +369,7 @@ Within each `(donor, sample, lineage)` stratum, raw UMI counts are scaled to `CP
 - **Weighted z-score (`weighted_z`, `MANAscore` proxy [28]):**
   $$S(c) = \frac{z_{\text{CXCL13}}(c) + z_{\text{ENTPD1}}(c) - z_{\text{IL7R}}(c)}{\sqrt{3}}$$
 - **Control-subtracted module enrichment (`geneset_enrichment`):** `Scanpy`-style expression-binned control subtraction (`sc.tl.score_genes`) across 25 expression bins with 50 control genes per bin for `NeoTCR8`, `NeoTCR4`, `NeoTCR_PBL`, and `Meng_TR30`.
+- **Legacy 4-term PRISM (`PRISM_legacy_4term` in Figure 3):** Equal-weight average within-stratum percentile rank across four terms: low $\alpha$-chain post-selection probability ($-\text{Ppost}_\alpha$), low $\beta$-chain post-selection probability ($-\text{Ppost}_\beta$), high `AcuteActivation`, and high `Differentiated`. `Sequence rarity` (`PRISM_ppost_only`) averages only $-\text{Ppost}_\alpha$ and $-\text{Ppost}_\beta$.
 - **Abundance-weighted chain exclusivity:** For paired clonotype $(\alpha, \beta)$ with cell count $w_{\alpha\beta}$ inside a donor, let $w_\alpha = \sum_{\beta'} w_{\alpha,\beta'}$ and $w_\beta = \sum_{\alpha'} w_{\alpha',\beta}$ be total donor cell counts carrying CDR3$\alpha$ or CDR3$\beta$ across all partner chains before gating. Then
   $$\text{chain\_exclusivity}(\alpha,\beta) = \min\!\left(\frac{w_{\alpha\beta}}{w_\alpha},\;\frac{w_{\alpha\beta}}{w_\beta}\right) \in (0, 1].$$
   When a clone is paired exclusively ($w_{\alpha\beta} = w_\alpha = w_\beta$), $\text{chain\_exclusivity} = 1.0$. When $k$ equal-sized clones share a promiscuous chain, $\text{chain\_exclusivity} = 1/k$, matching unweighted $1/\max(k_\alpha, k_\beta)$ while remaining immune to 1-cell droplet doublets on expanded clones.
@@ -441,6 +438,20 @@ To prevent circular self-retrieval during VDJdb benchmarking, all records linked
 | `soNNia` [8] | `0.4.0` (`torch 2.15.0`) | Post-thymic selection probability (`Ppost`) |
 | `stitchr` / `thimble` [9] | `1.3.1` (`HUMAN` + `MOUSE` IMGT) | Full-length TCR coding-sequence stitching |
 | `DNAChisel` [10] | `3.2.16` | Codon optimization & DNA synthesis-hazard clearance |
+
+**Table S4.** Component ablation and donor-balanced comparator decomposition on Meng PDAC ($K = 150$) and Chiffelle melanoma ($K = 197$ paired clonotypes; `27/13` after $\beta$-chain collapse in Table 2).
+
+| Variant or comparator | Meng PDAC TR / NTR (precision) | Chiffelle Melanoma TR / NTR (precision) |
+| --- | --- | --- |
+| **TCRsift full (`solid-tumor`)** | **52 / 6 (89.7%)** | **28 / 13 (68.3%)** |
+| Without tissue-matched backfill (flat) | 48 / 9 (84.2%) | 24 / 18 (57.1%) |
+| Without subset route (mean route only) | 49 / 4 (92.5%, $K=139$) | 22 / 10 (68.8%, $K=187$) |
+| Without empirical null (raw rank $\ge 0.90$) | 38 / 2 (95.0%) | 15 / 11 (57.7%) |
+| Single Tier-1 signature (`TumorReactive` only) | 44 / 2 (95.7%, $K=83$) | 12 / 7 (63.2%, $K=64$) |
+| `Scanpy (NeoTCR8)` pooled top-$K$ | 50 / 1 (98.0%) | 11 / 7 (61.1%) |
+| `Scanpy (NeoTCR8)` donor-balanced (TCRsift quotas) | 46 / 4 (92.0%) | 20 / 12 (62.5%) |
+| `pyucell (NeoTCR8)` pooled top-$K$ | 47 / 1 (97.9%) | 14 / 9 (60.9%) |
+| `pyucell (NeoTCR8)` donor-balanced (TCRsift quotas) | 46 / 1 (97.9%) | 20 / 10 (66.7%) |
 
 ## Supplementary Figures
 

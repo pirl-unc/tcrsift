@@ -77,44 +77,65 @@ def signature_auroc():
 
 
 def auroc_by_dataset():
-    """One independent signature across all five datasets. Datasets without
-    tested negatives (positives against unlabeled clones) are drawn hollow."""
+    """Paired TumorReactive vs clone-size AUROC (95% bootstrap CIs) across five
+    human solid-tumor CD8+ TIL cohorts. Unlabeled-background cohorts are drawn hollow."""
     table = pd.read_csv(RESULTS / "signature_auroc.csv")
-    table = table[table.signature.eq("TumorReactive")]
+    tr_tab = table[table.signature.eq("TumorReactive")]
+    cs_tab = table[table.signature.eq("clone_size")]
     # (dataset, run, tissue, label, has labeled comparator, negative-group descriptor)
-    wanted = [("meng", "default", "tumor", "Pancreatic (Meng 2023)", True, "tested negatives"),
-              ("chiffelle", "default", "tumor", "Melanoma (Chiffelle 2024)", True, "tested negatives"),
+    wanted = [("meng", "default", "tumor", "Pancreatic (Meng 2023)", True, "tested NTR"),
+              ("chiffelle", "default", "tumor", "Melanoma (Chiffelle 2024)", True, "tested NTR"),
               ("caushi", "tumor_default", "all", "Lung (Caushi 2021)", True, "viral clones"),
-              ("eberhardt", "default", "all", "Head & neck, HPV+ PD-1+ sort (Eberhardt 2021)", False, "unlabeled PD-1+"),
-              ("pulliam", "default", "tumor", "Merkel cell (Pulliam 2024)", False, "unlabeled")]
-    fig, ax = plt.subplots(figsize=(8.2, 3.8), constrained_layout=True)
+              ("eberhardt", "default", "all", "Head & neck, HPV+ PD-1+ (Eberhardt 2021)", False, "unlabeled PD-1+"),
+              ("pulliam", "default", "tumor", "Merkel cell (Pulliam 2024)", False, "unlabeled TILs")]
+    fig, ax = plt.subplots(figsize=(8.6, 4.15), constrained_layout=True)
     for i, (dataset, run, tissue, label, tested, versus) in enumerate(reversed(wanted)):
-        row = table[table.dataset.eq(dataset) & table.run.eq(run) & table.tissue.eq(tissue)].iloc[0]
-        color = BLUE if tested else INK2
-        ax.plot([row.auroc_low, row.auroc_high], [i, i], color=color, lw=2, solid_capstyle="round")
-        ax.scatter([row.auroc], [i], s=55, color=color if tested else SURFACE, edgecolor=SURFACE if tested else color,
-                   linewidth=1.5 if tested else 1.8, zorder=3)
-        ax.text(1.03, i, f"{row.auroc:.2f}  ({row.n_positive} vs {row.n_negative} {versus})", va="center",
-                fontsize=9, color=INK)
+        tr = tr_tab[tr_tab.dataset.eq(dataset) & tr_tab.run.eq(run) & tr_tab.tissue.eq(tissue)].iloc[0]
+        cs = cs_tab[cs_tab.dataset.eq(dataset) & cs_tab.run.eq(run) & cs_tab.tissue.eq(tissue)].iloc[0]
+        y_tr, y_cs = i + 0.14, i - 0.14
+        # TumorReactive (blue circles)
+        ax.plot([tr.auroc_low, tr.auroc_high], [y_tr, y_tr], color=BLUE, lw=2.0, solid_capstyle="round")
+        ax.scatter(
+            [tr.auroc], [y_tr], s=54, marker="o",
+            color=BLUE if tested else SURFACE, edgecolor=SURFACE if tested else BLUE,
+            linewidth=1.3 if tested else 1.7, zorder=4,
+        )
+        # Clone size (neutral slate squares)
+        ax.plot([cs.auroc_low, cs.auroc_high], [y_cs, y_cs], color=INK2, lw=1.7, solid_capstyle="round")
+        ax.scatter(
+            [cs.auroc], [y_cs], s=44, marker="s",
+            color=INK2 if tested else SURFACE, edgecolor=SURFACE if tested else INK2,
+            linewidth=1.2 if tested else 1.6, zorder=3,
+        )
+        ax.text(
+            1.03, i,
+            f"{tr.auroc:.2f} / {cs.auroc:.2f}   ({int(tr.n_positive)} vs {int(tr.n_negative)} {versus})",
+            va="center", fontsize=8.6, color=INK,
+        )
     ax.axvline(0.5, color=INK2, lw=1, ls=(0, (4, 3)))
-    ax.text(0.488, len(wanted) - 0.45, "chance", ha="right", va="top", fontsize=7.6, color=INK2, style="italic")
+    ax.text(0.488, len(wanted) - 0.38, "chance", ha="right", va="top", fontsize=7.6, color=INK2, style="italic")
     ax.set_yticks(range(len(wanted)), [w[3] for w in reversed(wanted)])
-    ax.set_xlim(0.1, 1.0)
-    ax.set_ylim(-0.7, len(wanted) - 0.35)
-    ax.set_xlabel("TumorReactive AUROC (95% bootstrap interval)")
-    ax.set_title("TumorReactive AUROC across human solid-tumor CD8+ TIL cohorts", loc="left")
+    ax.set_xlim(0.15, 1.0)
+    ax.set_ylim(-0.65, len(wanted) - 0.30)
+    ax.set_xlabel("Clone-level AUROC (95% bootstrap interval)")
+    ax.set_title("TumorReactive vs clone-size AUROC across human solid-tumor CD8+ TIL cohorts", loc="left", fontsize=9.8)
     ax.grid(axis="x", lw=0.6)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     handles = [
         matplotlib.lines.Line2D([0], [0], color=BLUE, marker="o", lw=2, ms=6,
-                                markerfacecolor=BLUE, markeredgecolor=SURFACE, label="Labeled comparator"),
-        matplotlib.lines.Line2D([0], [0], color=INK2, marker="o", lw=2, ms=6,
-                                markerfacecolor=SURFACE, markeredgecolor=INK2, markeredgewidth=1.6,
-                                label="Unlabeled background"),
+                                markerfacecolor=BLUE, markeredgecolor=SURFACE, label="TumorReactive (labeled neg.)"),
+        matplotlib.lines.Line2D([0], [0], color=BLUE, marker="o", lw=2, ms=6,
+                                markerfacecolor=SURFACE, markeredgecolor=BLUE, markeredgewidth=1.6,
+                                label="TumorReactive (unlabeled bg.)"),
+        matplotlib.lines.Line2D([0], [0], color=INK2, marker="s", lw=1.7, ms=5.5,
+                                markerfacecolor=INK2, markeredgecolor=SURFACE, label="Clone size (labeled neg.)"),
+        matplotlib.lines.Line2D([0], [0], color=INK2, marker="s", lw=1.7, ms=5.5,
+                                markerfacecolor=SURFACE, markeredgecolor=INK2, markeredgewidth=1.5,
+                                label="Clone size (unlabeled bg.)"),
     ]
-    ax.legend(handles=handles, frameon=False, fontsize=8.4, loc="upper center", bbox_to_anchor=(0.5, -0.26), ncol=2)
+    ax.legend(handles=handles, frameon=False, fontsize=8.0, loc="upper center", bbox_to_anchor=(0.48, -0.22), ncol=2)
     save(fig, "benchmark_auroc_by_dataset")
 
 

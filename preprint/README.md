@@ -8,8 +8,8 @@ This directory is a **self-contained, XeLaTeX-compiled preprint draft** of **TCR
 
 | File | Purpose | Contents |
 | --- | --- | --- |
-| [`tcrsift-preprint-main.pdf`](tcrsift-preprint-main.pdf) | **Main Manuscript (WIP Draft)** | Title, Authors, WIP notice, Abstract, Introduction, Results (Figs 1–7, Tables 1–3), Discussion (Table 4), Methods (Table 5), Declarations, References (1–47) — compiled via XeLaTeX with vector PDF figures |
-| [`tcrsift-preprint-supplement.pdf`](tcrsift-preprint-supplement.pdf) | **Supplementary Information** | Supplementary Methods (display equations), Supplementary Tables S1–S3, Supplementary Figures S1–S14 (8 head-to-head external tool benchmarks + 4 empirical-null/subset schematics + 2 Meng PDAC budget curves) |
+| [`tcrsift-preprint-main.pdf`](tcrsift-preprint-main.pdf) | **Main Manuscript (WIP Draft)** | Title, Authors, WIP notice, Abstract, Introduction, Results (Figs 1–7, Tables 1–2), Discussion (Table 3), Methods (Table 4), Declarations, References (1–47) — compiled via XeLaTeX with vector PDF figures |
+| [`tcrsift-preprint-supplement.pdf`](tcrsift-preprint-supplement.pdf) | **Supplementary Information** | Supplementary Methods (display equations), Supplementary Tables S1–S4, Supplementary Figures S1–S14 (8 head-to-head external tool benchmarks + 4 empirical-null/subset schematics + 2 Meng PDAC budget curves) |
 | [`tcrsift-preprint-combined.pdf`](tcrsift-preprint-combined.pdf) | **Combined single-PDF** | Main Manuscript + Supplementary Information in one file (zero Appendices) |
 | [`manuscript.md`](manuscript.md) | **Frozen Markdown source** | Edit this file to tweak the preprint without affecting the Technical Report |
 | [`figures/`](figures/) | **Frozen vector PDF figures** | Crisp vector PDFs converted from SVGs (`rsvg-convert -f pdf`) |
