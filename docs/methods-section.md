@@ -23,7 +23,7 @@ Choose the cell source, assay and features used in your analysis. The sections b
 
 <noscript>All methods are shown below. Enable JavaScript to filter sections and download a selection.</noscript>
 
-Read the [illustrated whitepaper](whitepaper.md) or download the complete edition in [PDF](assets/whitepaper/tcrsift-whitepaper.pdf) or [Word](assets/whitepaper/tcrsift-whitepaper.docx).
+Read the living [Technical Report](technical-report.md) or download the complete edition in [PDF](assets/technical-report/tcrsift-technical-report.pdf) or [Word](assets/technical-report/tcrsift-technical-report.docx).
 
 ## Cells and clonotypes {#cell-quality-control-lineage-assignment-and-clonotype-definition}
 

@@ -8,7 +8,7 @@ Produces eight single-panel SVGs in ``docs/assets/figures/``:
 2. ``h2h_prioritize_cd4_treg.svg`` — CD4 shortlist Treg fraction on Veatch 2022 and Oh 2020.
 3. ``h2h_assembly_stitchr.svg`` — construct assembly completion vs ``stitchr`` / ``thimble 1.3.1``.
 4. ``h2h_codon_opt_dnachisel.svg`` — synthesis codon optimization & donor codon preservation vs ``DNAChisel 3.2``.
-5. ``h2h_db_matching_scirpy.svg`` — held-out VDJdb matching precision, recall, and speed vs ``scirpy 0.26``.
+5. ``h2h_db_matching_scirpy.svg`` — held-out VDJdb matching precision, recall, and speed vs ``scirpy 0.22.5``.
 6. ``h2h_pgen_olga.svg`` — cross-donor public sharing AUROC and speed vs ``OLGA 1.3.0`` & ``soNNia 0.4.0``.
 7. ``h2h_multimer_counts.svg`` — sticky ``KLGGALQAK`` / HIV Gag FPs vs canonical viral clones (incl. ``muon`` DSB).
 8. ``h2h_multimer_precision.svg`` — cognate epitope precision on 10x-held-out ``strict_ab`` VDJdb.
@@ -62,7 +62,7 @@ def h2h_prioritize_figures() -> None:
         ("clone_size", "Clone size", NEUTRAL),
         ("raw_CXCL13", "Single-gene CXCL13", ORANGE),
         ("scanpy_score_genes_NeoTCR", "Scanpy score_genes (NeoTCR)", AQUA),
-        ("pyucell_NeoTCR", "pyucell UCell (NeoTCR)", "#6c5ce7"),
+        ("pyucell_NeoTCR", "pyucell UCell (NeoTCR)", "#756bb1"),
         ("scanpy_composite_topk", "Scanpy composite top-K", INK2),
         ("tcrsift", "TCRsift (context preset)", BLUE),
     ]
@@ -211,6 +211,8 @@ def h2h_assembly_and_pgen_figures() -> None:
         misc = int(r["mismatched_trbc_shipped"])
         if cohort == "minervina_2022_human_cr6_vdj" and tool == "tcrsift_assemble_default" and poly > 0:
             notes.append(f"{rate:.1%} ({poly} donor V-variants kept)")
+        elif cohort == "fischer_2021_5prime_truncated_human" and tool == "tcrsift_assemble_default" and poly > 0:
+            notes.append(f"{rate:.1%} ({int(r['n_complete'])}/{int(r['n_clones'])}; {poly} V-variants)")
         elif misc > 0:
             notes.append(f"{rate:.1%} ({misc} Trbj/Trbc mismatches)")
         else:
@@ -231,7 +233,8 @@ def h2h_assembly_and_pgen_figures() -> None:
     percent_axis(ax1, "x", decimals=0)
     ax1.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
     ax1.set_yticks(ys, labels, fontsize=8.4)
-    ax1.set_xlim(0, 1.48)
+    ax1.set_xlim(0, 1.58)
+    ax1.spines["bottom"].set_bounds(0.0, 1.0)
     ax1.set_xlabel("Complete single-chain constructs built")
     ax1.set_title("Construct assembly: TCRsift vs stitchr (thimble 1.3.1)", fontsize=10.2)
     ax1.grid(axis="x", lw=0.6)
@@ -310,7 +313,7 @@ def h2h_multimer_figures() -> None:
     caller_order = [
         ("10x_per_cell_threshold", "10x per-cell\nthreshold", NEUTRAL),
         ("clr_z3_per_cell", "CLR z >= 3\nper-cell", INK2),
-        ("muon_dsb_per_cell", "muon DSB\nper-cell", "#6c5ce7"),
+        ("muon_dsb_per_cell", "muon DSB\nper-cell", "#756bb1"),
         ("gmm_bimodal_per_cell", "2-comp GMM\nper-cell", AQUA),
         ("tcrsift_clonal_concordance", "TCRsift clonal\nconcordance", BLUE),
     ]
@@ -332,7 +335,7 @@ def h2h_multimer_figures() -> None:
         edgecolor=SURFACE,
         label="Sticky CMV KLGGALQAK + HIV Gag FPs",
     )
-    ax1.bar(xs - w / 2, hiv, bottom=sticky, width=w, color="#b84a14", edgecolor=SURFACE)
+    ax1.bar(xs - w / 2, hiv, bottom=sticky, width=w, color="#8c2d19", edgecolor=SURFACE)
     ax1.bar(
         xs + w / 2,
         canon,
@@ -411,10 +414,10 @@ def h2h_db_and_codon_figures() -> None:
     ]
     methods = [
         ("tcrsift_strict_ab_exact", "TCRsift strict_ab exact", AQUA),
-        ("tcrsift_strict_ab_lev1", "TCRsift strict_ab Lev-1", "#4c78a8"),
-        ("scirpy_v0.26_lev1_paired", "scirpy 0.26 paired Lev-1", "#6c5ce7"),
+        ("tcrsift_strict_ab_lev1", "TCRsift strict_ab Lev-1", "#5e8ab4"),
+        ("scirpy_v0.26_lev1_paired", "scirpy 0.22.5 paired Lev-1", "#756bb1"),
         ("tcrsift_strict_ab_tcrdist_r48", "TCRsift tcrdist r<=48", BLUE),
-        ("tcrdist3_v0.3_paired_r48", "tcrdist3 0.3 paired r<=48", "#2a9d8f"),
+        ("tcrdist3_v0.3_paired_r48", "tcrdist3 0.3 paired r<=48", "#6f7c85"),
         ("tcrsift_ab_with_partial_exact", "TCRsift ab_with_partial", ORANGE),
     ]
     xs = np.arange(len(cohorts))
@@ -444,15 +447,15 @@ def h2h_db_and_codon_figures() -> None:
                 ha="center",
                 va="bottom",
                 fontsize=7.1,
-                fontweight="bold" if col in (BLUE, "#2a9d8f") else "normal",
-                color=col if col in (BLUE, "#2a9d8f") else INK,
+                fontweight="bold" if col in (BLUE, "#6f7c85") else "normal",
+                color=col if col in (BLUE, "#6f7c85") else INK,
                 linespacing=1.1,
             )
     percent_axis(ax1, "y", decimals=0)
     ax1.set_xticks(xs, [lbl for _, lbl in cohorts])
     ax1.set_ylim(0, 1.25)
     ax1.set_ylabel("Cognate precision on held-out VDJdb")
-    ax1.set_title("Held-out VDJdb matching precision, hits, and runtime: TCRsift vs scirpy 0.26 & tcrdist3 0.3", fontsize=9.6)
+    ax1.set_title("Held-out VDJdb matching precision, hits, and runtime: TCRsift vs scirpy 0.22.5 & tcrdist3 0.3", fontsize=9.6)
     ax1.grid(axis="y", lw=0.6)
     ax1.set_axisbelow(True)
     ax1.legend(
@@ -496,8 +499,10 @@ def h2h_db_and_codon_figures() -> None:
             color=BLUE if col == BLUE else INK,
         )
     percent_axis(ax2, "x", decimals=0)
+    ax2.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
     ax2.set_yticks(ys, [lbl for _, lbl, _ in opt_specs])
     ax2.set_xlim(0, 2.05)
+    ax2.spines["bottom"].set_bounds(0.0, 1.0)
     ax2.set_xlabel("Fraction of donor VDJ codons preserved verbatim (46 Minervina constructs)")
     ax2.set_title("Synthesis codon optimization (5 enzymes + homopolymers + repeats + GC): TCRsift vs DNAChisel", fontsize=9.2)
     ax2.grid(axis="x", lw=0.6)

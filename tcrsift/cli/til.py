@@ -254,6 +254,28 @@ def add_til_prioritize_args(parser: argparse.ArgumentParser, *, context: str = "
         help="Minimum fraction of clone cells with FOXP3/Foxp3 > 0 to flag is_treg_like (default: 0.5)",
     )
     parser.add_argument(
+        "--treg-comarker-rescue",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Also flag FOXP3-dropout Tregs via canonical Treg co-markers "
+        "(RTKN2>=--treg-foxp3-fraction, or IL2RA>=0.30 with FOXP3/RTKN2/IKZF2>0) "
+        "when auditing or excluding Tregs (default: enabled)",
+    )
+    parser.add_argument(
+        "--external-scores",
+        type=Path,
+        default=None,
+        help="Optional CSV/TSV of precomputed per-cell or per-clone scores from external ML models "
+        "(e.g., TFiT, PredicTCR, TRTpred_ML) to calibrate with TCRsift empirical nulls and Tier-1 budgeting",
+    )
+    parser.add_argument(
+        "--external-score-cols",
+        nargs="+",
+        default=None,
+        help="Column name(s) in --external-scores (or adata.obs) to include as Tier-1 calibrated scores "
+        "(default: all numeric non-key columns in --external-scores)",
+    )
+    parser.add_argument(
         "--assemble",
         action=argparse.BooleanOptionalAction,
         default=False,

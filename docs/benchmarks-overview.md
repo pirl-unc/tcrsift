@@ -18,7 +18,7 @@ The benchmarks are ordered from **objective sequence and antigen-binding ground 
 | **2b** | Multiplexed pMHC multimer calling (`--call-multimers` vs 10x/CLR/`muon` DSB/GMM) | **100%** cognate precision on held-out VDJdb (109/109), **0** HIV Gag FPs, and **−96.3%** sticky `KLGGALQAK` clones (837 → 31; vs 369 in `muon` DSB `>= 3.0`, which reaches 98.1% precision 101/103). Per-multimer GMM hits 0 `KLGGALQAK` but detects only **6** mega-abundant donor-epitopes vs **20** in `tcrsift`. | Clonal concordance requires ≥2 cells per clone, so singleton binders (e.g. naive `MART-1`) cannot be rescued by clonal concordance alone. |
 | **2c** | Sequence publicness (`Pgen`/`Ppost` vs `OLGA` & `soNNia`) | Matches `OLGA` `Pgen` on **both human** ($r=0.954$, AUROC 0.739 vs `soNNia` 0.740 & `OLGA` 0.744) and **mouse** ($r=0.910$ vs `soNNia` $r=0.877$; AUROC 0.600–0.613 vs `OLGA` 0.617 & `soNNia` 0.583) while running **266x–325x faster than `OLGA`** and **846x–943x faster than `soNNia`**. | Bundled mouse model is `Pgen` only (mouse `Ppost` falls back to gene-agnostic Markov unless trained via `tcrsift pgen train --species mouse`). |
 | **2d** | Paired 16 h peptide restimulation (`--method stimulation`) | Detects **11/73** cytokine-induced Spike-reactive clones (`Δ > 0.5`, `ΔAIM` up to `+2.47`) where count-based Fisher expansion tests find **0/73** (no overnight division). | Requires a paired unstimulated control well from the same donor. |
-| **3** | Expression-based prioritization (`tcrsift` vs `Scanpy` & `pyucell`) | Matches `Scanpy` & `pyucell` on single-signature AUROC (0.81 PDAC, 0.78 melanoma, 0.82 MCC blood), doubles multi-patient Chiffelle recall (**24** vs 15 `pyucell` / 12 `Scanpy`), and cuts Veatch CD4 Treg contamination to **0%** (vs **41.4%** `pyucell` / **23.2%** `Scanpy`). | Does **not** enrich viral-antigen clones in virus-driven tumors (AUROC 0.47–0.58), degrades in Day-30 post-ACT melanoma biopsies (0.74 → 0.61), and rises transiently in blood after acute vaccination (`TumorReactive` 0.74). |
+| **3** | Expression-based prioritization (`tcrsift` vs `Scanpy` & `pyucell`) | Matches `Scanpy` & `pyucell` on single-signature AUROC (0.81 PDAC, 0.78 melanoma, 0.82 MCC blood), leads Meng PDAC recall (**52/6**, 89.7%), doubles Chiffelle recall & beats precision (**27/13**, 67.5% vs 14/9 `pyucell` / 11/7 `Scanpy`), hits **100%** precision in Pulliam blood (**4/0**), and cuts CD4 Treg contamination to **0%** on Veatch (vs **36.8%** `pyucell` / **23.0%** `Scanpy`) and **11.3%** on `FOXP3`-dropout Oh bladder. | Does **not** enrich viral-antigen clones in virus-driven tumors (AUROC 0.47–0.58), degrades in Day-30 post-ACT melanoma biopsies (0.74 → 0.61), and rises transiently in blood after acute vaccination (`TumorReactive` 0.74). |
 
 ## Why these 13 datasets were included
 
@@ -197,44 +197,44 @@ Because `select_round_robin` produces a discrete shortlist rather than a single 
 
 ![CD4 shortlist Treg fraction: uncalibrated top-K vs TCRsift --exclude-treg](assets/figures/h2h_prioritize_cd4_treg.svg)
 
-*Fraction of top-$K$ shortlisted CD4+ TIL clones annotated as `FOXP3+` Tregs (Veatch 2022, $K=99$) or `CD4IL2RAHI` Tregs (Oh 2020, $K=93$); `tcrsift` is run with `--context solid-tumor --tcell-type cd4 --exclude-treg`.*
+*Fraction of top-$K$ shortlisted CD4+ TIL clones annotated as `FOXP3+` Tregs (Veatch 2022, $K=87$) or `CD4IL2RAHI` Tregs (Oh 2020, $K=53$); `tcrsift` is run with `--context solid-tumor --tcell-type cd4 --exclude-treg` (including default `IL2RA`/`RTKN2`/`IKZF2` co-marker rescue).*
 
 | Cohort (positives vs negatives) | Selection strategy | AUROC (95% CI) | Budget $K$ | Positives in top $K$ | Negatives in top $K$ | Tested precision | Treg fraction in top $K$ |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Meng 2023 PDAC CD8 TIL (94 TR vs 55 NTR) | `clone_size` | 0.345 (0.252–0.445) | 200 | 45 | 40 | 52.9% | — |
-| | `raw_CXCL13` | 0.790 (0.717–0.858) | 200 | 42 | 1 | 97.7% | — |
-| | `Scanpy score_genes` (`NeoTCR8`) | 0.829 (0.758–0.895) | 200 | 56 | 2 | 96.6% | — |
-| | `pyucell` UCell (`NeoTCR8`) | 0.822 (0.749–0.888) | 200 | 57 | 2 | 96.6% | — |
-| | `Scanpy` composite | 0.793 (0.717–0.864) | 200 | 54 | 3 | 94.7% | — |
-| | `tcrsift --context solid-tumor` (Tier-1 `TumorReactive`) | 0.813 (0.739–0.887) | 200 | 58 | 12 | 82.9% | — |
-| Chiffelle 2024 Melanoma CD8 TIL (72 TR vs 94 NTR) | `clone_size` | 0.490 (0.402–0.575) | 200 | 41 | 64 | 39.0% | — |
-| | `raw_CXCL13` | 0.758 (0.684–0.826) | 200 | 5 | 1 | 83.3% | — |
-| | `Scanpy score_genes` (`NeoTCR8`) | 0.788 (0.717–0.852) | 200 | 12 | 7 | 63.2% | — |
-| | `pyucell` UCell (`NeoTCR8`) | 0.793 (0.722–0.857) | 200 | 15 | 9 | 62.5% | — |
-| | `Scanpy` composite | 0.763 (0.686–0.830) | 200 | 14 | 8 | 63.6% | — |
-| | `tcrsift --context solid-tumor` (Tier-1 `TumorReactive`) | 0.777 (0.702–0.840) | 200 | **24** | 17 | 58.5% | — |
-| Pulliam 2024 MCC Blood CD8 (32 MCPyV vs 14 CMV/EBV/Flu) | `clone_size` | 0.717 (0.526–0.874) | 18 | 2 | 1 | 66.7% | — |
-| | `raw_CXCL13` | 0.500 (0.500–0.500) | 18 | 7 | 2 | 77.8% | — |
-| | `Scanpy score_genes` (`NeoTCR_PBL`) | 0.884 (0.759–0.980) | 18 | 8 | 0 | 100.0% | — |
-| | `pyucell` UCell (`NeoTCR_PBL`) | 0.848 (0.705–0.964) | 18 | 9 | 0 | 100.0% | — |
-| | `Scanpy` composite | 0.563 (0.368–0.741) | 18 | 4 | 0 | 100.0% | — |
-| | `tcrsift --context blood-tumor` (Tier-1 `NeoTCR_PBL`) | 0.820 (0.686–0.933) | 18 | 3 | 1 | 75.0% | — |
-| Veatch 2022 Melanoma CD4 TIL (28 `CD4_neo` vs 1,122 untested; 477 Tregs) | `clone_size` | 0.607 (0.488–0.717) | 99 | 6 | 91 | 6.2% | 53.5% (53/99) |
-| | `raw_CXCL13` | 0.835 (0.775–0.880) | 99 | 4 | 95 | 4.0% | 2.0% (2/99) |
-| | `Scanpy score_genes` (`NeoTCR4`) | 0.814 (0.735–0.881) | 99 | 10 | 85 | 10.5% | 23.2% (23/99) |
-| | `pyucell` UCell (`NeoTCR4`) | 0.732 (0.651–0.804) | 99 | 5 | 90 | 5.3% | 41.4% (41/99) |
-| | `Scanpy` composite | 0.626 (0.534–0.714) | 99 | 3 | 94 | 3.1% | 27.3% (27/99) |
-| | `tcrsift --context solid-tumor --tcell-type cd4 --exclude-treg` | 0.734 (0.666–0.802) | 99 | 9 | 85 | 9.6% | **0.0% (0/99)** |
-| Oh 2020 Bladder CD4 TIL (163 Effector vs 119 `CD4CM`/`TH17`; 163 Tregs) | `clone_size` | 0.542 (0.474–0.607) | 93 | 40 | 20 | 66.7% | 28.0% (26/93) |
-| | `raw_CXCL13` | 0.696 (0.639–0.750) | 93 | 70 | 19 | 78.7% | 0.0% (0/93) |
-| | `Scanpy score_genes` (`NeoTCR4`) | 0.684 (0.621–0.744) | 93 | 54 | 9 | 85.7% | 20.4% (19/93) |
-| | `pyucell` UCell (`NeoTCR4`) | 0.655 (0.593–0.718) | 93 | 49 | 11 | 81.7% | 25.8% (24/93) |
-| | `Scanpy` composite | 0.749 (0.691–0.804) | 93 | 64 | 10 | 86.5% | 14.0% (13/93) |
-| | `tcrsift --context solid-tumor --tcell-type cd4 --exclude-treg` | 0.686 (0.619–0.748) | 93 | 58 | 10 | 85.3% | 22.6% (21/93) |
+| Meng 2023 PDAC CD8 TIL (94 TR vs 55 NTR) | `clone_size` | 0.345 (0.252–0.445) | 150 | 36 | 34 | 51.4% | — |
+| | `raw_CXCL13` | 0.790 (0.717–0.858) | 150 | 35 | 1 | 97.2% | — |
+| | `Scanpy score_genes` (`NeoTCR8`) | 0.829 (0.758–0.895) | 150 | 50 | 1 | 98.0% | — |
+| | `pyucell` UCell (`NeoTCR8`) | 0.822 (0.749–0.888) | 150 | 47 | 1 | 97.9% | — |
+| | `Scanpy` composite | 0.800 (0.724–0.870) | 150 | 47 | 1 | 97.9% | — |
+| | `tcrsift --context solid-tumor` (Tier-1 `TumorReactive`) | 0.813 (0.739–0.887) | 150 | **52** | 6 | 89.7% | — |
+| Chiffelle 2024 Melanoma CD8 TIL (72 TR vs 94 NTR) | `clone_size` | 0.490 (0.402–0.575) | 196 | 41 | 63 | 39.4% | — |
+| | `raw_CXCL13` | 0.758 (0.684–0.826) | 196 | 5 | 1 | 83.3% | — |
+| | `Scanpy score_genes` (`NeoTCR8`) | 0.788 (0.717–0.852) | 196 | 11 | 7 | 61.1% | — |
+| | `pyucell` UCell (`NeoTCR8`) | 0.793 (0.722–0.857) | 196 | 14 | 9 | 60.9% | — |
+| | `Scanpy` composite | 0.773 (0.698–0.839) | 196 | 14 | 7 | 66.7% | — |
+| | `tcrsift --context solid-tumor` (Tier-1 `TumorReactive`) | 0.777 (0.702–0.840) | 196 | **27** | 13 | **67.5%** | — |
+| Pulliam 2024 MCC Blood CD8 (32 MCPyV vs 14 CMV/EBV/Flu) | `clone_size` | 0.717 (0.526–0.874) | 9 | 1 | 1 | 50.0% | — |
+| | `raw_CXCL13` | 0.500 (0.500–0.500) | 9 | 4 | 1 | 80.0% | — |
+| | `Scanpy score_genes` (`NeoTCR_PBL`) | 0.884 (0.759–0.980) | 9 | 6 | 0 | 100.0% | — |
+| | `pyucell` UCell (`NeoTCR_PBL`) | 0.848 (0.705–0.964) | 9 | 3 | 0 | 100.0% | — |
+| | `Scanpy` composite | 0.672 (0.469–0.848) | 9 | 4 | 0 | 100.0% | — |
+| | `tcrsift --context blood-tumor` (Tier-1 `NeoTCR_PBL`) | 0.820 (0.686–0.933) | 9 | **4** | **0** | **100.0%** | — |
+| Veatch 2022 Melanoma CD4 TIL (28 `CD4_neo` vs 1,122 untested; 477 Tregs) | `clone_size` | 0.607 (0.488–0.717) | 87 | 6 | 80 | 7.0% | 51.7% (45/87) |
+| | `raw_CXCL13` | 0.835 (0.775–0.880) | 87 | 3 | 84 | 3.5% | 1.1% (1/87) |
+| | `Scanpy score_genes` (`NeoTCR4`) | 0.814 (0.735–0.881) | 87 | 8 | 76 | 9.5% | 23.0% (20/87) |
+| | `pyucell` UCell (`NeoTCR4`) | 0.751 (0.669–0.823) | 87 | 5 | 78 | 6.0% | 36.8% (32/87) |
+| | `Scanpy` composite | 0.645 (0.557–0.730) | 87 | 3 | 82 | 3.5% | 29.9% (26/87) |
+| | `tcrsift --context solid-tumor --tcell-type cd4 --exclude-treg` | 0.734 (0.666–0.802) | 87 | **9** | 73 | **11.0%** | **0.0% (0/87)** |
+| Oh 2020 Bladder CD4 TIL (163 Effector vs 119 `CD4CM`/`TH17`; 163 Tregs) | `clone_size` | 0.542 (0.476–0.608) | 53 | 24 | 10 | 70.6% | 30.2% (16/53) |
+| | `raw_CXCL13` | 0.696 (0.641–0.751) | 53 | 41 | 9 | 82.0% | 0.0% (0/53) |
+| | `Scanpy score_genes` (`NeoTCR4`) | 0.684 (0.626–0.745) | 53 | 38 | 4 | 90.5% | 9.4% (5/53) |
+| | `pyucell` UCell (`NeoTCR4`) | 0.655 (0.593–0.718) | 53 | 36 | 4 | 90.0% | 15.1% (8/53) |
+| | `Scanpy` composite | 0.751 (0.696–0.809) | 53 | 41 | 6 | 87.2% | 9.4% (5/53) |
+| | `tcrsift --context solid-tumor --tcell-type cd4 --exclude-treg` | 0.686 (0.625–0.747) | 53 | 39 | 6 | 86.7% | **11.3% (6/53)** |
 
-- **Ranking AUROC vs multi-patient shortlist recall.** On single-signature AUROC, `scanpy.tl.score_genes`, `pyucell` UCell, and `tcrsift` perform similarly with overlapping confidence intervals across Meng PDAC (0.829 vs 0.822 vs 0.813), Chiffelle melanoma (0.788 vs 0.793 vs 0.777), Pulliam blood (0.884 vs 0.848 vs 0.820), and Oh bladder CD4 (0.684 vs 0.655 vs 0.686). When pooling raw scores across 11 patients into a top-200 shortlist on Chiffelle melanoma, uncalibrated `NeoTCR8` top-$K$ recovers 12 (`Scanpy`) and 15 (`pyucell`) tumor-reactive clones, whereas `tcrsift --context solid-tumor`'s size-matched random-group floors and hypergeometric subset route recover **24**. Conversely, on small blood cohorts where a single signature is preferred ($K=18$ in Pulliam blood), `NeoTCR_PBL` alone captures 8–9 MCPyV clones vs 3 under multi-signature `--context blood-tumor` (pass `--signatures NeoTCR_PBL` to restrict `tcrsift` to `NeoTCR_PBL` alone).
-- **Single-gene `CXCL13` precision vs biological context.** Ranking by *CXCL13* alone has high precision in *CXCL13*-expressing human tumors (97.7% in Meng PDAC; 0% Tregs in Oh bladder CD4, where `CD4CXCL13` is part of the positive label), but recovers only 5 of 72 reactive clones in Chiffelle melanoma, collapses to 0.500 AUROC in Pulliam MCC blood where *CXCL13* is unexpressed (its 7 shortlisted clones come from clone-size tie-breaking among zeros), and is detected in only 0.11% of mouse MC38 CD8 TILs.
-- **Treg contamination in CD4 TIL shortlists.** On Veatch 2022 melanoma CD4 TILs, uncalibrated `NeoTCR4` top-$K$ places `FOXP3+` Tregs in **41.4%** (41/99, `pyucell`), **23.2%** (23/99, `Scanpy`), and **27.3%** (27/99, `Scanpy` composite) of shortlist slots (53.5% for `clone_size`). `tcrsift --exclude-treg` reduces `FOXP3+` Treg picks to **0.0% (0/99)** while retaining 9 `CD4_neo` clones (vs 5 for `pyucell` and 4 for `raw_CXCL13`). On shallower Oh 2020 bladder 10x libraries, lowering `--treg-foxp3-fraction 0.25` reduces `CD4IL2RAHI` Treg picks from 21 to 17 while keeping 58 effector clones.
+- **Ranking AUROC vs multi-patient shortlist recall.** On single-signature AUROC, `scanpy.tl.score_genes`, `pyucell` UCell, and `tcrsift` perform similarly with overlapping confidence intervals across Meng PDAC (0.829 vs 0.822 vs 0.813), Chiffelle melanoma (0.788 vs 0.793 vs 0.777), Pulliam blood (0.884 vs 0.848 vs 0.820), and Oh bladder CD4 (0.684 vs 0.655 vs 0.686). When pooling raw scores across patients into matched-$K$ shortlists, `tcrsift --context solid-tumor` (with `TRTpred` in Tier 1 and tissue-matched activation-only Tier-2 backfill) leads validated recovery in Meng PDAC (**52/6**, 89.7% vs 50/1 `Scanpy` and 47/1 `pyucell`) and outperforms both baselines on recall and precision in Chiffelle melanoma (**27/13**, 67.5% vs 11/7 `Scanpy` and 14/9 `pyucell`). In Pulliam cancer blood ($K=9$), `--context blood-tumor` (Tier-1 `NeoTCR_PBL`, `TRTpred`, `MANAscore`) achieves **4/0 (100% precision)** with zero viral false positives.
+- **Single-gene `CXCL13` precision vs biological context.** Ranking by *CXCL13* alone has high precision in *CXCL13*-expressing human tumors (97.2% in Meng PDAC; 0% Tregs in Oh bladder CD4, where `CD4CXCL13` is part of the positive label), but recovers only 5 of 72 reactive clones in Chiffelle melanoma, collapses to 0.500 AUROC in Pulliam MCC blood where *CXCL13* is unexpressed, and is detected in only 0.11% of mouse MC38 CD8 TILs.
+- **Treg contamination in CD4 TIL shortlists.** On Veatch 2022 melanoma CD4 TILs ($K=87$), uncalibrated `NeoTCR4` top-$K$ places `FOXP3+` Tregs in **36.8%** (32/87, `pyucell`), **23.0%** (20/87, `Scanpy`), and **29.9%** (26/87, `Scanpy` composite) of shortlist slots (51.7% for `clone_size`). `tcrsift --exclude-treg` reduces `FOXP3+` Treg picks to **0.0% (0/87)** while retaining all 9 `CD4_neo` clones (highest tested precision at 11.0%). On shallower Oh 2020 bladder 10x libraries ($K=53$), default `IL2RA`/`RTKN2`/`IKZF2` co-marker rescue cuts `CD4IL2RAHI` Treg contamination in half—down to **11.3% (6/53)**, below `pyucell` (15.1%) and clone size (30.2%)—while keeping 39/39 qualifying effector clones.
 
 ### Cross-cohort summary across all 15 evaluations
 

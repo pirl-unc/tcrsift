@@ -25,7 +25,7 @@ L 811.91952 451.91952
 L 811.91952 0 
 L 0 0 
 z
-" style="fill: #fcfcfb"/>
+" style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -39,7 +39,7 @@ Q 130.716887 72.275031 130.716887 77.876297
 L 130.716887 140.190378 
 Q 130.716887 145.791644 136.120428 145.791644 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 308.3583 145.791644 
@@ -52,7 +52,7 @@ Q 302.954758 72.275031 302.954758 77.876297
 L 302.954758 140.190378 
 Q 302.954758 145.791644 308.3583 145.791644 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 480.596171 145.791644 
@@ -65,7 +65,7 @@ Q 475.19263 72.275031 475.19263 77.876297
 L 475.19263 140.190378 
 Q 475.19263 145.791644 480.596171 145.791644 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 652.834042 145.791644 
@@ -78,7 +78,7 @@ Q 647.430501 72.275031 647.430501 77.876297
 L 647.430501 140.190378 
 Q 647.430501 145.791644 652.834042 145.791644 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #2a78d6; stroke: #2a78d6; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #2b5c8f; stroke: #2b5c8f; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 136.120428 242.413478 
@@ -91,7 +91,7 @@ Q 130.716887 168.896865 130.716887 174.498131
 L 130.716887 236.812212 
 Q 130.716887 242.413478 136.120428 242.413478 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 308.3583 242.413478 
@@ -104,7 +104,7 @@ Q 302.954758 168.896865 302.954758 174.498131
 L 302.954758 236.812212 
 Q 302.954758 242.413478 308.3583 242.413478 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
     <path d="M 480.596171 242.413478 
@@ -117,7 +117,7 @@ Q 475.19263 168.896865 475.19263 174.498131
 L 475.19263 236.812212 
 Q 475.19263 242.413478 480.596171 242.413478 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 652.834042 242.413478 
@@ -130,7 +130,7 @@ Q 647.430501 168.896865 647.430501 174.498131
 L 647.430501 236.812212 
 Q 647.430501 242.413478 652.834042 242.413478 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #2a78d6; stroke: #2a78d6; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #2b5c8f; stroke: #2b5c8f; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 136.120428 339.035312 
@@ -143,7 +143,7 @@ Q 130.716887 265.518699 130.716887 271.119965
 L 130.716887 333.434047 
 Q 130.716887 339.035312 136.120428 339.035312 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_11">
     <path d="M 308.3583 339.035312 
@@ -156,7 +156,7 @@ Q 302.954758 265.518699 302.954758 271.119965
 L 302.954758 333.434047 
 Q 302.954758 339.035312 308.3583 339.035312 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 480.596171 339.035312 
@@ -169,7 +169,7 @@ Q 475.19263 265.518699 475.19263 271.119965
 L 475.19263 333.434047 
 Q 475.19263 339.035312 480.596171 339.035312 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 652.834042 339.035312 
@@ -182,7 +182,7 @@ Q 647.430501 265.518699 647.430501 271.119965
 L 647.430501 333.434047 
 Q 647.430501 339.035312 652.834042 339.035312 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #2a78d6; stroke: #2a78d6; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #2b5c8f; stroke: #2b5c8f; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 136.120428 435.657147 
@@ -195,7 +195,7 @@ Q 130.716887 362.140534 130.716887 367.741799
 L 130.716887 430.055881 
 Q 130.716887 435.657147 136.120428 435.657147 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
     <path d="M 308.3583 435.657147 
@@ -208,7 +208,7 @@ Q 302.954758 362.140534 302.954758 367.741799
 L 302.954758 430.055881 
 Q 302.954758 435.657147 308.3583 435.657147 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
     <path d="M 480.596171 435.657147 
@@ -221,7 +221,7 @@ Q 475.19263 362.140534 475.19263 367.741799
 L 475.19263 430.055881 
 Q 475.19263 435.657147 480.596171 435.657147 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #fcfcfb; stroke: #b9b8b2; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #ffffff; stroke: #9aa3ab; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
     <path d="M 652.834042 435.657147 
@@ -234,227 +234,227 @@ Q 647.430501 362.140534 647.430501 367.741799
 L 647.430501 430.055881 
 Q 647.430501 435.657147 652.834042 435.657147 
 z
-" clip-path="url(#p7f032e447a)" style="fill: #2a78d6; stroke: #2a78d6; stroke-width: 1.3; stroke-linejoin: miter"/>
+" clip-path="url(#p7f032e447a)" style="fill: #2b5c8f; stroke: #2b5c8f; stroke-width: 1.3; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="206.704183" y="28.119801" transform="rotate(-0 206.704183 28.119801)">Cohort</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="206.704183" y="28.96493" transform="rotate(-0 206.704183 28.96493)">Cohort</text>
    </g>
    <g id="text_2">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="378.942055" y="27.924977" transform="rotate(-0 378.942055 27.924977)">Sequenced</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="378.942055" y="28.96493" transform="rotate(-0 378.942055 28.96493)">Sequenced</text>
    </g>
    <g id="text_3">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="551.179926" y="27.892321" transform="rotate(-0 551.179926 27.892321)">Experimental ground truth</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="551.179926" y="28.96493" transform="rotate(-0 551.179926 28.96493)">Experimental ground truth</text>
    </g>
    <g id="text_4">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #0b0b0b" x="723.417797" y="28.119801" transform="rotate(-0 723.417797 28.119801)">Benchmark role</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: middle; fill: #161616" x="723.417797" y="28.96493" transform="rotate(-0 723.417797 28.96493)">Benchmark role</text>
    </g>
    <g id="text_5">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(58.090321 102.818126)">Pulliam 2024</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(28.742321 111.555431)">MCC blood + tumor</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(57.578571 120.292736)">(GSE227708)</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(58.487071 101.286937)">Pulliam 2024</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(27.576509 112.520137)">MCC blood + tumor</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(58.781759 123.753337)">(GSE227708)</text>
    </g>
    <g id="text_6">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(162.592371 102.306939)">4 Merkel cell carcinoma</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(165.845402 111.219962)">patients (10 blood &amp; 2</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(158.387777 120.897517)">tumor libraries &gt;=20 cells)</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(162.204527 99.753962)">4 Merkel cell carcinoma</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(165.54484 111.275744)">patients (10 blood &amp; 2</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(158.181715 123.508244)">tumor libraries &gt;=20 cells)</text>
    </g>
    <g id="patch_18">
     <path d="M 287.392204 109.033337 
 Q 292.822557 109.033337 297.023073 109.033337 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 293.023073 107.033337 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 293.223073 107.133337 
 L 297.023073 109.033337 
-L 293.023073 111.033337 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 293.223073 110.933337 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_7">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(333.770398 102.385033)">Hashed 10x GEX + VDJ</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(342.527398 111.180587)">across pre- and on-</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(343.70143 120.897517)">anti-PD-(L)1 draws</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(334.414836 99.803837)">Hashed 10x GEX + VDJ</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(341.830461 111.204869)">across pre- and on-</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(343.707992 123.508244)">anti-PD-(L)1 draws</text>
    </g>
    <g id="patch_19">
     <path d="M 459.630075 109.033337 
 Q 465.060428 109.033337 469.260944 109.033337 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 465.260944 107.033337 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 465.460944 107.133337 
 L 469.260944 109.033337 
-L 465.260944 111.033337 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 465.460944 110.933337 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_8">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(513.845207 101.593595)">pMHC multimers for</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(509.642582 111.227837)">MCPyV tumor virus vs</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(504.326957 121.163955)">CMV, EBV, and Influenza</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(513.137114 99.043244)">pMHC multimers for</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(509.48377 111.233744)">MCPyV tumor virus vs</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(505.285082 123.722837)">CMV, EBV, and Influenza</text>
    </g>
    <g id="patch_20">
     <path d="M 631.867947 109.033337 
 Q 637.2983 109.033337 641.498815 109.033337 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 637.498815 107.033337 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 637.698815 107.133337 
 L 641.498815 109.033337 
-L 637.498815 111.033337 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 637.698815 110.933337 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_9">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(683.504672 102.316783)">--context blood-tumor</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(676.742016 111.27115)">(NeoTCR_PBL) &amp; tumor-</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(683.034141 120.818767)">infiltrating clone recall</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(681.484079 99.753962)">--context blood-tumor</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(677.75461 111.275744)">(NeoTCR_PBL) &amp; tumor-</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(682.58461 123.420306)">infiltrating clone recall</text>
    </g>
    <g id="text_10">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(54.521009 199.439961)">Chiffelle 2024</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(38.185259 208.177265)">Pre/Post-ACT TIL</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(57.578571 216.91457)">(GSE222448)</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(55.009759 197.908772)">Chiffelle 2024</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(36.818196 209.141972)">Pre/Post-ACT TIL</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(58.781759 220.375172)">(GSE222448)</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(166.634215 199.010804)">6 melanoma TIL-ACT</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(168.184277 207.841797)">patients (P1, P5, P7,</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(180.555902 217.519351)">P8, P10, P13)</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(166.791058 196.425672)">6 melanoma TIL-ACT</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(168.42709 207.897578)">patients (P1, P5, P7,</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(181.107152 220.130078)">P8, P10, P13)</text>
    </g>
    <g id="patch_21">
     <path d="M 287.392204 205.655172 
 Q 292.822557 205.655172 297.023073 205.655172 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 293.023073 203.655172 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 293.223073 203.755172 
 L 297.023073 205.655172 
-L 293.023073 207.655172 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 293.223073 207.555172 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_12">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(337.697398 198.200992)">Paired baseline T0 (8)</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(338.326742 207.849672)">and Day-30 post-ACT</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(336.92893 217.500976)">T30 (6) tumor biopsies</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(338.646992 195.665078)">Paired baseline T0 (8)</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(337.785992 207.855578)">and Day-30 post-ACT</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(337.085117 220.130078)">T30 (6) tumor biopsies</text>
    </g>
    <g id="patch_22">
     <path d="M 459.630075 205.655172 
 Q 465.060428 205.655172 469.260944 205.655172 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 465.260944 203.655172 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 465.460944 203.755172 
 L 469.260944 205.655172 
-L 465.260944 207.655172 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 465.460944 207.555172 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_13">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(508.072176 199.006867)">Cloned TCRs tested vs</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(509.855864 207.738765)">autologous melanoma</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(517.814864 217.519351)">lines (TR vs NTR)</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(507.852332 196.425672)">Cloned TCRs tested vs</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(509.477207 207.776172)">autologous melanoma</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(519.137207 220.130078)">lines (TR vs NTR)</text>
    </g>
    <g id="patch_23">
     <path d="M 631.867947 205.655172 
 Q 637.2983 205.655172 641.498815 205.655172 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 637.498815 203.655172 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 637.698815 203.755172 
 L 641.498815 205.655172 
-L 637.498815 207.655172 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 637.698815 207.555172 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_14">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(679.449047 198.967492)">Post-infusion T30 vs T0</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(687.001829 207.748609)">signature stability &amp;</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(689.646516 217.533789)">ACTP persistence</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(679.074985 196.409265)">Post-infusion T30 vs T0</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(686.776735 207.776172)">signature stability &amp;</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(689.662266 220.130078)">ACTP persistence</text>
    </g>
    <g id="text_15">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(61.146446 296.061795)">Veatch 2022</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(47.884071 304.7991)">Melanoma CD4</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(57.578571 313.536404)">(GSE198265)</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(60.986884 294.530606)">Veatch 2022</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(46.552946 305.763806)">Melanoma CD4</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(58.781759 316.997006)">(GSE198265)</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(167.717683 294.755232)">4 melanoma patients</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(170.046715 304.482006)">(X197, X198, X205,</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(175.733121 314.141186)">X422) fresh TILs</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(167.409246 292.216037)">4 melanoma patients</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(171.066527 304.519412)">(X197, X198, X205,</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(176.519965 316.751912)">X422) fresh TILs</text>
    </g>
    <g id="patch_24">
     <path d="M 287.392204 302.277006 
 Q 292.822557 302.277006 297.023073 302.277006 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 293.023073 300.277006 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 293.223073 300.377006 
 L 297.023073 302.277006 
-L 293.023073 304.277006 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 293.223073 304.177006 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_17">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(334.11493 294.711264)">BD Rhapsody 397-gene</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(333.061648 304.442631)">targeted mRNA + AbSeq</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(341.787148 314.208779)">+ dominant TCR Vβ</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(333.817648 292.165506)">BD Rhapsody 397-gene</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(332.431648 304.468881)">targeted mRNA + AbSeq</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(341.999117 316.747975)">+ dominant TCR Vβ</text>
    </g>
    <g id="patch_25">
     <path d="M 459.630075 302.277006 
 Q 465.060428 302.277006 469.260944 302.277006 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 465.260944 300.277006 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 465.460944 300.377006 
 L 469.260944 302.277006 
-L 465.260944 304.277006 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 465.460944 304.177006 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_18">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(498.034176 295.628701)">Cloned CD4 TCRs screened</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(515.921582 304.3606)">against autologous</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(516.624426 314.062436)">neoantigens &amp; self</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(498.204801 293.047506)">Cloned CD4 TCRs screened</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(515.474676 304.398006)">against autologous</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(516.718926 316.663975)">neoantigens &amp; self</text>
    </g>
    <g id="patch_26">
     <path d="M 631.867947 302.277006 
 Q 637.2983 302.277006 641.498815 302.277006 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 637.498815 300.277006 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 637.698815 300.377006 
 L 641.498815 302.277006 
-L 637.498815 304.277006 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 637.698815 304.177006 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_19">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(685.129547 295.187701)">Verified CD4_neo vs</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(678.244829 305.283943)">untested/self &amp; FOXP3+</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(704.662829 314.029623)">Treg audit</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(685.61386 292.593381)">Verified CD4_neo vs</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(678.344579 305.280006)">untested/self &amp; FOXP3+</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(704.899735 316.630506)">Treg audit</text>
    </g>
    <g id="text_20">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(78.035634 392.683629)">Oh 2020</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(58.619321 401.420934)">Bladder CD4</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(57.578571 410.158239)">(GSE149652)</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(78.202384 391.15244)">Oh 2020</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(58.291571 402.38564)">Bladder CD4</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(58.781759 413.61884)">(GSE149652)</text>
    </g>
    <g id="text_21">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(175.42009 392.184254)">7 bladder cancer</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(169.472496 401.085465)">patients (7 tumors +</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(169.591933 410.76302)">6 matched normals)</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(174.965308 389.619465)">7 bladder cancer</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(169.09384 401.141246)">patients (7 tumors +</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(169.433777 413.373746)">6 matched normals)</text>
    </g>
    <g id="patch_27">
     <path d="M 287.392204 398.89884 
 Q 292.822557 398.89884 297.023073 398.89884 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 293.023073 396.89884 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 293.223073 396.99884 
 L 297.023073 398.89884 
-L 293.023073 400.89884 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 293.223073 400.79884 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_22">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(340.199023 391.386911)">Whole-transcriptome</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(338.209273 401.118278)">10x GEX + paired α/β</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(339.61168 411.568895)">TCR on sorted CD4+</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(339.423992 388.837871)">Whole-transcriptome</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(338.606305 401.137309)">10x GEX + paired α/β</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(339.549992 414.13434)">TCR on sorted CD4+</text>
    </g>
    <g id="patch_28">
     <path d="M 459.630075 398.89884 
 Q 465.060428 398.89884 469.260944 398.89884 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 465.260944 396.89884 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 465.460944 396.99884 
 L 469.260944 398.89884 
-L 465.260944 400.89884 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 465.460944 400.79884 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_23">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(509.628801 391.711098)">Curated CD4CXCL13,</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(507.077301 401.09334)">cytotoxic GZMB/GZMK,</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #0b0b0b" transform="translate(507.409364 410.723645)">FOXP3+ Treg &amp; normal</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(509.794176 389.12334)">Curated CD4CXCL13,</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(505.756926 401.099246)">cytotoxic GZMB/GZMK,</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #161616" transform="translate(508.356989 413.323215)">FOXP3+ Treg &amp; normal</text>
    </g>
    <g id="patch_29">
     <path d="M 631.867947 398.89884 
 Q 637.2983 398.89884 641.498815 398.89884 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
-    <path d="M 637.498815 396.89884 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
+    <path d="M 637.698815 396.99884 
 L 641.498815 398.89884 
-L 637.498815 400.89884 
-" style="fill: none; stroke: #52514e; stroke-width: 1.1; stroke-linecap: round"/>
+L 637.698815 400.79884 
+" style="fill: none; stroke: #4a4f55; stroke-width: 1.1; stroke-linecap: round"/>
    </g>
    <g id="text_24">
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(684.674766 391.386911)">Whole-transcriptome</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(667.862297 401.118278)">NeoTCR4 (40/40), pre_sorted</text>
-    <text style="font-size: 8.4px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #fcfcfb" transform="translate(693.542016 410.651457)">&amp; --exclude-treg</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(683.899735 388.837871)">Whole-transcriptome</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(668.49886 401.141246)">NeoTCR4 (40/40), pre_sorted</text>
+    <text style="font-size: 8.4px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; fill: #ffffff" transform="translate(692.689547 413.25234)">&amp; --exclude-treg</text>
    </g>
   </g>
  </g>

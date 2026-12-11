@@ -36,6 +36,7 @@ import pandas as pd
 
 from ._schema import paired_cdr3ab_key, truthy_flag_series
 from .prioritize import (
+    BACKFILL_CONTEXT_SIGNATURES,
     PRIORITY_CONTEXT_SIGNATURES,
     QC_DEFAULTS,
     SIGNATURE_LINEAGE,
@@ -172,6 +173,119 @@ def _join_flags(df: pd.DataFrame, columns: list[tuple[str, str]]) -> pd.Series:
         for row in df.to_dict(orient="records")
     ]
     return pd.Series(values, index=df.index, dtype="string")
+
+
+def _attach_external_scores(
+    scored_adata,
+    external_scores_path: Path | None,
+    external_score_cols: list[str] | None,
+    existing_names: list[str],
+) -> list[str]:
+    """Attach external per-cell or per-clone numeric score columns onto ``scored_adata.obs``.
+
+    Supports reading a CSV/TSV file keyed by ``(sample, barcode)``, ``barcode`` / ``obs_name``,
+    ``(donor, CDR3ab)``, ``CDR3ab``, or ``CDR3_beta``, or consuming numeric columns already
+    present on ``scored_adata.obs`` via ``external_score_cols``. Each attached score is stored
+    under ``signature_<name>`` so it flows through TCRsift's empirical-null calibration,
+    PRISM chain-exclusivity deflation, Treg filtering, and Tier-1 round-robin budgeting.
+    """
+    req_cols = [str(c).strip() for c in (external_score_cols or []) if str(c).strip()]
+    if external_scores_path is None and not req_cols:
+        return []
+
+    added: list[str] = []
+    existing_lower = {n.lower() for n in existing_names}
+
+    if external_scores_path is not None:
+        sep = "\t" if str(external_scores_path).lower().endswith((".tsv", ".tsv.gz")) else ","
+        ext_df = pd.read_csv(external_scores_path, sep=sep)
+        key_candidates = (
+            ("sample", "barcode"),
+            ("barcode",),
+            ("obs_name",),
+            ("donor", "CDR3ab"),
+            ("CDR3ab",),
+            ("CDR3_beta",),
+        )
+        key_cols: tuple[str, ...] | None = None
+        for cand in key_candidates:
+            if all(k in ext_df.columns for k in cand):
+                key_cols = cand
+                break
+        if key_cols is None:
+            raise ValueError(
+                f"External scores file {external_scores_path} must contain one of the join keys: "
+                "(sample, barcode), barcode, obs_name, (donor, CDR3ab), CDR3ab, or CDR3_beta"
+            )
+        if req_cols:
+            missing = [c for c in req_cols if c not in ext_df.columns]
+            if missing:
+                raise ValueError(
+                    f"Requested --external-score-cols {missing} not found in {external_scores_path}"
+                )
+            score_cols = req_cols
+        else:
+            key_set = set(key_candidates[0]) | {k for c in key_candidates for k in c}
+            score_cols = [
+                c
+                for c in ext_df.columns
+                if c not in key_set and pd.api.types.is_numeric_dtype(ext_df[c])
+            ]
+            if not score_cols:
+                raise ValueError(
+                    f"No numeric score columns found in {external_scores_path}; "
+                    "specify --external-score-cols explicitly"
+                )
+
+        # Build clean cell-key frame from scored_adata.obs
+        obs_keys = pd.DataFrame(index=scored_adata.obs_names)
+        obs_keys["obs_name"] = scored_adata.obs_names.astype(str)
+        obs_keys["barcode"] = (
+            scored_adata.obs["barcode"].astype(str)
+            if "barcode" in scored_adata.obs.columns
+            else scored_adata.obs_names.astype(str)
+        )
+        if "sample" in scored_adata.obs.columns:
+            obs_keys["sample"] = scored_adata.obs["sample"].astype(str)
+        obs_keys["donor"] = _analysis_units(scored_adata).astype(str).to_numpy()
+        for col_k in ("CDR3ab", "CDR3_beta"):
+            if col_k in scored_adata.obs.columns:
+                obs_keys[col_k] = scored_adata.obs[col_k].astype(str)
+
+        ext_sub = ext_df[[*key_cols, *score_cols]].copy()
+        for k in key_cols:
+            ext_sub[k] = ext_sub[k].astype(str)
+        for c in score_cols:
+            ext_sub[c] = pd.to_numeric(ext_sub[c], errors="coerce")
+        ext_sub = ext_sub.groupby(list(key_cols), as_index=False, observed=True)[score_cols].mean()
+
+        merged = obs_keys.merge(ext_sub, on=list(key_cols), how="left")
+        for c in score_cols:
+            clean_name = c[len("signature_") :] if c.startswith("signature_") else c
+            if clean_name.lower() in existing_lower:
+                clean_name = f"ext_{clean_name}"
+            scored_adata.obs[f"signature_{clean_name}"] = merged[c].to_numpy(dtype=float)
+            existing_lower.add(clean_name.lower())
+            added.append(clean_name)
+    else:
+        # Consume pre-attached numeric columns directly from scored_adata.obs
+        missing = [c for c in req_cols if c not in scored_adata.obs.columns]
+        if missing:
+            raise ValueError(
+                f"Requested external_score_cols {missing} not found in adata.obs "
+                "(or supply --external-scores PATH)"
+            )
+        for c in req_cols:
+            clean_name = c[len("signature_") :] if c.startswith("signature_") else c
+            if clean_name.lower() in existing_lower:
+                clean_name = f"ext_{clean_name}"
+            scored_adata.obs[f"signature_{clean_name}"] = pd.to_numeric(
+                scored_adata.obs[c], errors="coerce"
+            ).to_numpy(dtype=float)
+            existing_lower.add(clean_name.lower())
+            added.append(clean_name)
+
+    return added
 
 
 def run_til_prioritize(
@@ -386,6 +500,17 @@ def run_til_prioritize(
         scored_adata.obs[col] = _score_within_samples(scored_adata, name)
         signature_cols.append(col)
 
+    external_names = _attach_external_scores(
+        scored_adata,
+        getattr(args, "external_scores", None),
+        getattr(args, "external_score_cols", None),
+        names,
+    )
+    if external_names:
+        names = [*external_names, *names]
+        signature_cols = [*(f"signature_{n}" for n in external_names), *signature_cols]
+        logger.info("Attached %d external score column(s) to Tier 1: %s", len(external_names), ", ".join(external_names))
+
     scored_adata.obs["donor"] = _analysis_units(scored_adata)
     per_cell_scores = scored_adata.obs[["donor", "CDR3ab", "sample", "lineage", *signature_cols]].dropna(
         subset=["CDR3ab"]
@@ -525,42 +650,67 @@ def run_til_prioritize(
         else pd.Series(False, index=clonotypes.index)
     )
 
-    # Audit per-clone FOXP3+ regulatory T-cell fraction on raw counts (human FOXP3 / mouse Foxp3).
+    # Audit per-clone regulatory T-cell fraction on raw counts:
+    # primary FOXP3/Foxp3 detection plus optional canonical co-marker rescue
+    # (IL2RA >= 0.50 paired with FOXP3 > 0, RTKN2 >= 0.25, or IKZF2 >= 0.25)
+    # to catch intratumoral Tregs affected by 10x FOXP3 transcript dropout.
     from .signature_methods import expression_frame_from_adata
 
-    foxp3_expr = (
-        expression_frame_from_adata(adata, ["FOXP3"], on_missing="ignore")
+    treg_markers = ["FOXP3", "IL2RA", "RTKN2", "IKZF2"]
+    treg_expr = (
+        expression_frame_from_adata(adata, treg_markers, on_missing="ignore")
         if adata.n_obs > 0 and adata.n_vars > 0
         else pd.DataFrame()
     )
-    foxp3_detected_in_matrix = "FOXP3" in foxp3_expr.columns
-    if foxp3_detected_in_matrix:
-        foxp3_raw = foxp3_expr["FOXP3"].to_numpy(dtype=float)
-        foxp3_obs = pd.DataFrame(
+    foxp3_detected_in_matrix = "FOXP3" in treg_expr.columns
+    if not treg_expr.empty:
+        treg_obs = pd.DataFrame(
             {
                 "donor": _analysis_units(adata).to_numpy(),
                 "CDR3ab": adata.obs["CDR3ab"].to_numpy(),
-                "_foxp3_pos": (foxp3_raw > 0).astype(float),
             }
-        ).dropna(subset=["CDR3ab"])
-        foxp3_by_clone = (
-            foxp3_obs.groupby(["donor", "CDR3ab"], observed=True)["_foxp3_pos"]
-            .mean()
-            .rename("foxp3_pos_fraction")
-            .reset_index()
         )
-        clonotypes = clonotypes.merge(
-            foxp3_by_clone, on=["donor", "CDR3ab"], how="left", validate="one_to_one"
-        )
-        clonotypes["foxp3_pos_fraction"] = clonotypes["foxp3_pos_fraction"].fillna(0.0)
-    else:
-        if args.exclude_treg:
-            logger.warning(
-                "--exclude-treg requested, but FOXP3/Foxp3 is absent from the expression matrix; "
-                "no clones excluded for Treg state."
+        present_treg_cols: list[str] = []
+        for marker in treg_markers:
+            col_frac = f"{marker.lower()}_pos_fraction"
+            if marker in treg_expr.columns:
+                treg_obs[col_frac] = (treg_expr[marker].to_numpy(dtype=float) > 0).astype(float)
+                present_treg_cols.append(col_frac)
+        treg_obs = treg_obs.dropna(subset=["CDR3ab"])
+        if present_treg_cols and not treg_obs.empty:
+            treg_by_clone = (
+                treg_obs.groupby(["donor", "CDR3ab"], observed=True)[present_treg_cols]
+                .mean()
+                .reset_index()
             )
-        clonotypes["foxp3_pos_fraction"] = 0.0
-    clonotypes["is_treg_like"] = clonotypes["foxp3_pos_fraction"].ge(args.treg_foxp3_fraction)
+            clonotypes = clonotypes.merge(
+                treg_by_clone, on=["donor", "CDR3ab"], how="left", validate="one_to_one"
+            )
+    for marker in treg_markers:
+        col_frac = f"{marker.lower()}_pos_fraction"
+        if col_frac not in clonotypes.columns:
+            clonotypes[col_frac] = 0.0
+        else:
+            clonotypes[col_frac] = clonotypes[col_frac].fillna(0.0)
+    if not foxp3_detected_in_matrix and args.exclude_treg:
+        logger.warning(
+            "--exclude-treg requested, but FOXP3/Foxp3 is absent from the expression matrix; "
+            "using available Treg co-markers (IL2RA/RTKN2/IKZF2) if present."
+        )
+    is_treg_foxp3 = clonotypes["foxp3_pos_fraction"].ge(args.treg_foxp3_fraction)
+    if bool(getattr(args, "treg_comarker_rescue", True)):
+        is_treg_comarker = clonotypes["rtkn2_pos_fraction"].ge(args.treg_foxp3_fraction) | (
+            clonotypes["il2ra_pos_fraction"].ge(0.30)
+            & (
+                clonotypes["foxp3_pos_fraction"].gt(0.0)
+                | clonotypes["rtkn2_pos_fraction"].gt(0.0)
+                | clonotypes["ikzf2_pos_fraction"].gt(0.0)
+            )
+        )
+    else:
+        is_treg_comarker = pd.Series(False, index=clonotypes.index)
+    clonotypes["treg_comarker_rescued"] = is_treg_comarker & ~is_treg_foxp3
+    clonotypes["is_treg_like"] = is_treg_foxp3 | is_treg_comarker
 
     # ppost_either is ln(P) for the more common of the two chains. Higher
     # (less negative) values are more public; the percentile is cohort-relative.
@@ -637,27 +787,45 @@ def run_til_prioritize(
         )
     clonotypes["excluded_reason"] = _join_flags(clonotypes, exclusion_flags)
 
+    use_tiered_context = args.round_robin_mode == "tiered" and args.signatures is None
+    priority_sigs = (
+        [*external_names, *(s for s in PRIORITY_CONTEXT_SIGNATURES.get(args.context, ()) if s in names)]
+        if use_tiered_context
+        else list(external_names)
+    )
+    ctx_backfill = BACKFILL_CONTEXT_SIGNATURES.get(args.context) if use_tiered_context else None
+    backfill_sigs = (
+        [s for s in ctx_backfill if s in names and s not in set(priority_sigs)]
+        if ctx_backfill is not None and priority_sigs
+        else None
+    )
+    active_selection_sigs = (
+        [*priority_sigs, *backfill_sigs] if backfill_sigs is not None else names
+    )
+    active_pass_cols = [f"signature_{s}_passes_cutoff_max" for s in active_selection_sigs]
+    active_support_count = clonotypes[active_pass_cols].sum(axis=1)
+
     clonotypes["eligible_for_review"] = (
         clonotypes["meets_abundance"]
-        & clonotypes["signature_support_count"].ge(args.min_signature_support)
+        & active_support_count.ge(args.min_signature_support)
         & ~excluded
-    )
-    priority_sigs = (
-        [s for s in PRIORITY_CONTEXT_SIGNATURES.get(args.context, ()) if s in names]
-        if (args.round_robin_mode == "tiered" and args.signatures is None)
-        else []
     )
     clonotypes = select_round_robin(
         clonotypes, clone_sample, names, args.max_clones, args.signature_quantile,
         args.min_signature_score, args.signature_cutoff,
         evidence, args.min_signature_high_cells, args.min_signature_high_fraction, args.signature_subset_pvalue,
         priority_signatures=priority_sigs or None,
+        backfill_signatures=backfill_sigs,
         prism_deflate=bool(args.prism_deflate),
     )
     candidates = clonotypes[clonotypes["selected_for_review"]].copy()
 
     clonotypes.to_csv(args.output_dir / "all_scored_clones.csv", index=False)
     candidates.to_csv(args.output_dir / "candidate_clones.csv", index=False)
+    from .repertoire import summarize_repertoire
+
+    repertoire_summary = summarize_repertoire(clonotypes, group_col="donor", count_col="cell_count")
+    repertoire_summary.to_csv(args.output_dir / "repertoire_summary.csv", index=False)
 
     assembly_meta: dict[str, object] = {"enabled": bool(args.assemble)}
     constructs_csv = args.output_dir / "candidate_constructs.csv"
@@ -824,7 +992,9 @@ def run_til_prioritize(
         "version": __version__, "arguments": args.to_dict() | {"func": func_name},
         "species": resolved_species,
         "resolved_signatures": names,
+        "external_score_signatures": external_names,
         "priority_signatures": priority_sigs,
+        "backfill_signatures": backfill_sigs,
         "round_robin_mode": args.round_robin_mode,
         "prism_deflate": bool(args.prism_deflate),
         "database_match": args.database_match,

@@ -125,8 +125,6 @@ def _pyucell_score_harmonized(
     genes_down: list[str] | tuple[str, ...] = (),
 ) -> np.ndarray:
     """Run ``pyucell.compute_ucell_scores`` after harmonizing HGNC/Ensembl/hg19 symbols."""
-    import pyucell
-
     from tcrsift.genes import adata_symbol_array, harmonize_gene_symbols
 
     all_genes = list(dict.fromkeys([*genes_up, *genes_down]))
@@ -140,16 +138,40 @@ def _pyucell_score_harmonized(
     signed = present_up + present_dn
     if not signed:
         return np.zeros(adata.n_obs, dtype=float)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        pyucell.compute_ucell_scores(
-            tmp,
-            {score_name: signed},
-            max_rank=min(1500, tmp.n_vars),
-            w_neg=1.0,
-            n_jobs=1,
-        )
-    return tmp.obs[f"{score_name}_UCell"].to_numpy(dtype=float)
+    try:
+        import pyucell
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            pyucell.compute_ucell_scores(
+                tmp,
+                {score_name: signed},
+                max_rank=min(1500, tmp.n_vars),
+                w_neg=1.0,
+                n_jobs=1,
+            )
+        return tmp.obs[f"{score_name}_UCell"].to_numpy(dtype=float)
+    except ImportError:
+        idx_map = {g: i for i, g in enumerate(tmp.var_names)}
+        up_idx = [idx_map[g.upper()] for g in genes_up if g.upper() in idx_map]
+        dn_idx = [idx_map[g.upper()] for g in genes_down if g.upper() in idx_map]
+        X = tmp.X.toarray() if sp.issparse(tmp.X) else np.asarray(tmp.X)
+        mr = min(1500, X.shape[1])
+        out = np.zeros(X.shape[0], dtype=float)
+        for i in range(X.shape[0]):
+            r = np.minimum(rankdata(-X[i], method="average"), mr + 1.0)
+            s_up = 0.0
+            if up_idx:
+                n = len(up_idx)
+                u = float(r[up_idx].sum()) - n * (n + 1) / 2.0
+                s_up = max(0.0, 1.0 - u / (n * mr))
+            s_dn = 0.0
+            if dn_idx:
+                n = len(dn_idx)
+                u = float(r[dn_idx].sum()) - n * (n + 1) / 2.0
+                s_dn = max(0.0, 1.0 - u / (n * mr))
+            out[i] = max(0.0, s_up - s_dn)
+        return out
 
 
 def _extract_single_gene_log1p(adata: ad.AnnData, gene: str) -> np.ndarray:
@@ -238,6 +260,7 @@ def run_prioritize_baselines(
     from tcrsift.loader import load_samples
     from tcrsift.phenotype import phenotype_cells
     from tcrsift.prioritize import (
+        BACKFILL_CONTEXT_SIGNATURES,
         PRIORITY_CONTEXT_SIGNATURES,
         QC_DEFAULTS,
         REGISTRY,
@@ -286,8 +309,12 @@ def run_prioritize_baselines(
     m_scores = m_scores.merge(extra_m, on=["donor", "sample", "lineage", "CDR3ab"], how="left")
     m_scores["cell_count"] = m_scores["cells"]
     m_clones = m_scores[["donor", "CDR3ab", "label", "cells", "cell_count", "frequency"]].copy()
+    active_m = [
+        *(s for s in PRIORITY_CONTEXT_SIGNATURES["solid-tumor"] if s in sigs_cd8),
+        *(s for s in (BACKFILL_CONTEXT_SIGNATURES["solid-tumor"] or ()) if s in sigs_cd8),
+    ]
     m_clones["eligible_for_review"] = (
-        m_clones["cells"].ge(2) & m_clones["frequency"].ge(0.001) & any_pass(m_scores, sigs_cd8)
+        m_clones["cells"].ge(2) & m_clones["frequency"].ge(0.001) & any_pass(m_scores, active_m)
     )
     m_picked = select_round_robin(
         m_clones,
@@ -296,6 +323,7 @@ def run_prioritize_baselines(
         max_clones=200,
         evidence="either",
         priority_signatures=PRIORITY_CONTEXT_SIGNATURES["solid-tumor"],
+        backfill_signatures=BACKFILL_CONTEXT_SIGNATURES["solid-tumor"],
     )
     sel_tcr_m = m_picked.set_index(["donor", "CDR3ab"]).loc[
         pd.MultiIndex.from_frame(m_scores[["donor", "CDR3ab"]]), "selected_for_review"
@@ -597,7 +625,11 @@ def run_prioritize_baselines(
     v_clones = v_clones.merge(v_sig_max, on=["donor", "CDR3ab"], how="left")
     v_clones["size_percentile"] = v_clones.groupby("donor")["cell_count"].rank(pct=True)
     v_clones["is_treg_like"] = v_clones["foxp3_pos_fraction"] >= 0.50
-    v_clones["any_sig_pass"] = v_clones[[f"signature_{s}_passes_cutoff_max" for s in sigs_cd4]].any(axis=1)
+    active_v = [
+        *(s for s in PRIORITY_CONTEXT_SIGNATURES["solid-tumor"] if s in sigs_cd4),
+        *(s for s in (BACKFILL_CONTEXT_SIGNATURES["solid-tumor"] or ()) if s in sigs_cd4),
+    ]
+    v_clones["any_sig_pass"] = v_clones[[f"signature_{s}_passes_cutoff_max" for s in active_v]].any(axis=1)
     v_clones["eligible_for_review"] = (
         v_clones["cell_count"].ge(2)
         & v_clones["max_frequency"].ge(0.001)
@@ -611,6 +643,7 @@ def run_prioritize_baselines(
         max_clones=200,
         evidence="either",
         priority_signatures=PRIORITY_CONTEXT_SIGNATURES["solid-tumor"],
+        backfill_signatures=BACKFILL_CONTEXT_SIGNATURES["solid-tumor"],
     )
     sel_tcr_v = v_picked.set_index(["donor", "CDR3ab"]).loc[
         pd.MultiIndex.from_frame(v_clones[["donor", "CDR3ab"]]), "selected_for_review"

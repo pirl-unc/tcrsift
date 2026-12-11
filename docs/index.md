@@ -6,8 +6,8 @@ musculus*) studies.
 
 ## Overview
 
-The [illustrated whitepaper](whitepaper.md) brings the selection guide, methods, and public benchmarks together.
-Download the [PDF](assets/whitepaper/tcrsift-whitepaper.pdf) or [editable Word file](assets/whitepaper/tcrsift-whitepaper.docx).
+The living [Technical Report](technical-report.md) brings the selection guide, methods, public benchmarks, and study appendices together ([PDF](assets/technical-report/tcrsift-technical-report.pdf) · [editable Word file](assets/technical-report/tcrsift-technical-report.docx)).
+For the public-data preprint snapshot, see [`preprint/`](https://github.com/pirl-unc/tcrsift/tree/main/preprint).
 For a manuscript, [select and export the methods for your assay](methods-section.md).
 
 TCRsift ranks candidate TCR clonotypes using clonal abundance, CD4/CD8

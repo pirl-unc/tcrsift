@@ -97,11 +97,12 @@ def auroc_by_dataset():
         ax.text(1.03, i, f"{row.auroc:.2f}  ({row.n_positive} vs {row.n_negative} {versus})", va="center",
                 fontsize=9, color=INK)
     ax.axvline(0.5, color=INK2, lw=1, ls=(0, (4, 3)))
+    ax.text(0.488, len(wanted) - 0.45, "chance", ha="right", va="top", fontsize=7.6, color=INK2, style="italic")
     ax.set_yticks(range(len(wanted)), [w[3] for w in reversed(wanted)])
     ax.set_xlim(0.1, 1.0)
     ax.set_ylim(-0.7, len(wanted) - 0.35)
     ax.set_xlabel("TumorReactive AUROC (95% bootstrap interval)")
-    ax.set_title("TumorReactive across the five datasets")
+    ax.set_title("TumorReactive AUROC across human solid-tumor CD8+ TIL cohorts", loc="left")
     ax.grid(axis="x", lw=0.6)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
@@ -113,7 +114,7 @@ def auroc_by_dataset():
                                 markerfacecolor=SURFACE, markeredgecolor=INK2, markeredgewidth=1.6,
                                 label="Unlabeled background"),
     ]
-    ax.legend(handles=handles, frameon=False, fontsize=8.3, loc="lower left")
+    ax.legend(handles=handles, frameon=False, fontsize=8.4, loc="upper center", bbox_to_anchor=(0.5, -0.26), ncol=2)
     save(fig, "benchmark_auroc_by_dataset")
 
 
@@ -175,21 +176,24 @@ def selection_by_budget():
     table = table[table.budget.astype(str).isin(["25", "50", "100", "200"])].assign(
         budget=lambda d: d.budget.astype(int))
     methods = [("TCRsift round-robin", "Round-robin, tiered solid-tumor preset", BLUE, "-"),
-               ("TCRsift round-robin (flat)", "Round-robin, flat 9-signature preset", BLUE, ":"),
-               ("TCRsift round-robin, tumor-reactivity signatures only", "Round-robin, 3 tumor signatures", BLUE, "--"),
+               ("TCRsift round-robin (flat)", "Round-robin, flat preset (unfiltered backfill)", BLUE, ":"),
+               ("TCRsift round-robin, tumor-reactivity signatures only", "Round-robin, Tier-1 tumor signatures only", BLUE, "--"),
                ("TumorReactive score only", "Top TumorReactive score", ORANGE, "-"),
                ("largest clones", "Largest clones", INK2, "-"),
                ("random abundant clones (mean of 500)", "Random clones", NEUTRAL, "-")]
-    panels = [("TR", "Tumor-reactive clones chosen", "benchmark_selection_reactive"),
-              ("NTR", "Tested non-reactive clones chosen", "benchmark_selection_nonreactive")]
-    for column, title, name in panels:
+    panels = [
+        ("TR", "Tumor-reactive clones chosen", "Validated tumor-reactive clones", "benchmark_selection_reactive"),
+        ("NTR", "Tested non-reactive clones chosen", "Tested non-reactive clones", "benchmark_selection_nonreactive"),
+    ]
+    for column, title, ylabel, name in panels:
         fig, ax = plt.subplots(figsize=(7.4, 4.2), constrained_layout=True)
         for method, label, color, style in methods:
             rows = table[table.method.eq(method)].sort_values("budget")
             ax.plot(rows.budget, rows[column], color=color, ls=style, lw=2, marker="o", ms=5, label=label)
         ax.set_xticks([25, 50, 100, 200])
         ax.set_ylim(0, table[["TR", "NTR"]].to_numpy().max() * 1.08)
-        ax.set_xlabel("clones chosen (budget)")
+        ax.set_xlabel("Shortlist budget (clones chosen)")
+        ax.set_ylabel(ylabel)
         ax.set_title(title)
         ax.grid(axis="y", lw=0.6)
         ax.set_axisbelow(True)
