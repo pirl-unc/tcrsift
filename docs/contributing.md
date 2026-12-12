@@ -11,7 +11,7 @@ cd tcrsift
 pip install -e ".[dev,docs]"
 ```
 
-TCRsift targets Python 3.9–3.12 on Linux and macOS.
+TCRsift targets Python 3.11–3.12 on Linux and macOS.
 
 ## Running tests and linters
 

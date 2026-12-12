@@ -204,6 +204,27 @@ def run_pipeline(
     else:
         config = copy.deepcopy(config)
 
+    # Warn explicitly when YAML sections that belong to standalone subcommands
+    # or programmatic helpers are configured on `tcrsift run`, so they are never
+    # silent no-ops.
+    _default_cfg = TCRsiftConfig()
+    _unused_sections = []
+    if config.insilico_filter:
+        _unused_sections.append("insilico_filter")
+    if config.sct != _default_cfg.sct:
+        _unused_sections.append("sct")
+    if config.gex != _default_cfg.gex:
+        _unused_sections.append("gex")
+    if config.unify != _default_cfg.unify:
+        _unused_sections.append("unify")
+    if _unused_sections:
+        logger.warning(
+            "Config section(s) %s are not executed by run_pipeline (`tcrsift run`); "
+            "use the dedicated subcommands (load-sct, augment-gex, unify) or "
+            "programmatic helpers (apply_insilico_filter) to apply them.",
+            ", ".join(_unused_sections),
+        )
+
     set_plot_format(config.output.plot_format)
 
     if config.output.baseline_markers is not None:
@@ -1186,19 +1207,10 @@ def run_pipeline(
                     attach_method_tiers,
                     build_clone_method_long,
                     build_pdf_annotations,
-                    select_from_clone_sample_long,
                 )
 
                 cml = attach_method_tiers(build_clone_method_long(long_df))
-                sel_df = (
-                    rules
-                    if rules is not None
-                    else (
-                        select_from_clone_sample_long(long_df, config.selection)
-                        if config.selection.get("rules") else None
-                    )
-                )
-                pdf_annotations = build_pdf_annotations(cml, selection_df=sel_df)
+                pdf_annotations = build_pdf_annotations(cml, selection_df=rules)
             try:
                 create_tcr_sequence_pdf(
                     assembled,

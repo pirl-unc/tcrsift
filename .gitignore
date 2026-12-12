@@ -173,3 +173,6 @@ preprint/latex/*.aux
 preprint/latex/*.log
 preprint/latex/*.out
 preprint/latex/*.pdf
+
+# Runtime benchmark cohort caches
+benchmarks/**/_cohort_cache/

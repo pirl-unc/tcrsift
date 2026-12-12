@@ -101,11 +101,13 @@ def merge_experiments(
     if key_cols is None:
         key_cols = ["CDR3_pair", "CDR3_alpha", "CDR3_beta"]
 
+    from ._schema import MISSING_SCALAR_TOKENS
+
     def _clean_str_col(s: pd.Series) -> pd.Series:
         if isinstance(s.dtype, pd.CategoricalDtype):
             s = s.astype(object)
-        out = s.astype("string").fillna("")
-        out = out.mask(out.str.lower().isin({"nan", "none", "<na>"}), "")
+        out = s.astype("string").fillna("").str.strip()
+        out = out.mask(out.str.lower().isin(MISSING_SCALAR_TOKENS), "")
         return out.astype(object)
 
     def _ensure_cdr3_pair(df: pd.DataFrame, name: str) -> pd.DataFrame:
@@ -127,6 +129,11 @@ def merge_experiments(
                 )
             else:
                 df_copy["CDR3_beta"] = _clean_str_col(df_copy["CDR3_beta"])
+            # Rebuild canonical CDR3_pair from cleaned halves so whitespace or
+            # stringified missing tokens inside CDR3_pair normalize identically.
+            rebuilt = df_copy["CDR3_alpha"] + "/" + df_copy["CDR3_beta"]
+            has_any = (df_copy["CDR3_alpha"] != "") | (df_copy["CDR3_beta"] != "")
+            df_copy["CDR3_pair"] = rebuilt.where(has_any, "")
             return df_copy
 
         # Prefer explicit alpha/beta columns
@@ -196,10 +203,25 @@ def merge_experiments(
             return df_copy.drop_duplicates(subset=present_keys, ignore_index=True)
         return df_copy.groupby(present_keys, as_index=False, sort=False, dropna=False).agg(agg_spec)
 
-    # Normalize experiments to ensure CDR3_pair exists and keys are unique
+    # Normalize experiments: synthesize CDR3_pair/alpha/beta when CDR3_pair is a
+    # merge key OR when a requested CDR3 key column must be derived from CDR3_pair/CDR3ab.
+    # Skip requiring CDR3_pair when custom key_cols (e.g. ["CDR3_beta"]) are already present.
+    needs_cdr3_pair = "CDR3_pair" in key_cols
     normalized_experiments = []
     for df, name in experiments:
-        ensured = _ensure_cdr3_pair(df, name)
+        missing_keys = [k for k in key_cols if k not in df.columns]
+        if needs_cdr3_pair or (
+            missing_keys and any(c in df.columns for c in ("CDR3_pair", "CDR3ab", "CDR3_alpha", "CDR3_beta"))
+        ):
+            ensured = _ensure_cdr3_pair(df, name)
+        else:
+            ensured = df.copy()
+        still_missing = [k for k in key_cols if k not in ensured.columns]
+        if still_missing:
+            raise TCRsiftValidationError(
+                f"Experiment '{name}' missing merge key column(s): {still_missing}",
+                hint=f"Ensure all DataFrames contain key_cols={key_cols}.",
+            )
         normalized_experiments.append((_deduplicate_experiment(ensured, name), name))
     experiments = normalized_experiments
 
@@ -208,10 +230,12 @@ def merge_experiments(
         for df, name in experiments:
             logger.info(f"  {name}: {len(df):,} clonotypes")
 
-    # Collect all unique clonotypes
+    # Collect all unique clonotypes for logging
+    summary_key = "CDR3_pair" if needs_cdr3_pair else key_cols[0]
     all_clonotypes = set()
     for df, _name in experiments:
-        all_clonotypes.update(df["CDR3_pair"].dropna())
+        if summary_key in df.columns:
+            all_clonotypes.update(df[summary_key].dropna())
 
     if verbose:
         logger.info(f"  Total unique clonotypes: {len(all_clonotypes):,}")
@@ -255,25 +279,43 @@ def merge_experiments(
     if "has_CDR3_alpha" in merged.columns and "has_CDR3_beta" in merged.columns:
         merged["is_paired"] = merged["has_CDR3_alpha"] & merged["has_CDR3_beta"]
 
-    # Add occurrence flags using actual key_cols (not hardcoded CDR3_pair, #447)
+    # Add occurrence flags using actual key_cols (not hardcoded CDR3_pair, #447).
+    # Normalize missing/NaN values to a single sentinel so NaN keys match
+    # pd.merge's equality semantics instead of failing set lookup (NaN != NaN).
     present_key_cols = [c for c in key_cols if c in merged.columns]
     if add_occurrence_flags and present_key_cols:
         if verbose:
             logger.info("  Adding occurrence flags...")
+        na_sentinel = object()
+
+        def _norm_key_val(v: object) -> object:
+            return na_sentinel if pd.isna(v) else v
+
         if len(present_key_cols) == 1:
             kcol = present_key_cols[0]
+            merged_vals = [_norm_key_val(v) for v in merged[kcol].tolist()]
             for df, name in experiments:
-                clone_set = set(df[kcol].dropna()) if kcol in df.columns else set()
+                clone_set = (
+                    {_norm_key_val(v) for v in df[kcol].tolist()}
+                    if kcol in df.columns
+                    else set()
+                )
                 col_name = f"occurs_in_{name}"
-                merged[col_name] = merged[kcol].isin(clone_set)
+                merged[col_name] = [v in clone_set for v in merged_vals]
                 if verbose:
                     n_true = merged[col_name].sum()
                     logger.info(f"    {col_name}: {n_true:,} True")
         else:
-            merged_keys = list(zip(*(merged[c] for c in present_key_cols)))
+            merged_keys = [
+                tuple(_norm_key_val(v) for v in row)
+                for row in zip(*(merged[c].tolist() for c in present_key_cols))
+            ]
             for df, name in experiments:
                 if all(c in df.columns for c in present_key_cols):
-                    exp_keys = set(zip(*(df[c] for c in present_key_cols)))
+                    exp_keys = {
+                        tuple(_norm_key_val(v) for v in row)
+                        for row in zip(*(df[c].tolist() for c in present_key_cols))
+                    }
                 else:
                     exp_keys = set()
                 col_name = f"occurs_in_{name}"

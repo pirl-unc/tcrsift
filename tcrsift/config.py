@@ -268,7 +268,6 @@ class GEXConfig:
     gene_list: list[str] | None = None  # None = use default T cell markers
     gene_groups: dict[str, list[str]] | None = None  # None = use default groups
     include_qc: bool = True
-    aggregation_ops: list[str] = field(default_factory=lambda: ["sum", "mean"])
 
 
 @dataclass

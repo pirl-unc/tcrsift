@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Python 3.9–3.12
+- Python 3.11–3.12
 - Sufficient RAM and temporary disk space for your combined single-cell matrices
 
 The standard `pip install tcrsift` package includes Scanpy/AnnData, PDF

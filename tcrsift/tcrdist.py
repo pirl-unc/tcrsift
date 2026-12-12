@@ -350,7 +350,6 @@ class TCRDistIndex:
         raw_buckets: dict[
             tuple[str, str], dict[tuple[int, int], dict[tuple[str, str], list[int]]]
         ] = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
-        exact_trimmed: dict[tuple[str, str], list[int]] = defaultdict(list)
 
         for i, pos in enumerate(db_positions):
             b_raw = cdr3_beta[i]
@@ -374,10 +373,8 @@ class TCRDistIndex:
                 if not va_c or va_c not in self._v_pw_a:
                     va_c = ""
                 raw_buckets[(va_c, vb_c)][(len(ta), len(tb))][(ta, tb)].append(int(pos))
-                exact_trimmed[(ta, tb)].append(int(pos))
             else:
                 raw_buckets[("", vb_c)][(0, len(tb))][("", tb)].append(int(pos))
-                exact_trimmed[("", tb)].append(int(pos))
 
         # Freeze into compact NumPy matrices for fast vectorized query scoring.
         self._buckets: dict[
@@ -403,16 +400,13 @@ class TCRDistIndex:
             self._buckets[vkey] = blocks
 
         self._va_keys = list(self._v_keys_by_a.keys())
-        self._exact_trimmed_pos: dict[tuple[str, str], np.ndarray] = {
-            k: np.sort(np.asarray(v, dtype=np.int64)) for k, v in exact_trimmed.items()
-        }
 
     def _candidate_v_buckets(
         self,
         v_alpha: str | None,
         v_beta: str | None,
         radius: int,
-    ) -> tuple[list[tuple[int, str, str, bool, bool]], bool]:
+    ) -> list[tuple[int, str, str, bool, bool]]:
         """Resolve admissible ``(v_dist, va_k, vb_k, exact_a_only, exact_b_only)`` buckets.
 
         Missing or unmapped query V genes are resolved **per chain** (#430):
@@ -423,7 +417,7 @@ class TCRDistIndex:
         (consistent with :func:`tcr_distance`).
         """
         if radius < 0:
-            return [], False
+            return []
 
         if self.has_v_alpha:
             qva = canonicalize_gene(v_alpha) if _is_nonempty_str(v_alpha) else None
@@ -476,7 +470,7 @@ class TCRDistIndex:
                 if vd <= radius:
                     bucket_cands.append((vd, va_k, vb_k, exact_a, exact_b))
         bucket_cands.sort(key=lambda t: t[0])
-        return bucket_cands, False
+        return bucket_cands
 
     def query_nearest(
         self,
@@ -506,18 +500,13 @@ class TCRDistIndex:
         lqb = len(qb)
 
         if self.paired:
-            ta = trim_cdr3(cdr3_alpha or "")
-            qa = _encode_seq(ta)
+            qa = _encode_seq(trim_cdr3(cdr3_alpha or ""))
             lqa = len(qa)
         else:
-            ta = ""
             qa = None
             lqa = 0
 
-        bucket_cands, needs_exact_fallback = self._candidate_v_buckets(v_alpha, v_beta, radius)
-        if needs_exact_fallback:
-            exact_pos = self._exact_trimmed_pos.get((ta, tb))
-            return (0, exact_pos) if exact_pos is not None else None
+        bucket_cands = self._candidate_v_buckets(v_alpha, v_beta, radius)
 
         best_d = radius + 1
         best_pos: list[np.ndarray] = []
@@ -539,7 +528,6 @@ class TCRDistIndex:
                         keep = np.flatnonzero(db_raw == 0)
                         if len(keep) == 0:
                             continue
-                        tot = np.full(len(keep), vd, dtype=np.int32)
                         hits = keep
                         min_block = vd
                     else:
@@ -601,18 +589,13 @@ class TCRDistIndex:
         qb = _encode_seq(tb)
         lqb = len(qb)
         if self.paired:
-            ta = trim_cdr3(cdr3_alpha or "")
-            qa = _encode_seq(ta)
+            qa = _encode_seq(trim_cdr3(cdr3_alpha or ""))
             lqa = len(qa)
         else:
-            ta = ""
             qa = None
             lqa = 0
 
-        bucket_cands, needs_exact_fallback = self._candidate_v_buckets(v_alpha, v_beta, radius)
-        if needs_exact_fallback:
-            exact_pos = self._exact_trimmed_pos.get((ta, tb))
-            return np.sort(exact_pos) if exact_pos is not None else np.empty(0, dtype=np.int64)
+        bucket_cands = self._candidate_v_buckets(v_alpha, v_beta, radius)
 
         hit_pos: list[np.ndarray] = []
         gap_unit = DEFAULT_GAP_PENALTY * DEFAULT_CDR3_WEIGHT
