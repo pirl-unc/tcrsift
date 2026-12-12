@@ -204,12 +204,6 @@ def _parse_vregion_fasta_with_nt(
     return ref, nt_map
 
 
-def _parse_vregion_fasta(text: str) -> dict[str, list[tuple[str, str, str]]]:
-    """Parse an IMGT GENElect V-REGION HTML/FASTA dump → translated reference."""
-    ref, _nt = _parse_vregion_fasta_with_nt(text)
-    return ref
-
-
 def _parse_jregion_fasta_with_nt(
     text: str,
 ) -> dict[str, list[tuple[str, str, str, str]]]:

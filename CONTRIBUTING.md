@@ -4,7 +4,7 @@ Thank you for your interest in contributing to TCRsift.
 
 ## Development setup
 
-TCRsift supports Python 3.9–3.12. Install the package in editable mode with
+TCRsift supports Python 3.11–3.12. Install the package in editable mode with
 development and documentation dependencies:
 
 ```bash

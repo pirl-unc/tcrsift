@@ -131,6 +131,9 @@ def summarize_repertoire(
     for grp, sub in clonotypes.groupby(group_col, sort=True, observed=True):
         counts = pd.to_numeric(sub[count_col], errors="coerce").to_numpy()
         rows.append({group_col: grp, **_summarize_counts(counts)})
+    if not rows:
+        cols = [group_col, *_summarize_counts(np.array([], dtype=float)).keys()]
+        return pd.DataFrame({c: pd.Series(dtype=object) for c in cols})
     return pd.DataFrame(rows)
 
 
@@ -176,19 +179,25 @@ def cluster_tcr_motifs(
         else int(radius)
     )
 
-    cb_list = result[cdr3_beta_col].fillna("").astype(str).tolist()
+    from ._schema import MISSING_SCALAR_TOKENS, clean_cdr3_series, clean_str_series
+
+    cb_list = clean_cdr3_series(result, cdr3_beta_col).astype(str).str.upper().tolist()
     vb_list = (
-        result[v_beta_col].fillna("").astype(str).tolist()
+        clean_str_series(result[v_beta_col], missing_tokens=MISSING_SCALAR_TOKENS)
+        .astype(str)
+        .tolist()
         if v_beta_col in result.columns
         else None
     )
     ca_list = (
-        result[cdr3_alpha_col].fillna("").astype(str).tolist()
+        clean_cdr3_series(result, cdr3_alpha_col).astype(str).str.upper().tolist()
         if use_paired
         else None
     )
     va_list = (
-        result[v_alpha_col].fillna("").astype(str).tolist()
+        clean_str_series(result[v_alpha_col], missing_tokens=MISSING_SCALAR_TOKENS)
+        .astype(str)
+        .tolist()
         if (use_paired and v_alpha_col in result.columns)
         else None
     )
@@ -247,10 +256,16 @@ def cluster_tcr_motifs(
     cluster_sizes = np.array([root_counts[r] for r in roots], dtype=int)
 
     if donor_col in result.columns:
-        donors = result[donor_col].fillna("").astype(str).to_numpy()
+        donors = (
+            clean_str_series(result[donor_col], missing_tokens=MISSING_SCALAR_TOKENS)
+            .astype(str)
+            .to_numpy()
+        )
         cluster_donors: dict[int, set[str]] = {}
         for cid, d in zip(cluster_ids, donors):
-            cluster_donors.setdefault(int(cid), set()).add(d)
+            bucket = cluster_donors.setdefault(int(cid), set())
+            if d:
+                bucket.add(d)
         n_donors = np.array([len(cluster_donors[int(cid)]) for cid in cluster_ids], dtype=int)
     else:
         n_donors = np.ones(n, dtype=int)

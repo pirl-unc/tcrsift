@@ -958,7 +958,7 @@ or auto-discovered from --data-dir.
         "--out-annotated-heatmap",
         type=Path,
         default=None,
-        help="Compatibility output path for annotated heatmap (reserved).",
+        help="Output PNG for annotated top-K heatmap (default: FIG_DIR/abTCR_topk_annotated_heatmap.png).",
     )
     p_til_select.add_argument(
         "--out-selected-report",

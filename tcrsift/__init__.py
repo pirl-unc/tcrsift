@@ -344,6 +344,7 @@ _MODULE_EXPORTS = {
         "MOUSE_T_STATE_SIGNATURES",
         "MOUSE_B_STATE_SIGNATURES",
         "MOUSE_LINEAGE_GENES",
+        "marker_panel_for_species",
     ),
     ".qc": (
         "QCReport",

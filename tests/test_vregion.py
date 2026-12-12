@@ -46,7 +46,7 @@ def test_parse_vregion_fasta_translates_and_skips_stops():
         "TGAGGT\n"  # -> *G (internal stop) -> skipped
         "</pre>"
     )
-    ref = vr._parse_vregion_fasta(fasta)
+    ref, _nt = vr._parse_vregion_fasta_with_nt(fasta)
     assert "TRBV9" in ref and ref["TRBV9"][0] == ("01", "F", "AG")
     assert "TRBVbad" not in ref
 

@@ -8,6 +8,22 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.46.4
+
+Medium-severity correctness fixes, dead-code & config cleanup, and sidecar/doc polish:
+
+- **Repertoire & motif clustering hygiene (`tcrsift.repertoire`)**:
+  - `cluster_tcr_motifs` strips/uppercases CDR3 sequences and filters all `MISSING_CLONE_TOKENS` (`"nan"`, `"None"`, `"<NA>"`, `"null"`) so missing-CDR3 rows never form fake convergent motifs, and excludes blank/missing donor values from `motif_cluster_n_donors`.
+  - `summarize_repertoire` returns a properly schema'd empty DataFrame (instead of a 0-column DataFrame) when given an empty table with `group_col` present.
+- **Experiment unification key & NaN handling (`tcrsift.unify`)**:
+  - `merge_experiments` strips whitespace and rejects `"null"` in `_clean_str_col`, rebuilds canonical `CDR3_pair` from cleaned halves, supports custom `key_cols` (e.g., `["CDR3_beta"]`) without requiring `CDR3_pair`, and normalizes `NaN` values in `occurs_in_*` occurrence checks so numeric `NaN` keys match `pd.merge` semantics.
+- **Dead-code & config cleanup (`tcrsift.tcrdist`, `tcrsift.pipeline`, `tcrsift.config`, `tcrsift.til_prioritize`, `tcrsift.assemble.vregion`, `tcrsift`)**:
+  - Removed unreachable `needs_exact_fallback` branches, unused `_exact_trimmed_pos` index RAM, and unused temporaries in `TCRDistIndex`.
+  - Removed dead `add_cli_args` wrapper (`til_prioritize.py`), unreachable `else` recomputation (`pipeline.py`), orphaned `GEXConfig.aggregation_ops` field (`config.py`), and test-only `_parse_vregion_fasta` wrapper (`assemble/vregion.py`); exported `marker_panel_for_species` from `tcrsift`.
+  - `run_pipeline` now warns explicitly when non-default standalone YAML sections (`insilico_filter`, `sct`, `gex`, `unify`) are passed to `tcrsift run`.
+- **Sidecar & documentation hygiene**:
+  - Untracked runtime benchmark cache `benchmarks/prism_evaluation/results/_cohort_cache/` and added it to `.gitignore`; updated stale Python `3.9–3.12` references to `3.11–3.12` across `RELEASING.md`, `CONTRIBUTING.md`, `docs/getting-started/installation.md`, and `docs/contributing.md`; updated `--out-annotated-heatmap` help text in `tcrsift/cli/til.py`.
+
 ## 3.46.3
 
 High-severity joining, naming, donor-isolation, and normalization correctness fixes:

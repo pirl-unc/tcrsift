@@ -1109,10 +1109,3 @@ def run_til_prioritize(
         logger.warning("MART-1 exclusion is enabled, but no reference database was supplied; "
                        "unannotated clones cannot be identified as MART-1 matches")
     return clonotypes, candidates
-
-
-def add_cli_args(parser: argparse.ArgumentParser, *, context="generic") -> None:
-    """Register the sample-sheet workflow options on a CLI parser."""
-    from .cli.til import add_til_prioritize_args
-
-    add_til_prioritize_args(parser, context=context)
