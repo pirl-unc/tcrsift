@@ -982,7 +982,11 @@ def calculate_clone_frequencies(
             sample_freqs_map[(d_val, cdr3ab)] = sample_freqs
             n_cond_map[(d_val, cdr3ab)] = len(sample_freqs)
         pair_keys = list(zip(clono_d.to_numpy(), clono_k.to_numpy()))
-        clonotypes["sample_frequencies"] = [sample_freqs_map.get(k, {}) for k in pair_keys]
+        clonotypes["sample_frequencies"] = pd.Series(
+            [sample_freqs_map.get(k, {}) for k in pair_keys],
+            index=clonotypes.index,
+            dtype=object,
+        )
         clonotypes["n_conditions_present"] = [n_cond_map.get(k, 0) for k in pair_keys]
     else:
         freq_data = []

@@ -604,13 +604,13 @@ def prism_deflate_scores(
                 "_a": out[alpha_col].astype("string").str.strip(),
                 "_b": out[beta_col].astype("string").str.strip(),
             })
-            lk_dict = {
+            lk_dict_ab: dict[str, Any] = {
                 "_a": prom_lookup[alpha_col].astype("string").str.strip(),
                 "_b": prom_lookup[beta_col].astype("string").str.strip(),
             }
             for col_m in metric_cols:
-                lk_dict[col_m] = prom_lookup[col_m].to_numpy()
-            lk = pd.DataFrame(lk_dict).drop_duplicates(subset=["_a", "_b"], keep="first")
+                lk_dict_ab[col_m] = prom_lookup[col_m].to_numpy()
+            lk = pd.DataFrame(lk_dict_ab).drop_duplicates(subset=["_a", "_b"], keep="first")
             merged = key_df.merge(lk, on=["_a", "_b"], how="left")
             int_cols = {"alpha_beta_promiscuity", "beta_alpha_promiscuity", promiscuity_col}
             for col_m in metric_cols:
