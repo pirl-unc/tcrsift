@@ -31,7 +31,12 @@ import numpy as np
 import pandas as pd
 
 from ._dtypes import rehydrate_obs
-from ._schema import clean_cdr3_series, paired_cdr3ab_key
+from ._schema import (
+    MISSING_CLONE_TOKENS,
+    MISSING_SCALAR_TOKENS,
+    clean_cdr3_series,
+    paired_cdr3ab_key,
+)
 from .sample_sheet import Sample, SampleSheet
 from .validation import TCRsiftValidationError, parse_til_sample_spec, safe_divide, safe_percentage
 
@@ -445,8 +450,8 @@ def match_til(
         if "CDR3ab" in df.columns:
             raw_keys = df["CDR3ab"].to_numpy()
         elif "CDR3_alpha" in df.columns and "CDR3_beta" in df.columns:
-            a_s = df["CDR3_alpha"].astype("string").fillna("").str.strip()
-            b_s = df["CDR3_beta"].astype("string").fillna("").str.strip()
+            a_s = clean_cdr3_series(df, "CDR3_alpha")
+            b_s = clean_cdr3_series(df, "CDR3_beta")
             raw_keys = np.where((a_s != "") & (b_s != ""), a_s + "_" + b_s, "")
         else:
             raw_keys = np.full(len(df), "", dtype=object)
@@ -457,8 +462,13 @@ def match_til(
             else np.full(len(df), "", dtype=object)
         )
 
-    # Process each TIL sample
+    # Process each TIL sample (both cohort-wide and per-donor when patient_id is populated)
     sample_stats: dict[str, tuple[dict[str, int], int]] = {}
+    sample_donor_stats: dict[str, dict[str, tuple[dict[str, int], int]]] = {}
+    donor_clone_counts: dict[str, dict[str, int]] = {}
+    donor_total_til: dict[str, int] = {}
+    samples_with_donor: set[str] = set()
+
     for sample_name, til_df in til_dict.items():
         clone_key, valid_cdr3_mask = _build_til_cdr3_key(til_df, match_by)
         til_df["CDR3ab"] = clone_key
@@ -466,11 +476,66 @@ def match_til(
             str(k): int(v) for k, v in clone_key[valid_cdr3_mask].value_counts().items()
         }
         total_til = int(valid_cdr3_mask.sum())
-
         sample_stats[sample_name] = (clone_counts, total_til)
 
-    # Total TIL cells across all samples (for combined frequency)
+        if "patient_id" in til_df.columns:
+            p_raw = til_df["patient_id"].astype("string").fillna("").str.strip()
+            valid_donor_mask = valid_cdr3_mask & ~p_raw.str.lower().isin(MISSING_SCALAR_TOKENS)
+            if bool(valid_donor_mask.any()):
+                samples_with_donor.add(sample_name)
+                per_sample_d: dict[str, tuple[dict[str, int], int]] = {}
+                valid_df = pd.DataFrame(
+                    {
+                        "_donor": p_raw[valid_donor_mask].to_numpy(),
+                        "_clone": clone_key[valid_donor_mask].to_numpy(),
+                    }
+                )
+                for donor_val, grp in valid_df.groupby("_donor", observed=True):
+                    d_str = str(donor_val)
+                    d_counts: dict[str, int] = {
+                        str(k): int(v) for k, v in grp["_clone"].value_counts().items()
+                    }
+                    d_counts.pop("", None)
+                    d_counts.pop("_", None)
+                    d_total = int(len(grp))
+                    per_sample_d[d_str] = (d_counts, d_total)
+                    donor_total_til[d_str] = donor_total_til.get(d_str, 0) + d_total
+                    bucket = donor_clone_counts.setdefault(d_str, {})
+                    for clone_s, cnt in d_counts.items():
+                        if cnt > 0:
+                            bucket[clone_s] = bucket.get(clone_s, 0) + cnt
+                sample_donor_stats[sample_name] = per_sample_d
+
+    # Total TIL cells across all samples (for cohort-wide frequency)
     total_til_all = sum(total_til for _, total_til in sample_stats.values())
+    total_til_donorless_samples = sum(
+        total_til for s_name, (_, total_til) in sample_stats.items() if s_name not in samples_with_donor
+    )
+
+    # Extract per-row culture donor restriction when both culture and TIL carry donor IDs
+    culture_donor_col: str | None = None
+    if samples_with_donor:
+        for cand in ("donor", "patient_id", "donors"):
+            if cand in df.columns:
+                culture_donor_col = cand
+                break
+
+    row_donors_list: list[set[str] | None] = [None] * len(df)
+    if culture_donor_col is not None:
+        raw_donors = df[culture_donor_col].to_numpy()
+        for pos, d_val in enumerate(raw_donors):
+            if pd.isna(d_val):
+                continue
+            tokens = [
+                tok.strip()
+                for part in str(d_val).split(";")
+                for tok in part.split(",")
+            ]
+            clean_tokens = {
+                tok for tok in tokens if tok and tok.lower() not in MISSING_SCALAR_TOKENS
+            }
+            if clean_tokens:
+                row_donors_list[pos] = clean_tokens
 
     n_rows = len(df)
     til_match_arr = np.zeros(n_rows, dtype=bool)
@@ -491,36 +556,60 @@ def match_til(
             query_keys.append("")
             continue
         cdr3ab = str(raw_key).strip()
-        if not cdr3ab or cdr3ab == "_":
+        if cdr3ab.lower() in MISSING_CLONE_TOKENS:
             query_keys.append("")
             continue
+        if match_by == "CDR3ab" and "_" in cdr3ab:
+            a_part, b_part = (p.strip() for p in cdr3ab.split("_", 1))
+            if (
+                a_part.lower() in MISSING_CLONE_TOKENS
+                or b_part.lower() in MISSING_CLONE_TOKENS
+            ):
+                query_keys.append("")
+                continue
+            cdr3ab = f"{a_part}_{b_part}"
         query_keys.append(cdr3ab)
 
         matching_samples = []
         total_count = 0
         per_sample_hits: list[tuple[str, int, float]] = []
+        allowed_donors = row_donors_list[pos]
 
         # Accumulate across all TIL samples BEFORE applying min_til_cells so a
         # clone split across multiple TIL samples/slices isn't falsely dropped (#448).
+        # When both culture and TIL samples carry donor IDs, restrict matching to
+        # the clone's own donor(s) so public clones never cross-confirm across patients.
         for sample_name, (clone_counts, sample_total_til) in sample_stats.items():
-            if cdr3ab in clone_counts:
-                count = clone_counts[cdr3ab]
-                if count > 0:
-                    matching_samples.append(sample_name)
-                    total_count += count
-                    per_sample_hits.append(
-                        (
-                            sample_name,
-                            count,
-                            safe_divide(count, sample_total_til, default=0.0),
-                        )
+            if allowed_donors is not None and sample_name in sample_donor_stats:
+                per_d = sample_donor_stats[sample_name]
+                count = sum(
+                    per_d[d][0].get(cdr3ab, 0) for d in allowed_donors if d in per_d
+                )
+                denom = sum(per_d[d][1] for d in allowed_donors if d in per_d)
+            else:
+                count = clone_counts.get(cdr3ab, 0)
+                denom = sample_total_til
+            if count > 0:
+                matching_samples.append(sample_name)
+                total_count += count
+                per_sample_hits.append(
+                    (
+                        sample_name,
+                        count,
+                        safe_divide(count, denom, default=0.0),
                     )
+                )
 
         if matching_samples and total_count >= min_til_cells:
+            freq_denom = (
+                sum(donor_total_til.get(d, 0) for d in allowed_donors) + total_til_donorless_samples
+                if allowed_donors is not None
+                else total_til_all
+            )
             til_match_arr[pos] = True
             til_samples_arr[pos] = ",".join(matching_samples)
             til_count_arr[pos] = total_count
-            til_freq_arr[pos] = safe_divide(total_count, total_til_all, default=0.0)
+            til_freq_arr[pos] = safe_divide(total_count, freq_denom, default=0.0)
             if n_samples > 1:
                 for sample_name, count, freq in per_sample_hits:
                     per_sample_counts[sample_name][pos] = count
@@ -548,24 +637,8 @@ def match_til(
     # least one TIL sample has a patient_id column populated. Each clone
     # gets a {donor: cell_count} JSON dict capturing how many TIL cells of
     # that donor it shows up in, plus a max_til_cells_per_donor scalar
-    # used by the --min-til-cells-per-donor filter knob.
-    donor_clone_counts: dict[str, dict[str, int]] = {}
-    for sample_name, til_df in til_dict.items():
-        if "patient_id" not in til_df.columns:
-            continue
-        # Note til_df["CDR3ab"] was set above; reuse it.
-        for donor, group in til_df.dropna(subset=["patient_id"]).groupby(
-            "patient_id", observed=True,
-        ):
-            counts = group["CDR3ab"].value_counts().to_dict()
-            counts.pop("", None)
-            counts.pop("_", None)
-            bucket = donor_clone_counts.setdefault(str(donor), {})
-            for clone, n in counts.items():
-                if n > 0:
-                    clone_key_s = str(clone)
-                    bucket[clone_key_s] = bucket.get(clone_key_s, 0) + int(n)
-
+    # used by the --min-til-cells-per-donor filter knob. When the culture
+    # table carries donor metadata, restrict to the clone's own donor(s).
     if donor_clone_counts:
         # Filter per-donor totals against min_til_cells AFTER summing across samples (#448)
         donor_clone_counts = {
@@ -574,11 +647,14 @@ def match_til(
         }
         til_cells_per_donor = []
         max_per_donor = []
-        for cdr3ab in query_keys:
+        for pos, cdr3ab in enumerate(query_keys):
+            allowed_donors = row_donors_list[pos]
             per_donor = {
                 d: counts[cdr3ab]
                 for d, counts in donor_clone_counts.items()
-                if cdr3ab and cdr3ab in counts
+                if cdr3ab
+                and cdr3ab in counts
+                and (allowed_donors is None or d in allowed_donors)
             }
             til_cells_per_donor.append(json.dumps(per_donor, sort_keys=True))
             max_per_donor.append(max(per_donor.values(), default=0))
@@ -662,7 +738,7 @@ def get_til_summary(
         for tier in matched_clonotypes["tier"].unique():
             if pd.notna(tier):
                 tier_df = matched_clonotypes[matched_clonotypes["tier"] == tier]
-                tier_matched = tier_df["til_match"].sum()
+                tier_matched = int(truthy_flag_series(tier_df["til_match"]).sum())
                 tier_recovery[tier] = safe_divide(tier_matched, len(tier_df), default=0.0)
         summary["recovery_by_tier"] = tier_recovery
 

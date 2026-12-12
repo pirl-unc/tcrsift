@@ -8,6 +8,23 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.46.3
+
+High-severity joining, naming, donor-isolation, and normalization correctness fixes:
+
+- **Multi-sample & NaN-safe GEX scoring (`tcrsift.gex`)**:
+  - `augment_with_gex` now disambiguates identical 10x barcodes across concatenated samples by `(sample, barcode)` when both frames carry `"sample"`, and warns (keeping first) instead of silently last-write-overwriting on duplicate `obs_names` without `"sample"`.
+  - `_score_gene_block` preserves unmatched `NaN` cells instead of coercing them to `0.0` before `log1p`/z-scoring, preventing cohort mean/SD shifts and mixed-clone dilution.
+- **Donor-isolated GEX, TIL, and frequency aggregation (`tcrsift.annotate_tcrs`, `tcrsift.til`, `tcrsift.clonotype`, `tcrsift.til_prioritize`)**:
+  - `add_gex_signature_scores` now exposes `log1p` and aggregates/joins per `(group_col, clone_col)` when `group_col` is present on both frames so public clones are not pooled across donors; `add_pairing_promiscuity` strips strings and filters all `MISSING_CLONE_TOKENS` (`"None"`, `"<NA>"`, `"null"`); `prism_deflate_scores` deduplicates lookup columns when built-in names are passed.
+  - `match_til` restricts matching and `til_cells_per_donor` / `max_til_cells_per_donor` to each culture clone's own donor(s) when both culture and TIL carry donor metadata, strips internal whitespace around `_` in `CDR3ab`, and `get_til_summary` uses `truthy_flag_series` on stringified `til_match` when `tier` is present.
+  - `calculate_clone_frequencies` deduplicates keys (and scopes by donor when present on both tables) to eliminate $k \times k$ Cartesian row explosion and stale `*_new` columns on re-annotation; `_aggregate_with_attribution` avoids `cell_barcode` collisions; `CDR3b_only` and `build_clone_sample_long` sanitize stringified missing CDR3 tokens.
+  - `til_prioritize` scopes internal per-sample scoring, per-sample score merges, and percentile ranks by `["donor", "sample", "lineage"]`, includes `iedb_epitope_path` in `database_annotation_available`, sanitizes/uppercases join keys in `_attach_external_scores` (deriving `CDR3_beta` from `CDR3ab`, rejecting missing-token cross-joins, warning on multi-sample bare-barcode joins), and defers `--min-signature-support` upper-bound checks until external score columns are attached.
+- **Duplicate gene resolution, matrix scale stats & small-stratum background calibration (`tcrsift.signature_methods`, `tcrsift.signature_background`, `tcrsift.loader`, `tcrsift.genes`)**:
+  - `_score_genes_adata` resolves harmonized symbols before `var_names_make_unique()` and picks one highest-mean column per symbol (matching `expression_frame_from_adata`, which now uses NaN-safe `nanmean`); `score_weighted_z` uses `min_count=1` so all-NaN cells stay `NaN`; sparse/dense scale inspection fixes `ndarray.data` row slicing and NaN-poisoned `min`/`max`.
+  - `calibrate_signature_background` uses linear empirical quantiles (`method="linear"`) for high-cell thresholds so small strata ($n \le 10$ at $q = 0.9$) retain a non-empty high-cell set while preserving flat-signature exclusion.
+  - `load_samples` and `adata_symbol_array` reject literal `"None"`/`"<NA>"`/`"null"` in `gene_symbols` so Ensembl→HGNC fallback works cleanly.
+
 ## 3.46.2
 
 Preprint peer-review revisions, empirical ablations, and figure polish (#467):

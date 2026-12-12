@@ -1338,7 +1338,13 @@ def load_samples(
             rehydrate_obs(adata)
             sample_keys.append(str(sample.sample))
             if "gene_symbols" in adata.var.columns:
-                gene_symbols.update(zip(adata.var_names, adata.var["gene_symbols"].astype(str)))
+                from ._schema import MISSING_SCALAR_TOKENS
+
+                for var_id, sym_val in zip(adata.var_names, adata.var["gene_symbols"]):
+                    if pd.notna(sym_val):
+                        sym_s = str(sym_val).strip()
+                        if sym_s and sym_s.lower() not in MISSING_SCALAR_TOKENS:
+                            gene_symbols[var_id] = sym_s
             total_cells += adata.n_obs
 
             # Number files by the load order of successful samples (skipped

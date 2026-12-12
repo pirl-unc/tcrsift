@@ -590,6 +590,8 @@ def adata_symbol_array(
     """
     import pandas as pd
 
+    from ._schema import MISSING_SCALAR_TOKENS
+
     var = adata.var
     fallback_names = [str(v) for v in adata.var_names]
     for col in _SYMBOL_COLS:
@@ -597,7 +599,8 @@ def adata_symbol_array(
             raw_col = var[col]
             merged = [
                 str(val).strip()
-                if pd.notna(val) and str(val).strip() and str(val).strip().lower() != "nan"
+                if pd.notna(val)
+                and str(val).strip().lower() not in MISSING_SCALAR_TOKENS
                 else fb
                 for val, fb in zip(raw_col, fallback_names)
             ]

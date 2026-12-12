@@ -360,7 +360,16 @@ def _aggregate_with_attribution(
     # primary-pair identity columns; the target CDR3ab supplies them instead).
     # Join positionally via cell_idx so identical 10x barcodes across samples
     # never produce a Cartesian fan-out.
-    drop_cols = {"CDR3ab", "CDR3_alpha", "CDR3_beta", "sample", "weight", "kind", "cell_idx"}
+    drop_cols = {
+        "CDR3ab",
+        "CDR3_alpha",
+        "CDR3_beta",
+        "sample",
+        "weight",
+        "kind",
+        "cell_idx",
+        "cell_barcode",
+    }
     meta = df[[c for c in df.columns if c not in drop_cols]].reset_index(drop=True)
     exp = long_table.merge(
         meta, left_on="cell_idx", right_index=True, how="left"
@@ -515,13 +524,13 @@ def _aggregate_clone_data(
             # change ever reads more α columns at this site.
             record["CDR3_beta"] = cdr3ab
             if "CDR3_alpha" in clone_df.columns:
-                a_vals = clone_df["CDR3_alpha"]
-                valid_a = a_vals.notna() & (a_vals.astype(str).str.strip() != "")
-                alpha_pool = clone_df[valid_a]
+                from ._schema import MISSING_SCALAR_TOKENS, clean_cdr3_series
+
+                a_clean = clean_cdr3_series(clone_df, "CDR3_alpha")
+                alpha_pool = clone_df[a_clean != ""]
                 if "TRA_1_vdj_aa" in alpha_pool.columns:
-                    has_full = alpha_pool["TRA_1_vdj_aa"].notna() & (
-                        alpha_pool["TRA_1_vdj_aa"].astype(str).str.strip() != ""
-                    )
+                    vdj_s = alpha_pool["TRA_1_vdj_aa"].astype("string").fillna("").str.strip()
+                    has_full = ~vdj_s.str.lower().isin(MISSING_SCALAR_TOKENS)
                     if has_full.any():
                         alpha_pool = alpha_pool[has_full]
                 rep_alpha = (
@@ -530,7 +539,7 @@ def _aggregate_clone_data(
                     else None
                 )
                 record["CDR3_alpha"] = (
-                    rep_alpha.get("CDR3_alpha", "")
+                    str(rep_alpha.get("CDR3_alpha", "")).strip()
                     if rep_alpha is not None else ""
                 )
             else:
@@ -942,40 +951,78 @@ def calculate_clone_frequencies(
     )["is_complete_clone"].sum().to_dict()
     df_complete = df[df["is_complete_clone"].astype(bool)]
 
-    freq_data = []
-    for cdr3ab in clonotypes["CDR3ab"]:
-        clone_cells = df_complete[df_complete["_freq_clone_key"] == cdr3ab]
+    # Compute per-clone (or per-(donor, clone) when both frames carry donor IDs)
+    # without duplicate join keys or stale *_new columns on re-annotation.
+    clonotypes = clonotypes.drop(
+        columns=[c for c in ("sample_frequencies", "n_conditions_present") if c in clonotypes.columns]
+    )
+    donor_col_clono = next((c for c in ("donor", "patient_id") if c in clonotypes.columns), None)
+    donor_col_obs = next((c for c in ("donor", "patient_id") if c in df.columns), None)
 
-        sample_freqs = {}
-        for sample in clone_cells["sample"].unique():
-            sample_count = (clone_cells["sample"] == sample).sum()
-            sample_total = sample_totals.get(sample, 0)
-            sample_freqs[sample] = safe_divide(sample_count, sample_total, default=0.0)
+    if donor_col_clono is not None and donor_col_obs is not None:
+        obs_d = df_complete[donor_col_obs].astype("string").fillna("").str.strip()
+        clono_d = clonotypes[donor_col_clono].astype("string").fillna("").str.strip()
+        clono_k = clonotypes["CDR3ab"]
+        unique_pairs = (
+            pd.DataFrame({"_d": clono_d, "_k": clono_k})
+            .drop_duplicates()
+            .itertuples(index=False, name=None)
+        )
+        sample_freqs_map: dict[tuple[str, object], dict[str, float]] = {}
+        n_cond_map: dict[tuple[str, object], int] = {}
+        for d_val, cdr3ab in unique_pairs:
+            if pd.isna(cdr3ab):
+                continue
+            clone_cells = df_complete[(obs_d == d_val) & (df_complete["_freq_clone_key"] == cdr3ab)]
+            sample_freqs: dict[str, float] = {}
+            for sample in clone_cells["sample"].unique():
+                sample_count = (clone_cells["sample"] == sample).sum()
+                sample_total = sample_totals.get(sample, 0)
+                sample_freqs[sample] = safe_divide(sample_count, sample_total, default=0.0)
+            sample_freqs_map[(d_val, cdr3ab)] = sample_freqs
+            n_cond_map[(d_val, cdr3ab)] = len(sample_freqs)
+        pair_keys = list(zip(clono_d.to_numpy(), clono_k.to_numpy()))
+        clonotypes["sample_frequencies"] = [sample_freqs_map.get(k, {}) for k in pair_keys]
+        clonotypes["n_conditions_present"] = [n_cond_map.get(k, 0) for k in pair_keys]
+    else:
+        freq_data = []
+        seen_keys: set[object] = set()
+        for cdr3ab in clonotypes["CDR3ab"]:
+            if pd.isna(cdr3ab) or cdr3ab in seen_keys:
+                continue
+            seen_keys.add(cdr3ab)
+            clone_cells = df_complete[df_complete["_freq_clone_key"] == cdr3ab]
 
-        freq_data.append(
-            {
-                "CDR3ab": cdr3ab,
-                "sample_frequencies": sample_freqs,
-                "max_frequency": max(sample_freqs.values()) if sample_freqs else 0,
-                "n_conditions_present": len(sample_freqs),
-            }
+            sample_freqs = {}
+            for sample in clone_cells["sample"].unique():
+                sample_count = (clone_cells["sample"] == sample).sum()
+                sample_total = sample_totals.get(sample, 0)
+                sample_freqs[sample] = safe_divide(sample_count, sample_total, default=0.0)
+
+            freq_data.append(
+                {
+                    "CDR3ab": cdr3ab,
+                    "sample_frequencies": sample_freqs,
+                    "max_frequency": max(sample_freqs.values()) if sample_freqs else 0,
+                    "n_conditions_present": len(sample_freqs),
+                }
+            )
+
+        freq_df = (
+            pd.DataFrame(freq_data)
+            if freq_data
+            else pd.DataFrame(
+                columns=["CDR3ab", "sample_frequencies", "max_frequency", "n_conditions_present"]
+            )
         )
 
-    freq_df = (
-        pd.DataFrame(freq_data)
-        if freq_data
-        else pd.DataFrame(
-            columns=["CDR3ab", "sample_frequencies", "max_frequency", "n_conditions_present"]
+        # Merge back (many_to_one prevents Cartesian explosion on multi-donor CDR3ab rows)
+        clonotypes = clonotypes.merge(
+            freq_df[["CDR3ab", "sample_frequencies", "n_conditions_present"]],
+            on="CDR3ab",
+            how="left",
+            validate="many_to_one",
         )
-    )
-
-    # Merge back
-    clonotypes = clonotypes.merge(
-        freq_df[["CDR3ab", "sample_frequencies", "n_conditions_present"]],
-        on="CDR3ab",
-        how="left",
-        suffixes=("", "_new"),
-    )
 
     return clonotypes
 
@@ -1014,13 +1061,15 @@ def build_clone_sample_long(adata: ad.AnnData, attribution=None, *, min_umi: int
 
     # Build CDR3ab if not already present (aggregate_clonotypes works on a
     # copy and doesn't write CDR3ab back to adata.obs).
+    from ._schema import clean_cdr3_series, valid_clone_mask
+
     if "CDR3ab" not in obs.columns:
         if "CDR3_alpha" in obs.columns and "CDR3_beta" in obs.columns:
-            obs["CDR3ab"] = (
-                obs["CDR3_alpha"].fillna("") + "_" + obs["CDR3_beta"].fillna("")
-            )
+            a_clean = clean_cdr3_series(obs, "CDR3_alpha")
+            b_clean = clean_cdr3_series(obs, "CDR3_beta")
+            obs["CDR3ab"] = a_clean + "_" + b_clean
         elif "CDR3_beta" in obs.columns:
-            obs["CDR3ab"] = obs["CDR3_beta"].fillna("")
+            obs["CDR3ab"] = clean_cdr3_series(obs, "CDR3_beta")
         else:
             raise TCRsiftValidationError(
                 "adata.obs missing CDR3 columns; cannot build long table",
@@ -1028,8 +1077,6 @@ def build_clone_sample_long(adata: ad.AnnData, attribution=None, *, min_umi: int
             )
 
     # Filter to rows with a real CDR3ab using centralized schema cleaning (#80, #429).
-    from ._schema import clean_cdr3_series, valid_clone_mask
-
     valid_mask = valid_clone_mask(obs["CDR3ab"], clone_col="CDR3ab")
     valid = obs[valid_mask].copy()
 
