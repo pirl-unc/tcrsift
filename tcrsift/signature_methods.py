@@ -401,7 +401,7 @@ def expression_frame_from_adata(
             missing.append(g)
             continue
         if idx.size > 1:
-            means = np.asarray(X[:, idx].mean(axis=0)).ravel()
+            means = _column_nanmean(X, idx)
             idx = idx[[int(np.argmax(means))]]
         col = X[:, idx[0]]
         cols[g] = (
@@ -1018,7 +1018,49 @@ def score_weighted_z(
     signs = pd.Series(
         {**{g: 1.0 for g in up}, **{g: -1.0 for g in down}}
     ).reindex(genes)
-    return z.mul(signs, axis=1).sum(axis=1) / np.sqrt(len(genes))
+    return z.mul(signs, axis=1).sum(axis=1, min_count=1) / np.sqrt(len(genes))
+
+
+def _matrix_scale_stats(mat) -> tuple[float, float, bool]:
+    """Return ``(x_min, x_max, is_int_like)`` over finite entries for sparse or dense matrices.
+
+    Avoids dense ``ndarray.data`` (a memoryview of full rows) and ignores NaNs so
+    a single missing value does not disable raw-count CP10K + log1p detection.
+    """
+    from scipy.sparse import issparse
+
+    if issparse(mat):
+        raw_vals = np.asarray(mat.data, dtype=float)
+        has_implicit_zeros = mat.nnz < (mat.shape[0] * mat.shape[1])
+    else:
+        raw_vals = np.asarray(mat, dtype=float).ravel()
+        has_implicit_zeros = False
+
+    finite = raw_vals[np.isfinite(raw_vals)]
+    if finite.size == 0:
+        return (0.0, 0.0, False)
+    x_min = float(finite.min())
+    x_max = float(finite.max())
+    if has_implicit_zeros:
+        x_min = min(x_min, 0.0)
+        x_max = max(x_max, 0.0)
+    sample_vals = finite[: min(finite.size, 10000)]
+    is_int_like = sample_vals.size > 0 and bool(
+        np.allclose(sample_vals, np.round(sample_vals), atol=1e-4)
+    )
+    return (x_min, x_max, is_int_like)
+
+
+def _column_nanmean(X, col_indices: np.ndarray) -> np.ndarray:
+    """Compute NaN-safe column means for ``X[:, col_indices]`` (sparse or dense) without warnings."""
+    from scipy.sparse import issparse
+
+    sub = X[:, col_indices]
+    arr = sub.toarray().astype(float, copy=False) if issparse(sub) else np.asarray(sub, dtype=float)
+    finite = np.isfinite(arr)
+    counts = finite.sum(axis=0)
+    sums = np.where(finite, arr, 0.0).sum(axis=0)
+    return np.where(counts > 0, sums / np.where(counts > 0, counts, 1), -np.inf)
 
 
 def _score_genes_adata(
@@ -1064,6 +1106,11 @@ def _score_genes_adata(
     if not clean_genes:
         return pd.Series(0.0, index=index)
 
+    # Resolve harmonized gene symbols BEFORE var_names_make_unique() so duplicate
+    # raw var_names (e.g. an all-zero copy followed by an expressed copy) remain
+    # visible for highest-mean deduplication rather than getting renamed to GENE-1.
+    raw_sym = harmonize_gene_symbols(adata_symbol_array(adata), clean_genes)
+
     work = adata
     if layer is not None or apply_log1p or not adata.var_names.is_unique:
         work = adata.copy()
@@ -1071,27 +1118,31 @@ def _score_genes_adata(
             work.var_names_make_unique()
         if layer is not None:
             work.X = work.layers[layer].copy()
-        if apply_log1p:
-            x_min = float(work.X.min()) if work.n_obs and work.n_vars else 0.0
-            x_max = float(work.X.max()) if work.n_obs and work.n_vars else 0.0
+        if apply_log1p and work.n_obs and work.n_vars:
+            x_min, x_max, is_int_like = _matrix_scale_stats(work.X)
             if x_min >= 0:
-                x_vals = work.X.data if hasattr(work.X, "data") else np.asarray(work.X).ravel()
-                sample_vals = x_vals[: min(len(x_vals), 10000)]
-                is_int_like = len(sample_vals) > 0 and bool(
-                    np.allclose(sample_vals, np.round(sample_vals), atol=1e-4)
-                )
                 if x_max > 25 or layer == "counts" or is_int_like:
                     sc.pp.normalize_total(work, target_sum=1e4)
                     sc.pp.log1p(work)
                 elif explicit_log1p:
                     sc.pp.log1p(work)
 
-    sym = harmonize_gene_symbols(adata_symbol_array(work), clean_genes)
     var_names = list(work.var_names)
-    want = {str(g).upper() for g in clean_genes}
-    present_syms = set(sym)
-    picked = [var_names[i] for i, s in enumerate(sym) if s in want]
-    missing = sorted(want - present_syms)
+    want_ordered = list(dict.fromkeys(str(g).upper() for g in clean_genes))
+    picked: list[str] = []
+    missing: list[str] = []
+    for sym_u in want_ordered:
+        idx = np.where(raw_sym == sym_u)[0]
+        if idx.size == 0:
+            missing.append(sym_u)
+            continue
+        if idx.size > 1:
+            means = _column_nanmean(work.X, idx)
+            chosen = int(idx[int(np.argmax(means))])
+        else:
+            chosen = int(idx[0])
+        picked.append(var_names[chosen])
+    missing.sort()
     if missing:
         msg = f"_score_genes_adata: {len(missing)} gene(s) absent from matrix: {missing}"
         if on_missing == "error":
@@ -1233,16 +1284,20 @@ def score_by_name(
             # (x_max <= 25 without uns["log1p"]) unless log1p=True was passed.
             frame_log1p = apply_log1p
             if apply_log1p and background is None and not expr.empty and data.n_obs and data.n_vars:
+                from scipy.sparse import issparse
+
                 src_mat = data.layers[layer] if (layer is not None and layer in data.layers) else data.X
-                x_min = float(src_mat.min())
-                x_max = float(src_mat.max())
-                x_vals = src_mat.data if hasattr(src_mat, "data") else np.asarray(src_mat).ravel()
-                sample_vals = x_vals[: min(len(x_vals), 10000)]
-                is_int_like = len(sample_vals) > 0 and bool(
-                    np.allclose(sample_vals, np.round(sample_vals), atol=1e-4)
-                )
+                x_min, x_max, is_int_like = _matrix_scale_stats(src_mat)
                 if x_min >= 0 and (x_max > 25 or layer == "counts" or is_int_like):
-                    totals = np.asarray(src_mat.sum(axis=1)).ravel().astype(float)
+                    if issparse(src_mat):
+                        if np.isnan(src_mat.data).any():
+                            clean_sp = src_mat.copy()
+                            clean_sp.data = np.where(np.isfinite(clean_sp.data), clean_sp.data, 0.0)
+                            totals = np.asarray(clean_sp.sum(axis=1)).ravel().astype(float)
+                        else:
+                            totals = np.asarray(src_mat.sum(axis=1)).ravel().astype(float)
+                    else:
+                        totals = np.nansum(np.asarray(src_mat, dtype=float), axis=1)
                     scale = np.where(totals > 0, 1e4 / totals, 0.0)
                     expr = expr.mul(scale, axis=0)
                 elif log1p is None:

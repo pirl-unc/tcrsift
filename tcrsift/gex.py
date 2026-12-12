@@ -208,15 +208,58 @@ def augment_with_gex(
     # Copy input DataFrame so callers' frames are never mutated in place
     df = df.copy()
 
-    # Barcode mapping
-    bc_to_idx = {bc: i for i, bc in enumerate(adata.obs_names)}
-
-    # Populate values positionally (safe when df.index contains duplicates)
+    # Barcode mapping (scoped by sample when both frames carry a shared sample
+    # column so identical 10x barcodes across concatenated samples never collide).
+    use_sample_key = "sample" in df.columns and "sample" in adata.obs.columns
     n_rows = len(df)
     adata_indices = np.full(n_rows, -1, dtype=np.int64)
-    for pos, bc in enumerate(df[barcode_col].to_numpy()):
-        if bc in bc_to_idx:
-            adata_indices[pos] = bc_to_idx[bc]
+    if use_sample_key:
+        pair_to_idx: dict[tuple[str, str], int] = {}
+        dup_pairs = 0
+        obs_samples = adata.obs["sample"].astype(str).to_numpy()
+        obs_bcs = adata.obs_names.astype(str).to_numpy()
+        for i, (s_val, bc_val) in enumerate(zip(obs_samples, obs_bcs)):
+            key = (s_val, bc_val)
+            if key in pair_to_idx:
+                dup_pairs += 1
+            else:
+                pair_to_idx[key] = i
+        if dup_pairs:
+            logger.warning(
+                "Duplicate (sample, barcode) pairs detected in GEX matrix (%d duplicate(s)); "
+                "keeping first occurrence per (sample, barcode)",
+                dup_pairs,
+            )
+        df_samples = df["sample"].to_numpy()
+        df_bcs = df[barcode_col].to_numpy()
+        for pos, (s_val, bc_val) in enumerate(zip(df_samples, df_bcs)):
+            if pd.isna(s_val) or pd.isna(bc_val):
+                continue
+            idx = pair_to_idx.get((str(s_val), str(bc_val)))
+            if idx is not None:
+                adata_indices[pos] = idx
+    else:
+        bc_to_idx: dict[str, int] = {}
+        dup_bcs = 0
+        for i, bc_val in enumerate(adata.obs_names):
+            bc_key = str(bc_val)
+            if bc_key in bc_to_idx:
+                dup_bcs += 1
+            else:
+                bc_to_idx[bc_key] = i
+        if dup_bcs:
+            logger.warning(
+                "Duplicate obs_names detected in GEX matrix (%d duplicate(s)) without a shared "
+                "'sample' column; keeping first occurrence per barcode (pass a 'sample' column "
+                "on both inputs to disambiguate multi-sample barcodes)",
+                dup_bcs,
+            )
+        for pos, bc in enumerate(df[barcode_col].to_numpy()):
+            if pd.isna(bc):
+                continue
+            idx = bc_to_idx.get(str(bc))
+            if idx is not None:
+                adata_indices[pos] = idx
     matched_mask = adata_indices >= 0
     matched_barcodes = int(matched_mask.sum())
     matched_adata_idx = adata_indices[matched_mask]
@@ -367,15 +410,26 @@ def _score_gene_block(
     historical log1p-mean; ``zscore=True`` gives the z-scored program score
     (``mean_z(genes)``) the atlas colorings and vs-background panels use.
     """
-    vals = frame[cols].fillna(0).to_numpy(dtype=float)
+    vals = frame[cols].to_numpy(dtype=float)
     if apply_log1p:
-        vals = np.log1p(np.clip(vals, a_min=0.0, a_max=None))
+        with np.errstate(invalid="ignore"):
+            vals = np.where(
+                np.isfinite(vals),
+                np.log1p(np.clip(vals, a_min=0.0, a_max=None)),
+                np.nan,
+            )
     if zscore:
-        mu = vals.mean(axis=0)
-        sd = vals.std(axis=0, ddof=0)
-        sd[sd == 0] = 1.0
+        with np.errstate(invalid="ignore"):
+            mu = np.nanmean(vals, axis=0)
+            sd = np.nanstd(vals, axis=0, ddof=0)
+        sd = np.where((sd == 0) | ~np.isfinite(sd), 1.0, sd)
         vals = (vals - mu) / sd
-    return vals.mean(axis=1)
+    has_any = np.isfinite(vals).any(axis=1)
+    out = np.full(len(vals), np.nan, dtype=float)
+    if has_any.any():
+        with np.errstate(invalid="ignore"):
+            out[has_any] = np.nanmean(vals[has_any], axis=1)
+    return out
 
 
 def compute_signature_scores_per_clonotype(

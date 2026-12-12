@@ -96,6 +96,16 @@ def calibrate_signature_background(scores, per_cell, signatures, *, quantile=0.9
             values = matrix[:, j]
             threshold = float(np.quantile(values, high_quantile, method="higher"))
             high = (values > threshold) & ~np.isclose(values, threshold, rtol=1e-9, atol=1e-12)
+            if not high.any() and len(values) > 1:
+                # On small strata where ceil(q * (n - 1)) == n - 1, method="higher" hits
+                # max(values) and strict > leaves zero high cells even when values vary.
+                # Fall back to linear quantile, which still excludes flat/top-tied strata.
+                lin_threshold = float(np.quantile(values, high_quantile, method="linear"))
+                lin_high = (values > lin_threshold) & ~np.isclose(
+                    values, lin_threshold, rtol=1e-9, atol=1e-12
+                )
+                if lin_high.any():
+                    threshold, high = lin_threshold, lin_high
             high_counts = pd.Series(high, index=cells.CDR3ab).groupby(level=0, observed=True).sum()
             clone_high = group.CDR3ab.map(high_counts).to_numpy(dtype=int)
             # Exactly the same finite-population reference as the mean test,

@@ -72,7 +72,17 @@ def _score_within_samples(adata, name: str) -> np.ndarray:
         else "error"
     )
     scores = np.full(adata.n_obs, np.nan, dtype=float)
-    for (_, lineage), positions in adata.obs.groupby(["sample", "lineage"], observed=True).indices.items():
+    group_frame = pd.DataFrame(
+        {
+            "donor": _analysis_units(adata).to_numpy(),
+            "sample": adata.obs["sample"].to_numpy(),
+            "lineage": adata.obs["lineage"].to_numpy(),
+        }
+    )
+    for key, positions in group_frame.groupby(
+        ["donor", "sample", "lineage"], observed=True
+    ).indices.items():
+        lineage = key[2] if isinstance(key, tuple) else key
         if SIGNATURE_LINEAGE.get(name, lineage) != lineage:
             continue
         sample_adata = adata[positions].copy()
@@ -238,33 +248,98 @@ def _attach_external_scores(
                 )
 
         # Build clean cell-key frame from scored_adata.obs
+        from ._schema import MISSING_CLONE_TOKENS, MISSING_SCALAR_TOKENS
+
+        def _clean_join_series(
+            s: pd.Series, *, is_cdr3: bool = False
+        ) -> pd.Series:
+            out_s = s.astype("string").str.strip()
+            tokens = MISSING_CLONE_TOKENS if is_cdr3 else MISSING_SCALAR_TOKENS
+            bad = out_s.isna() | out_s.str.lower().isin(tokens)
+            if is_cdr3:
+                out_s = out_s.str.upper()
+            return out_s.mask(bad, pd.NA)
+
         obs_keys = pd.DataFrame(index=scored_adata.obs_names)
-        obs_keys["obs_name"] = scored_adata.obs_names.astype(str)
-        obs_keys["barcode"] = (
-            scored_adata.obs["barcode"].astype(str)
+        obs_keys["obs_name"] = _clean_join_series(pd.Series(scored_adata.obs_names, index=scored_adata.obs_names))
+        obs_keys["barcode"] = _clean_join_series(
+            scored_adata.obs["barcode"]
             if "barcode" in scored_adata.obs.columns
-            else scored_adata.obs_names.astype(str)
+            else pd.Series(scored_adata.obs_names, index=scored_adata.obs_names)
         )
         if "sample" in scored_adata.obs.columns:
-            obs_keys["sample"] = scored_adata.obs["sample"].astype(str)
-        obs_keys["donor"] = _analysis_units(scored_adata).astype(str).to_numpy()
-        for col_k in ("CDR3ab", "CDR3_beta"):
-            if col_k in scored_adata.obs.columns:
-                obs_keys[col_k] = scored_adata.obs[col_k].astype(str)
+            obs_keys["sample"] = _clean_join_series(scored_adata.obs["sample"])
+        obs_keys["donor"] = _clean_join_series(_analysis_units(scored_adata))
+        if "CDR3ab" in scored_adata.obs.columns:
+            cdr3ab_raw = scored_adata.obs["CDR3ab"].astype("string").str.strip()
+            parts = cdr3ab_raw.str.split("_", n=1, expand=True)
+            if parts.shape[1] == 2:
+                a_norm = _clean_join_series(parts[0], is_cdr3=True)
+                b_norm = _clean_join_series(parts[1], is_cdr3=True)
+                obs_keys["CDR3ab"] = (a_norm + "_" + b_norm).where(a_norm.notna() & b_norm.notna(), pd.NA)
+                derived_beta = b_norm
+            else:
+                obs_keys["CDR3ab"] = _clean_join_series(cdr3ab_raw, is_cdr3=True)
+                derived_beta = pd.Series(pd.NA, index=scored_adata.obs_names, dtype="string")
+        else:
+            derived_beta = pd.Series(pd.NA, index=scored_adata.obs_names, dtype="string")
+
+        if "CDR3_beta" in scored_adata.obs.columns:
+            obs_keys["CDR3_beta"] = _clean_join_series(scored_adata.obs["CDR3_beta"], is_cdr3=True)
+        elif "CDR3ab" in obs_keys.columns:
+            obs_keys["CDR3_beta"] = derived_beta
+
+        missing_obs_keys = [k for k in key_cols if k not in obs_keys.columns]
+        if missing_obs_keys:
+            raise ValueError(
+                f"Cannot join external scores on {key_cols}: missing {missing_obs_keys} on adata.obs"
+            )
+
+        if key_cols == ("barcode",) and "sample" in obs_keys.columns:
+            if obs_keys["sample"].nunique(dropna=True) > 1 and obs_keys["barcode"].dropna().duplicated().any():
+                logger.warning(
+                    "External scores file %s joins on bare 'barcode' across multiple samples "
+                    "with duplicate 10x barcodes; include a 'sample' column in the external file "
+                    "to avoid cross-sample barcode collisions",
+                    external_scores_path,
+                )
 
         ext_sub = ext_df[[*key_cols, *score_cols]].copy()
         for k in key_cols:
-            ext_sub[k] = ext_sub[k].astype(str)
+            if k == "CDR3ab":
+                raw_k = ext_sub[k].astype("string").str.strip()
+                k_parts = raw_k.str.split("_", n=1, expand=True)
+                if k_parts.shape[1] == 2:
+                    a_k = _clean_join_series(k_parts[0], is_cdr3=True)
+                    b_k = _clean_join_series(k_parts[1], is_cdr3=True)
+                    ext_sub[k] = (a_k + "_" + b_k).where(a_k.notna() & b_k.notna(), pd.NA)
+                else:
+                    ext_sub[k] = _clean_join_series(raw_k, is_cdr3=True)
+            else:
+                ext_sub[k] = _clean_join_series(ext_sub[k], is_cdr3=(k == "CDR3_beta"))
+        ext_sub = ext_sub.dropna(subset=list(key_cols))
         for c in score_cols:
             ext_sub[c] = pd.to_numeric(ext_sub[c], errors="coerce")
         ext_sub = ext_sub.groupby(list(key_cols), as_index=False, observed=True)[score_cols].mean()
 
-        merged = obs_keys.merge(ext_sub, on=list(key_cols), how="left")
+        # Left-join only on rows with complete non-missing keys so NA keys never match
+        valid_obs_mask = obs_keys[list(key_cols)].notna().all(axis=1)
+        merged_scores = pd.DataFrame(
+            {c: np.full(len(obs_keys), np.nan, dtype=float) for c in score_cols},
+            index=obs_keys.index,
+        )
+        if bool(valid_obs_mask.any()) and not ext_sub.empty:
+            sub_merged = obs_keys.loc[valid_obs_mask, list(key_cols)].merge(
+                ext_sub, on=list(key_cols), how="left"
+            )
+            for c in score_cols:
+                merged_scores.loc[valid_obs_mask, c] = sub_merged[c].to_numpy(dtype=float)
+
         for c in score_cols:
             clean_name = c[len("signature_") :] if c.startswith("signature_") else c
             if clean_name.lower() in existing_lower:
                 clean_name = f"ext_{clean_name}"
-            scored_adata.obs[f"signature_{clean_name}"] = merged[c].to_numpy(dtype=float)
+            scored_adata.obs[f"signature_{clean_name}"] = merged_scores[c].to_numpy(dtype=float)
             existing_lower.add(clean_name.lower())
             added.append(clean_name)
     else:
@@ -367,7 +442,12 @@ def run_til_prioritize(
             max_possible_names = max(max_possible_names, len(mouse_names))
         except ValueError:
             pass
-    if not 1 <= args.min_signature_support <= max_possible_names:
+    has_external_scores = bool(
+        getattr(args, "external_scores", None) or getattr(args, "external_score_cols", None)
+    )
+    if args.min_signature_support < 1:
+        raise ValueError(f"--min-signature-support must be >= 1, got {args.min_signature_support}")
+    if not has_external_scores and args.min_signature_support > max_possible_names:
         raise ValueError(f"--min-signature-support must be between 1 and {max_possible_names}")
     for key in ("max_clones", "min_vdj_umis", "min_vdj_reads", "min_cd3",
                 "min_alpha_cdr3_length", "min_beta_cdr3_length", *QC_DEFAULTS):
@@ -427,7 +507,7 @@ def run_til_prioritize(
             args.exclude_signatures,
             species=resolved_species,
         )
-    if not 1 <= args.min_signature_support <= len(names):
+    if not has_external_scores and not 1 <= args.min_signature_support <= len(names):
         raise ValueError(f"--min-signature-support must be between 1 and {len(names)}")
     logger.info(
         "Species: %s; Context: %s; T cells: %s; signatures: %s",
@@ -511,18 +591,21 @@ def run_til_prioritize(
         signature_cols = [*(f"signature_{n}" for n in external_names), *signature_cols]
         logger.info("Attached %d external score column(s) to Tier 1: %s", len(external_names), ", ".join(external_names))
 
+    if not 1 <= args.min_signature_support <= len(names):
+        raise ValueError(f"--min-signature-support must be between 1 and {len(names)}")
+
     scored_adata.obs["donor"] = _analysis_units(scored_adata)
     per_cell_scores = scored_adata.obs[["donor", "CDR3ab", "sample", "lineage", *signature_cols]].dropna(
         subset=["CDR3ab"]
     )
     per_sample_scores = (
-        per_cell_scores.groupby(["CDR3ab", "sample", "lineage"], observed=True)[signature_cols]
+        per_cell_scores.groupby(["donor", "CDR3ab", "sample", "lineage"], observed=True)[signature_cols]
         .mean()
         .reset_index()
     )
     clone_sample = clone_sample.merge(
         per_sample_scores,
-        on=["CDR3ab", "sample", "lineage"],
+        on=["donor", "CDR3ab", "sample", "lineage"],
         how="left",
         validate="one_to_one",
     )
@@ -536,7 +619,7 @@ def run_til_prioritize(
     for col in signature_cols:
         percentile_col = f"{col}_percentile"
         clone_sample[percentile_col] = clone_sample.groupby(
-            ["sample", "lineage"],
+            ["donor", "sample", "lineage"],
             observed=True,
         )[col].rank(method="average", pct=True)
         signature_percentile_cols.append(percentile_col)
@@ -652,8 +735,9 @@ def run_til_prioritize(
 
     # Audit per-clone regulatory T-cell fraction on raw counts:
     # primary FOXP3/Foxp3 detection plus optional canonical co-marker rescue
-    # (IL2RA >= 0.50 paired with FOXP3 > 0, RTKN2 >= 0.25, or IKZF2 >= 0.25)
-    # to catch intratumoral Tregs affected by 10x FOXP3 transcript dropout.
+    # (RTKN2 >= treg_foxp3_fraction, or IL2RA >= 0.30 paired with FOXP3 > 0,
+    # RTKN2 > 0, or IKZF2 > 0) to catch intratumoral Tregs affected by 10x
+    # FOXP3 transcript dropout.
     from .signature_methods import expression_frame_from_adata
 
     treg_markers = ["FOXP3", "IL2RA", "RTKN2", "IKZF2"]
@@ -1013,7 +1097,9 @@ def run_til_prioritize(
             "background": "uniform cell subsets without replacement within patient/sample/lineage, matched to clone cell count",
             "interpretation": "competitive expression enrichment; not technical-noise estimation, antigen specificity, or FDR control",
         },
-        "database_annotation_available": bool(vdjdb_path or iedb_path or cedar_path),
+        "database_annotation_available": bool(
+            vdjdb_path or iedb_path or iedb_epitope_path or cedar_path
+        ),
         "foxp3_detected_in_matrix": bool(foxp3_detected_in_matrix),
         "candidate_count": len(candidates),
         "assembly": assembly_meta,

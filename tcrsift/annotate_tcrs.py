@@ -165,6 +165,7 @@ def score_gex_signature_per_clone(
     log1p: bool = True,
     out_col: str | None = None,
     species: str = "human",
+    by_group: bool = False,
 ) -> pd.Series:
     """Per-clone GEX signature score, z-scored within sample/donor groups."""
     from .signature_methods import score_signature, signatures_for_species
@@ -203,9 +204,17 @@ def score_gex_signature_per_clone(
         expr, sig, combine="zscore", log1p=log1p, groups=groups,
         on_missing="ignore",
     )
-    tmp = pd.DataFrame({"clone": per_cell[clone_col].values,
-                        "score": per_cell_score.values})
-    per_clone = tmp.groupby("clone", observed=True)["score"].mean()
+    if by_group and groups is not None:
+        tmp = pd.DataFrame({
+            "group": groups.values,
+            "clone": per_cell[clone_col].values,
+            "score": per_cell_score.values,
+        })
+        per_clone = tmp.groupby(["group", "clone"], observed=True)["score"].mean()
+    else:
+        tmp = pd.DataFrame({"clone": per_cell[clone_col].values,
+                            "score": per_cell_score.values})
+        per_clone = tmp.groupby("clone", observed=True)["score"].mean()
     per_clone.name = out_col or f"{sig.name}_score"
     return per_clone
 
@@ -218,21 +227,37 @@ def add_gex_signature_scores(
     clone_col: str = "CDR3ab",
     group_col: str | None = None,
     gex_prefix: str = "gex",
+    log1p: bool = True,
     species: str = "human",
 ) -> pd.DataFrame:
-    """Join per-clone, group-z-scored signature scores onto ``df``."""
+    """Join per-clone, group-z-scored signature scores onto ``df``.
+
+    When ``group_col`` (e.g. ``"donor"``) is present on both ``df`` and
+    ``per_cell``, scores are aggregated and joined per ``(group_col, clone_col)``
+    so public clones shared across donors are never pooled together.
+    """
     if signatures is None:
         signatures = {
             "antigen_response_score": "AcuteActivation",
             "naive_score": naive_signature(species=species),
         }
     out = df.copy()
+    join_by_group = bool(
+        group_col is not None
+        and group_col in out.columns
+        and group_col in per_cell.columns
+    )
     for out_col, sig in signatures.items():
         per_clone = score_gex_signature_per_clone(
             per_cell, sig, clone_col=clone_col, group_col=group_col,
-            gex_prefix=gex_prefix, out_col=out_col, species=species,
+            gex_prefix=gex_prefix, log1p=log1p, out_col=out_col,
+            species=species, by_group=join_by_group,
         )
-        out[out_col] = out[clone_col].map(per_clone)
+        if join_by_group and group_col is not None:
+            keys = pd.MultiIndex.from_arrays([out[group_col], out[clone_col]])
+            out[out_col] = pd.Series(per_clone.reindex(keys).to_numpy(), index=out.index)
+        else:
+            out[out_col] = out[clone_col].map(per_clone)
     return out
 
 
@@ -324,15 +349,16 @@ def add_pairing_promiscuity(
     if alpha_col not in out.columns or beta_col not in out.columns:
         return out
 
-    a = out[alpha_col].astype("string")
-    b = out[beta_col].astype("string")
+    from ._schema import MISSING_CLONE_TOKENS
+
+    a = out[alpha_col].astype("string").str.strip()
+    b = out[beta_col].astype("string").str.strip()
 
     def _valid(s: pd.Series) -> pd.Series:
         present = s.notna().to_numpy(dtype=bool)
         filled = s.fillna("")
-        nonempty = (filled.str.len() > 0).fillna(False).to_numpy(dtype=bool)
-        not_nan = (filled.str.lower() != "nan").fillna(False).to_numpy(dtype=bool)
-        return pd.Series(present & nonempty & not_nan, index=s.index, dtype=bool)
+        ok = (~filled.str.lower().isin(MISSING_CLONE_TOKENS)).fillna(False).to_numpy(dtype=bool)
+        return pd.Series(present & ok, index=s.index, dtype=bool)
 
     valid_a = _valid(a)
     valid_b = _valid(b)
@@ -521,76 +547,77 @@ def prism_deflate_scores(
             and beta_col in out.columns
         ):
             key_cols = [rep_donor, alpha_col, beta_col]
+            metric_cols = list(
+                dict.fromkeys(
+                    [
+                        "alpha_beta_promiscuity",
+                        "beta_alpha_promiscuity",
+                        promiscuity_col,
+                        "alpha_exclusivity",
+                        "beta_exclusivity",
+                        exclusivity_col,
+                    ]
+                )
+            )
             prom_lookup = (
-                rep[[
-                    *key_cols,
-                    "alpha_beta_promiscuity",
-                    "beta_alpha_promiscuity",
-                    promiscuity_col,
-                    "alpha_exclusivity",
-                    "beta_exclusivity",
-                    exclusivity_col,
-                ]]
+                rep[[*key_cols, *metric_cols]]
                 .drop_duplicates(subset=key_cols, keep="first")
             )
             key_df = pd.DataFrame({
-                "_g": out[eff_donor_col].astype("string"),
-                "_a": out[alpha_col].astype("string"),
-                "_b": out[beta_col].astype("string"),
+                "_g": out[eff_donor_col].astype("string").str.strip(),
+                "_a": out[alpha_col].astype("string").str.strip(),
+                "_b": out[beta_col].astype("string").str.strip(),
             })
-            lk = pd.DataFrame({
-                "_g": prom_lookup[rep_donor].astype("string"),
-                "_a": prom_lookup[alpha_col].astype("string"),
-                "_b": prom_lookup[beta_col].astype("string"),
-                "alpha_beta_promiscuity": prom_lookup["alpha_beta_promiscuity"].to_numpy(),
-                "beta_alpha_promiscuity": prom_lookup["beta_alpha_promiscuity"].to_numpy(),
-                promiscuity_col: prom_lookup[promiscuity_col].to_numpy(),
-                "alpha_exclusivity": prom_lookup["alpha_exclusivity"].to_numpy(),
-                "beta_exclusivity": prom_lookup["beta_exclusivity"].to_numpy(),
-                exclusivity_col: prom_lookup[exclusivity_col].to_numpy(),
-            }).drop_duplicates(subset=["_g", "_a", "_b"], keep="first")
+            lk_dict: dict[str, Any] = {
+                "_g": prom_lookup[rep_donor].astype("string").str.strip(),
+                "_a": prom_lookup[alpha_col].astype("string").str.strip(),
+                "_b": prom_lookup[beta_col].astype("string").str.strip(),
+            }
+            for col_m in metric_cols:
+                lk_dict[col_m] = prom_lookup[col_m].to_numpy()
+            lk = pd.DataFrame(lk_dict).drop_duplicates(subset=["_g", "_a", "_b"], keep="first")
             merged = key_df.merge(lk, on=["_g", "_a", "_b"], how="left")
-            out["alpha_beta_promiscuity"] = merged["alpha_beta_promiscuity"].fillna(1).astype(int).to_numpy()
-            out["beta_alpha_promiscuity"] = merged["beta_alpha_promiscuity"].fillna(1).astype(int).to_numpy()
-            out[promiscuity_col] = merged[promiscuity_col].fillna(1).astype(int).to_numpy()
-            out["alpha_exclusivity"] = merged["alpha_exclusivity"].fillna(1.0).astype(float).to_numpy()
-            out["beta_exclusivity"] = merged["beta_exclusivity"].fillna(1.0).astype(float).to_numpy()
-            out[exclusivity_col] = merged[exclusivity_col].fillna(1.0).astype(float).to_numpy()
+            int_cols = {"alpha_beta_promiscuity", "beta_alpha_promiscuity", promiscuity_col}
+            for col_m in metric_cols:
+                if col_m in int_cols:
+                    out[col_m] = merged[col_m].fillna(1).astype(int).to_numpy()
+                else:
+                    out[col_m] = merged[col_m].fillna(1.0).astype(float).to_numpy()
         elif alpha_col in out.columns and beta_col in out.columns:
+            metric_cols = list(
+                dict.fromkeys(
+                    [
+                        "alpha_beta_promiscuity",
+                        "beta_alpha_promiscuity",
+                        promiscuity_col,
+                        "alpha_exclusivity",
+                        "beta_exclusivity",
+                        exclusivity_col,
+                    ]
+                )
+            )
             prom_lookup = (
-                rep[[
-                    alpha_col,
-                    beta_col,
-                    "alpha_beta_promiscuity",
-                    "beta_alpha_promiscuity",
-                    promiscuity_col,
-                    "alpha_exclusivity",
-                    "beta_exclusivity",
-                    exclusivity_col,
-                ]]
+                rep[[alpha_col, beta_col, *metric_cols]]
                 .drop_duplicates(subset=[alpha_col, beta_col], keep="first")
             )
             key_df = pd.DataFrame({
-                "_a": out[alpha_col].astype("string"),
-                "_b": out[beta_col].astype("string"),
+                "_a": out[alpha_col].astype("string").str.strip(),
+                "_b": out[beta_col].astype("string").str.strip(),
             })
-            lk = pd.DataFrame({
-                "_a": prom_lookup[alpha_col].astype("string"),
-                "_b": prom_lookup[beta_col].astype("string"),
-                "alpha_beta_promiscuity": prom_lookup["alpha_beta_promiscuity"].to_numpy(),
-                "beta_alpha_promiscuity": prom_lookup["beta_alpha_promiscuity"].to_numpy(),
-                promiscuity_col: prom_lookup[promiscuity_col].to_numpy(),
-                "alpha_exclusivity": prom_lookup["alpha_exclusivity"].to_numpy(),
-                "beta_exclusivity": prom_lookup["beta_exclusivity"].to_numpy(),
-                exclusivity_col: prom_lookup[exclusivity_col].to_numpy(),
-            }).drop_duplicates(subset=["_a", "_b"], keep="first")
+            lk_dict_ab: dict[str, Any] = {
+                "_a": prom_lookup[alpha_col].astype("string").str.strip(),
+                "_b": prom_lookup[beta_col].astype("string").str.strip(),
+            }
+            for col_m in metric_cols:
+                lk_dict_ab[col_m] = prom_lookup[col_m].to_numpy()
+            lk = pd.DataFrame(lk_dict_ab).drop_duplicates(subset=["_a", "_b"], keep="first")
             merged = key_df.merge(lk, on=["_a", "_b"], how="left")
-            out["alpha_beta_promiscuity"] = merged["alpha_beta_promiscuity"].fillna(1).astype(int).to_numpy()
-            out["beta_alpha_promiscuity"] = merged["beta_alpha_promiscuity"].fillna(1).astype(int).to_numpy()
-            out[promiscuity_col] = merged[promiscuity_col].fillna(1).astype(int).to_numpy()
-            out["alpha_exclusivity"] = merged["alpha_exclusivity"].fillna(1.0).astype(float).to_numpy()
-            out["beta_exclusivity"] = merged["beta_exclusivity"].fillna(1.0).astype(float).to_numpy()
-            out[exclusivity_col] = merged[exclusivity_col].fillna(1.0).astype(float).to_numpy()
+            int_cols = {"alpha_beta_promiscuity", "beta_alpha_promiscuity", promiscuity_col}
+            for col_m in metric_cols:
+                if col_m in int_cols:
+                    out[col_m] = merged[col_m].fillna(1).astype(int).to_numpy()
+                else:
+                    out[col_m] = merged[col_m].fillna(1.0).astype(float).to_numpy()
         else:
             out[promiscuity_col] = 1
             out[exclusivity_col] = 1.0
