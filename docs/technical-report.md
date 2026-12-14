@@ -43,13 +43,13 @@ To test what single-cell TCR scoring rules actually measure across tissues, anti
 
 ![Overview of the 15 harmonized public human and mouse single-cell validation cohorts grouped by experimental labeling assay.](assets/technical-report/figures/public_datasets_ground_truth.svg)
 
-*Figure 1.  Overview of the 15 harmonized human and mouse single-cell validation cohorts, grouped by experimental labeling assay (left brackets), showing species, T-cell lineage, antigen class (matching Figure 2), negative comparator type, and evaluated positive versus comparator clonotype counts on a log10 scale (full accessions and caveats in Supplementary Table S1).*
+*Figure 1.  Overview of the 15 harmonized human and mouse single-cell validation cohorts, grouped by experimental labeling assay (left brackets), showing species, T-cell lineage, antigen class (matching Figure 2’s ribbon), and evaluated positive versus comparator clonotype counts on a log10 scale. Solid gray bars denote known/tested negatives; hatched coral bars mark untested TIL backgrounds containing unmeasured reactive clones (full accessions and caveats in Supplementary Table S1).*
 
-We scored 21 rules under identical donor, sample, and lineage stratification across 16 contrasts from these cohorts (Figure 2; Supplementary Table S2). The rules span ten published tumor-reactive signatures [11, 26–33], eight core state panels, legacy 4-term PRISM, sequence-only `−Ppost`, and clone size. Grouping rows by empirical functional axis and columns by immune regime exposes a clear block structure.
+We scored 21 rules under identical donor, sample, and lineage stratification across 16 contrasts from these cohorts (Figure 2; gene counts, full short-panel markers, and pairwise gene overlap in Supplementary Figures S9–S10 and Supplementary Table S2). The rules span ten published tumor-reactive signatures [11, 26–33], eight core state panels, legacy 4-term PRISM, sequence-only `−Ppost`, and clone size. Grouping rows by empirical functional axis and columns by immune regime exposes a clear block structure.
 
 ![Clone-level AUROC for 21 scoring rules grouped into five functional axes across 16 public contrasts organized into six biological regimes.](assets/figures/signature_benchmark_16cohorts.svg)
 
-*Figure 2.  Clone-level AUROC across 16 public contrasts grouped by functional signature axis (right brackets) and biological regime (top brackets) with antigen-class ribbon. Oh Bladder CD4⁺ TIL is oriented as Treg versus CD4⁺ effector (`1 − AUROC`) so red denotes enrichment on Tregs, matching every other non-tumor column. 10x Blood shows the two-donor mean; dashes mark unavailable chains or orthologs.*
+*Figure 2.  Clone-level AUROC across 16 public contrasts grouped by functional signature axis (right brackets) and biological regime (top brackets) with antigen-class ribbon; row subtitles indicate source study and up/down gene counts (complete marker lists and pairwise overlap in Supplementary Figures S9–S10 and Table S2). Oh Bladder CD4⁺ TIL is oriented as Treg versus CD4⁺ effector (`1 − AUROC`) so red denotes enrichment on Tregs, matching every other non-tumor column. 10x Blood shows the two-donor mean; dashes mark unavailable chains or orthologs.*
 
 ### Published TIL signatures split into exhaustion/TRM-selective versus memory-leaking axes
 
@@ -99,7 +99,7 @@ Default size-matched cutoffs admitted 73% of reactive clones versus 31% of teste
 
 In Eberhardt HPV⁺ HNSCC [15] and Pulliam MCC TIL biopsies [16], clone size outperformed `TumorReactive` (0.74 vs. 0.47 and 0.73 vs. 0.58). This inversion reflects assay design rather than an absence of transcriptional signal in oncovirus-specific T cells.
 
-Eberhardt FACS-sorted exclusively PD-1⁺ CD8⁺ TILs before sequencing, stripping out the PD-1⁻ bystander tail and compressing exhaustion variance on both sides of the contrast. Unlabeled TIL backgrounds also harbor other tumor-reactive clones targeting unmeasured viral or somatic epitopes. Pulliam’s paired peripheral blood cohort [16] proves this directly. When the exact same MCPyV-specific clones are contrasted against defined CMV/EBV/Flu blood controls, transcriptional panels jump to 0.79–0.87 AUROC (`MANAscore` 0.87, `NeoTCR4` 0.86, `TRTpred` 0.82, `NeoTCR_PBL` [33] 0.82, `TumorReactive` 0.79) and beat clone size (0.72). Replacing those viral controls with unlabeled expanded blood clones drops `NeoTCR_PBL` from 0.82 to 0.62, while single-gene `CXCL13` sits at chance (0.50).
+Eberhardt FACS-sorted exclusively PD-1⁺ CD8⁺ TILs before sequencing, stripping out the PD-1⁻ bystander tail and leaving high baseline exhaustion across the unlabeled comparator pool (background mean log(1+CP10K): `CXCL13` 1.70, `PDCD1` 0.58, `LAG3` 0.72, `ITGAE` 0.94). Moreover, the positive set labels only two HLA-A\*01:01 HPV16 E2 epitopes, while the 710 unlabeled PD-1⁺ comparators include unmeasured HPV E6/E7, non-A\*01:01 HPV, and neoantigen-reactive TILs with slightly higher terminal-exhaustion expression (`LAG3`, `HAVCR2`, `TOX`, `TNFRSF9` single-gene AUROC 0.41–0.50); meanwhile, consistent with Eberhardt’s main finding, HPV E2-tetramer⁺ clones retain a prominent `IL7R`⁺ progenitor subset in tumor (single-gene `IL7R` AUROC 0.66) alongside stronger clonal expansion (mean 21.3 vs. 11.1 cells, clone-size AUROC 0.74). Pulliam’s paired peripheral blood cohort [16] proves the comparator-pool effect directly. When the exact same MCPyV-specific clones are contrasted against defined CMV/EBV/Flu blood controls, transcriptional panels jump to 0.79–0.87 AUROC (`MANAscore` 0.87, `NeoTCR4` 0.86, `TRTpred` 0.82, `NeoTCR_PBL` [33] 0.82, `TumorReactive` 0.79) and beat clone size (0.72). Replacing those viral controls with unlabeled expanded blood clones drops `NeoTCR_PBL` from 0.82 to 0.62, while single-gene `CXCL13` sits at chance (0.50).
 
 ### Post-ACT inflammation narrows bystander separation over time
 
@@ -474,7 +474,7 @@ To prevent circular self-retrieval during VDJdb benchmarking, all records linked
 | `NeoTCR_PBL` | `geneset_enrichment` | 151 / 0 | Control-subtracted circulating neoantigen CD8⁺ module (`PASK`, `S100A4`, `LIME1`, …) [33] |
 | `MANAscore` | `weighted_z` | 2 / 1 | `(z(CXCL13) + z(ENTPD1) − z(IL7R)) / √3` [28] |
 | `Duhen_CD39_CD103` | `zscore` | 2 / 0 | `ENTPD1`, `ITGAE` [29] |
-| `VanDerLeun_TRT` | `zscore` | 9 / 0 | `CXCL13`, `TNFRSF9`, `LAG3`, `PDCD1`, `HAVCR2`, `ITGAE`, `ENTPD1`, `TNFRSF4`, `TIGIT` [30] |
+| `VanDerLeun_TRT` | `zscore` | 9 / 0 | `CXCL13`, `TNFRSF9`, `LAG3`, `PDCD1`, `HAVCR2`, `ITGAE`, `ENTPD1`, `TNFRSF4`, `MKI67` [30] |
 | `Oliveira_TumorSpecific` | `zscore` | 72 / 26 | Up incl. `KRT86`, `RDH10`, `CXCL13`, `ACP5`; Down incl. `RARA`, `AOAH`, `SATB1` [31] |
 | `Hanada_CD8` | `zscore` | 27 / 5 | Up incl. `CXCL13`, `ENTPD1`, `BATF`, `PHLDA1`; Down: `IL7R`, `TPT1`, `RPS12/16`, `S100A10` [32] |
 | `Meng_TR30` | `geneset_enrichment` | 30 / 0 | Control-subtracted 30-gene PDAC TIL module (`TNFRSF9`, `VCAM1`, `TIGIT`, `HAVCR2`, …) [11] |
@@ -528,6 +528,14 @@ To prevent circular self-retrieval during VDJdb benchmarking, all records linked
 ![Synthesis hazard clearance and native donor codon retention comparing TCRsift focal codon optimization against DNAChisel.](assets/figures/h2h_codon_opt_dnachisel.svg)
 
 *Figure S8.  DNA synthesis-hazard clearance (restriction sites, homopolymers, repeats, GC bounds) and native donor codon retention (97.8% vs. 46.2%) comparing TCRsift focal optimization against `DNAChisel`.*
+
+![Gene counts (+/−) and exact marker composition across all 18 transcriptional panels.](assets/figures/signature_gene_counts.svg)
+
+*Figure S9.  Up-regulated (+) and down-regulated (−) gene counts (signed square-root scale) and marker composition across all 18 transcriptional scoring panels evaluated in Figure 2, ordered by functional axis. Panels with ≤12 genes display their complete marker lists; larger published panels show their scoring method and representative markers.*
+
+![Pairwise gene overlap matrix across all 18 transcriptional panels.](assets/figures/signature_gene_overlap.svg)
+
+*Figure S10.  Pairwise gene overlap across the 18 transcriptional panels ordered by Figure 2’s four functional axes. Cells are shaded by Szymkiewicz–Simpson overlap coefficient (`|A ∩ B| / min(|A|, |B|)`) and annotated with exact shared gene counts; shaded diagonal cells give each panel’s total gene count.*
 
 <!-- PART: APPENDICES -->
 

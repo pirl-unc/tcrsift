@@ -116,7 +116,7 @@
 \noindent\textit{\fontsize{10.6}{14}\selectfont\color{muted}Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts}\par\vspace{7pt}
 \noindent\textsf{\textbf{\fontsize{9.6}{13}\selectfont\color{ink}Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent}}\par\vspace{2pt}
 \noindent\textit{\fontsize{8.6}{11.8}\selectfont\color{muted}Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA $\cdot$ *Correspondence: alex.rubinsteyn@unc.edu}\par\vspace{5pt}
-\noindent\textsf{\fontsize{8.0}{10.5}\selectfont\color{muted}WIP Draft $\cdot$ Supplementary Methods, Tables S1--S4, and Figures S1--S14 $\cdot$ TCRsift v3.46.2 $\cdot$ \href{https://github.com/pirl-unc/tcrsift}{github.com/pirl-unc/tcrsift}}\par\vspace{6pt}
+\noindent\textsf{\fontsize{8.0}{10.5}\selectfont\color{muted}WIP Draft $\cdot$ Supplementary Methods, Tables S1--S4, and Figures S1--S14 $\cdot$ TCRsift v3.46.5 $\cdot$ \href{https://github.com/pirl-unc/tcrsift}{github.com/pirl-unc/tcrsift}}\par\vspace{6pt}
 }
 \begin{tcolorbox}[
   colback=wipbg,
@@ -239,7 +239,7 @@ Oh Bladder [\hyperlink{ref-17}{17}] & \code{GSE149652} / 32497499 & Human sorted
 Boland Colon [\hyperlink{ref-18}{18}] & \code{GSE125527} / 32948673 & Human CD8$^+$ TRM \& PBMC & Non-tumor TRM \& UC (State / tissue) & Colon TRM vs. matched blood; UC vs. healthy TRM \\
 10x Healthy Blood [\hyperlink{ref-19}{19}] & \code{10x-Donors-1-2} & Human resting CD8$^+$ PBMC & Resting blood (pMHC multimer; VDJdb holdout) & Flu/EBV/CMV memory vs. naive MART-1 dextramer$^+$ \\
 Minervina COVID [\hyperlink{ref-20}{20}] & \code{Zenodo:6232103} / 35383307 & Human CD8$^+$ PBMC & Acute vaccine recall (pMHC multimer; VDJdb holdout) & Post-dose-2 Day-7 vs. convalescent dextramer$^+$ \\
-Fischer COVID [\hyperlink{ref-21}{21}] & \code{GSE171037} / 34301934 & Human CD8$^+$/CD4$^+$ PBMC & 16 h paired restimulation (Ex vivo restim.) & 16 h Spike-stimulated vs. paired unstimulated well \\
+Fischer COVID [\hyperlink{ref-21}{21}] & \code{GSE171037} / 34301934 & Human CD4$^+$/CD8$^+$ PBMC & 16 h paired restimulation (Ex vivo restim.) & 16 h Spike-stimulated vs. paired unstimulated well \\
 Ramaswamy MIS-C [\hyperlink{ref-22}{22}] & \code{GSE166489} / 33891889 & Human pediatric PBMC & Acute systemic blood (State / tissue) & Expanded TRBV11-2$^+$ MIS-C vs. non-TRBV11-2$^+$ clones \\
 Bhatt MC38 [\hyperlink{ref-23}{23}] & \code{GSE168944} / 34037681 & Mouse CD8$^+$ multi-organ & Murine solid TIL (State / tissue) & Tumor-exclusive ($\ge 5$ cells) vs. lymphoid-shared \\
 Kasmani NOD [\hyperlink{ref-24}{24}] & \code{GSE200608} / 35667687 & Mouse CD8$^+$ islet/spleen & Autoimmune non-tumor (pMHC multimer; VDJdb holdout) & Islet IGRP Tet$^+$ vs. spleen IGRP Tet$^+$ \& islet Tet$^-$ \\
@@ -275,7 +275,7 @@ Khatun LCMV [\hyperlink{ref-25}{25}] & \code{GSE158896} / 33201171 & Mouse CD4$^
 \code{NeoTCR\_\allowbreak{}PBL} & \code{geneset\_\allowbreak{}enrichment} & 151 / 0 & Control-subtracted circulating neoantigen CD8$^+$ module (\code{PASK}, \code{S100A4}, \code{LIME1}, ...) [\hyperlink{ref-33}{33}] \\
 \code{MANAscore} & \code{weighted\_\allowbreak{}z} & 2 / 1 & $(z_{\text{CXCL13}} + z_{\text{ENTPD1}} - z_{\text{IL7R}})/\sqrt{3}$ [\hyperlink{ref-28}{28}] \\
 \code{Duhen\_\allowbreak{}CD39\_\allowbreak{}CD103} & \code{zscore} & 2 / 0 & \code{ENTPD1}, \code{ITGAE} [\hyperlink{ref-29}{29}] \\
-\code{VanDerLeun\_\allowbreak{}TRT} & \code{zscore} & 9 / 0 & \code{CXCL13}, \code{TNFRSF9}, \code{LAG3}, \code{PDCD1}, \code{HAVCR2}, \code{ITGAE}, \code{ENTPD1}, \code{TNFRSF4}, \code{TIGIT} [\hyperlink{ref-30}{30}] \\
+\code{VanDerLeun\_\allowbreak{}TRT} & \code{zscore} & 9 / 0 & \code{CXCL13}, \code{TNFRSF9}, \code{LAG3}, \code{PDCD1}, \code{HAVCR2}, \code{ITGAE}, \code{ENTPD1}, \code{TNFRSF4}, \code{MKI67} [\hyperlink{ref-30}{30}] \\
 \code{Oliveira\_\allowbreak{}TumorSpecific} & \code{zscore} & 72 / 26 & Up incl. \code{KRT86}, \code{RDH10}, \code{CXCL13}, \code{ACP5}; Down incl. \code{RARA}, \code{AOAH}, \code{SATB1} [\hyperlink{ref-31}{31}] \\
 \code{Hanada\_\allowbreak{}CD8} & \code{zscore} & 27 / 5 & Up incl. \code{CXCL13}, \code{ENTPD1}, \code{BATF}, \code{PHLDA1}; Down: \code{IL7R}, \code{TPT1}, \code{RPS12/\allowbreak{}16}, \code{S100A10} [\hyperlink{ref-32}{32}] \\
 \code{Meng\_\allowbreak{}TR30} & \code{geneset\_\allowbreak{}enrichment} & 30 / 0 & Control-subtracted 30-gene PDAC TIL module (\code{TNFRSF9}, \code{VCAM1}, \code{TIGIT}, \code{HAVCR2}, ...) [\hyperlink{ref-11}{11}] \\
@@ -433,6 +433,20 @@ Single Tier-1 signature (\code{TumorReactive} only) & 44 / 2 (95.7\%, $K=83$) & 
 \includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/benchmark_selection_nonreactive.pdf}
 \caption{Tested non-reactive (NTR) clones admitted across the same Meng PDAC synthesis budgets [11], illustrating why priority-tiered scheduling avoids the bystander burden of clone-size ranking while preserving low false-positive rates across budgets.}
 \label{fig:S14}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/signature_gene_counts.pdf}
+\caption{Up-regulated ($+$) and down-regulated ($-$) gene counts (signed square-root scale) and marker composition across all 18 transcriptional scoring panels evaluated in Figure 3, ordered by functional axis. Panels with $\le 12$ genes display their complete marker lists; larger published panels show their scoring method and representative markers (full definitions in Supplementary Table S2).}
+\label{fig:S15}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/signature_gene_overlap.pdf}
+\caption{Pairwise gene overlap across the 18 transcriptional panels ordered by Figure 3’s four functional axes. Cells are shaded by Szymkiewicz–Simpson overlap coefficient ($|A \cap B| / \min(|A|, |B|)$) to expose nested short-versus-long modules and annotated with exact shared gene counts; shaded diagonal cells give each panel’s total gene count.}
+\label{fig:S16}
 \end{figure}
 
 \end{document}
