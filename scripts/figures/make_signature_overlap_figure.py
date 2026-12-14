@@ -125,7 +125,7 @@ def make_gene_counts_figure(out_svg: Path = OUT_COUNTS) -> None:
         }
     )
 
-    fig, ax = plt.subplots(figsize=(11.4, 7.1))
+    fig, ax = plt.subplots(figsize=(11.6, 7.2))
     fig.subplots_adjust(left=0.20, right=0.985, top=0.86, bottom=0.12)
 
     up_vals = np.array([_signed_sqrt(len(s[4])) for s in sigs])
@@ -141,7 +141,7 @@ def make_gene_counts_figure(out_svg: Path = OUT_COUNTS) -> None:
         ax.axhline(split_y, color="#9aa4ae", lw=0.85, ls=ls, alpha=0.65, zorder=1)
 
     # Count labels on the bars + clean gene lists aligned well to the right of +243
-    callout_x = _signed_sqrt(250) + 3.8
+    callout_x = _signed_sqrt(250) + 4.0
     for i, (_, label, source, method, up, down) in enumerate(sigs):
         n_up, n_dn = len(up), len(down)
         if n_up > 0:
@@ -151,7 +151,7 @@ def make_gene_counts_figure(out_svg: Path = OUT_COUNTS) -> None:
                 f"+{n_up}",
                 ha="left",
                 va="center",
-                fontsize=7.3,
+                fontsize=8.0,
                 fontweight="bold",
                 color=UP_COL,
             )
@@ -162,7 +162,7 @@ def make_gene_counts_figure(out_svg: Path = OUT_COUNTS) -> None:
                 f"−{n_dn}",
                 ha="right",
                 va="center",
-                fontsize=7.3,
+                fontsize=8.0,
                 fontweight="bold",
                 color=DOWN_COL,
             )
@@ -172,7 +172,7 @@ def make_gene_counts_figure(out_svg: Path = OUT_COUNTS) -> None:
             _format_gene_callout(up, down, method),
             ha="left",
             va="center",
-            fontsize=7.15,
+            fontsize=8.0,
             color=INK2,
         )
 
@@ -183,22 +183,22 @@ def make_gene_counts_figure(out_svg: Path = OUT_COUNTS) -> None:
     for i, (_, label, source, _, _, _) in enumerate(sigs):
         ax.text(
             x_left_lim - 0.6,
-            i - 0.13,
+            i - 0.14,
             label,
             ha="right",
             va="center",
-            fontsize=8.2,
+            fontsize=8.8,
             fontweight="bold",
             color=INK,
             clip_on=False,
         )
         ax.text(
             x_left_lim - 0.6,
-            i + 0.21,
+            i + 0.22,
             source,
             ha="right",
             va="center",
-            fontsize=6.7,
+            fontsize=7.3,
             color="#5A646E",
             clip_on=False,
         )
@@ -208,7 +208,7 @@ def make_gene_counts_figure(out_svg: Path = OUT_COUNTS) -> None:
     tick_lbl = [f"−{abs(v)}" if v < 0 else (f"+{v}" if v > 0 else "0") for v in tick_raw]
     ax.set_xticks(tick_pos)
     ax.set_xticklabels(tick_lbl, fontsize=7.8, color=INK2)
-    ax.set_xlim(x_left_lim, callout_x + 29.0)
+    ax.set_xlim(x_left_lim, callout_x + 33.0)
     ax.set_ylim(n - 0.45, -0.65)
     ax.spines["bottom"].set_bounds(tick_pos[0], tick_pos[-1])
     ax.spines["top"].set_visible(False)
@@ -325,7 +325,7 @@ def make_gene_overlap_figure(out_svg: Path = OUT_OVERLAP) -> None:
             str(sizes[i]),
             ha="center",
             va="center",
-            fontsize=7.3,
+            fontsize=7.9,
             fontweight="bold",
             color="#3B4856",
             zorder=3,
@@ -337,11 +337,11 @@ def make_gene_overlap_figure(out_svg: Path = OUT_OVERLAP) -> None:
             cnt = shared_cnt[i, j]
             val = overlap_coef[i, j]
             if cnt == 0:
-                ax.text(j, i, "·", ha="center", va="center", fontsize=8.0, color="#C5CDD4", zorder=3)
+                ax.text(j, i, "·", ha="center", va="center", fontsize=8.4, color="#C5CDD4", zorder=3)
             else:
                 txt_col = "white" if val >= 0.58 else INK
                 wt = "bold" if val >= 0.50 else "normal"
-                ax.text(j, i, str(cnt), ha="center", va="center", fontsize=7.6, fontweight=wt, color=txt_col, zorder=3)
+                ax.text(j, i, str(cnt), ha="center", va="center", fontsize=8.1, fontweight=wt, color=txt_col, zorder=3)
 
     # Grid lines inside lower triangle only
     for k in range(n + 1):
@@ -355,9 +355,9 @@ def make_gene_overlap_figure(out_svg: Path = OUT_OVERLAP) -> None:
         ax.plot([split, split], [split, n - 0.5], color=INK, lw=1.0, ls=ls, alpha=0.55, zorder=5)
 
     ax.set_xticks(range(n))
-    ax.set_xticklabels(labels, rotation=42, ha="right", fontsize=8.0, color=INK)
+    ax.set_xticklabels(labels, rotation=42, ha="right", fontsize=8.4, color=INK)
     ax.set_yticks(range(n))
-    ax.set_yticklabels(labels, fontsize=8.2, fontweight="bold", color=INK)
+    ax.set_yticklabels(labels, fontsize=8.6, fontweight="bold", color=INK)
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)

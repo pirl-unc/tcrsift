@@ -284,6 +284,10 @@ def render_single_figure_tex(
         dims = r"width=0.99\textwidth,height=0.44\textheight,keepaspectratio"
     elif "public_datasets_ground_truth" in pdf_rel:
         dims = r"width=0.99\textwidth,height=0.58\textheight,keepaspectratio"
+    elif "signature_gene_counts" in pdf_rel:
+        dims = r"width=1.00\textwidth,height=0.50\textheight,keepaspectratio"
+    elif "signature_gene_overlap" in pdf_rel:
+        dims = r"width=0.96\textwidth,height=0.60\textheight,keepaspectratio"
     elif fig_id.startswith("S"):
         dims = r"width=0.88\textwidth,height=0.34\textheight,keepaspectratio"
     else:
@@ -369,8 +373,8 @@ def md_body_to_tex(
             out.append(r"\Needspace{10\baselineskip}")
             out.append(rf"\section*{{{md_inline_to_tex(heading_text, link_refs=False)}}}")
             if heading_text == "References":
-                out.append(r"\begingroup\footnotesize\setlength{\parskip}{1.2pt}")
-                out.append(r"\begin{enumerate}[leftmargin=2.1em, itemsep=1.6pt, topsep=2.5pt, parsep=0pt]")
+                out.append(r"\begingroup\footnotesize\setlength{\parskip}{1.0pt}")
+                out.append(r"\begin{enumerate}[leftmargin=2.1em, itemsep=1.0pt, topsep=2pt, parsep=0pt]")
                 in_references = True
             continue
 

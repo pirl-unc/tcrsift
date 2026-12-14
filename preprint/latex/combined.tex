@@ -292,7 +292,7 @@ In Chiffelle melanoma [\hyperlink{ref-12}{12}], pooled \code{TumorReactive} scor
 In Eberhardt HPV$^+$ HNSCC [\hyperlink{ref-15}{15}] and Pulliam MCC TIL biopsies [\hyperlink{ref-16}{16}], clone size outperformed \code{TumorReactive} (0.74 vs. 0.47 and 0.73 vs. 0.58). This inversion reflects assay design rather than an absence of transcriptional signal in oncovirus-specific T cells.
 
 
-Eberhardt FACS-sorted exclusively PD-1$^+$ CD8$^+$ TILs before sequencing, stripping out the PD-1$^-$ bystander tail and leaving high baseline exhaustion across the unlabeled comparator pool (background mean $\log(1+\text{CP10K})$: \code{CXCL13} 1.70, \code{PDCD1} 0.58, \code{LAG3} 0.72, \code{ITGAE} 0.94). Moreover, the positive set labels only two HLA-A\textit{01:01 HPV16 E2 epitopes, while the 710 unlabeled PD-1$^+$ comparators include unmeasured HPV E6/E7, non-A}01:01 HPV, and neoantigen-reactive TILs with slightly higher terminal-exhaustion expression (\code{LAG3}, \code{HAVCR2}, \code{TOX}, \code{TNFRSF9} single-gene AUROC 0.41–0.50); meanwhile, consistent with Eberhardt’s main finding, HPV E2-tetramer$^+$ clones retain a prominent \code{IL7R}$^+$ progenitor subset in tumor (single-gene \code{IL7R} AUROC 0.66) alongside stronger clonal expansion (mean 21.3 vs. 11.1 cells, clone-size AUROC 0.74). Pulliam’s paired peripheral blood cohort [\hyperlink{ref-16}{16}] demonstrates the comparator-pool effect directly: when the same MCPyV-specific clones are contrasted against defined CMV/EBV/Flu blood controls, transcriptional panels jump to 0.79–0.87 AUROC (\code{MANAscore} 0.87, \code{NeoTCR4} 0.86, \code{TRTpred} 0.82, \code{NeoTCR\_\allowbreak{}PBL} [\hyperlink{ref-33}{33}] 0.82, \code{TumorReactive} 0.79) and beat clone size (0.72). Replacing those viral controls with unlabeled expanded blood clones drops \code{NeoTCR\_\allowbreak{}PBL} from 0.82 to 0.62, while single-gene \code{CXCL13} sits at chance (0.50).
+Eberhardt FACS-sorted exclusively PD-1$^+$ CD8$^+$ TILs before sequencing, stripping out the PD-1$^-$ bystander tail and leaving high baseline exhaustion across the unlabeled comparator pool (background mean $\log(1+\text{CP10K})$: \code{CXCL13} 1.70, \code{PDCD1} 0.58, \code{LAG3} 0.72, \code{ITGAE} 0.94). Moreover, the positive set labels only two \code{HLA-A*01:01} HPV16 E2 epitopes, while the 710 unlabeled PD-1$^+$ comparators include unmeasured HPV E6/E7, non-\code{A*01:01} HPV, and neoantigen-reactive TILs with slightly higher terminal-exhaustion expression (\code{LAG3}, \code{HAVCR2}, \code{TOX}, \code{TNFRSF9} single-gene AUROC 0.41–0.50); meanwhile, consistent with Eberhardt’s main finding, HPV E2-tetramer$^+$ clones retain a prominent \code{IL7R}$^+$ progenitor subset in tumor (single-gene \code{IL7R} AUROC 0.66) alongside stronger clonal expansion (mean 21.3 vs. 11.1 cells, clone-size AUROC 0.74). Pulliam’s paired peripheral blood cohort [\hyperlink{ref-16}{16}] demonstrates the comparator-pool effect directly: when the same MCPyV-specific clones are contrasted against defined CMV/EBV/Flu blood controls, transcriptional panels jump to 0.79–0.87 AUROC (\code{MANAscore} 0.87, \code{NeoTCR4} 0.86, \code{TRTpred} 0.82, \code{NeoTCR\_\allowbreak{}PBL} [\hyperlink{ref-33}{33}] 0.82, \code{TumorReactive} 0.79) and beat clone size (0.72). Replacing those viral controls with unlabeled expanded blood clones drops \code{NeoTCR\_\allowbreak{}PBL} from 0.82 to 0.62, while single-gene \code{CXCL13} sits at chance (0.50).
 
 
 \Needspace{4\baselineskip}
@@ -641,9 +641,9 @@ A.R. and B.G.V. are co-founders and equity holders in Pathfinder Oncology and Ex
 
 \section*{References}
 
-\begingroup\footnotesize\setlength{\parskip}{1.2pt}
+\begingroup\footnotesize\setlength{\parskip}{1.0pt}
 
-\begin{enumerate}[leftmargin=2.1em, itemsep=1.6pt, topsep=2.5pt, parsep=0pt]
+\begin{enumerate}[leftmargin=2.1em, itemsep=1.0pt, topsep=2pt, parsep=0pt]
 
 \item \hypertarget{ref-1}{}Wolf, F. A., Angerer, P. \& Theis, F. J. SCANPY: large-scale single-cell gene expression data analysis. \textit{Genome Biol.} 19, 15 (2018). \href{https://doi.org/10.1186/s13059-017-1382-0}{10.1186/s13059-017-1382-0}
 
@@ -1040,14 +1040,14 @@ Single Tier-1 signature (\code{TumorReactive} only) & 44 / 2 (95.7\%, $K=83$) & 
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/signature_gene_counts.pdf}
+\includegraphics[width=1.00\textwidth,height=0.50\textheight,keepaspectratio]{../figures/signature_gene_counts.pdf}
 \caption{Up-regulated ($+$) and down-regulated ($-$) gene counts (signed square-root scale) and marker composition across all 18 transcriptional scoring panels evaluated in Figure 3, ordered by functional axis. Panels with $\le 12$ genes display their complete marker lists; larger published panels show their scoring method and representative markers (full definitions in Supplementary Table S2).}
 \label{fig:S15}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.88\textwidth,height=0.34\textheight,keepaspectratio]{../figures/signature_gene_overlap.pdf}
+\includegraphics[width=0.96\textwidth,height=0.60\textheight,keepaspectratio]{../figures/signature_gene_overlap.pdf}
 \caption{Pairwise gene overlap across the 18 transcriptional panels ordered by Figure 3’s four functional axes. Cells are shaded by Szymkiewicz–Simpson overlap coefficient ($|A \cap B| / \min(|A|, |B|)$) to expose nested short-versus-long modules and annotated with exact shared gene counts; shaded diagonal cells give each panel’s total gene count.}
 \label{fig:S16}
 \end{figure}
