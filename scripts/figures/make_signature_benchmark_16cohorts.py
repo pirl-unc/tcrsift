@@ -66,46 +66,35 @@ COHORT_SPECS: list[tuple[str, str, str, str]] = [
     ("Oh CD4 vs Treg",           "Oh Bladder\nCD4 TIL\nTreg vs. Eff.",   "state",    "Treg"),
 ]
 
-# Rows grouped by empirical functional axis: (csv_key, bold_name, compact muted_detail_below)
+# Rows grouped by empirical functional axis: (csv_key, bold_name, compact_single_line_source_and_size)
+# Full gene lists and pairwise overlap appear in Supplementary Figures S1–S2 and Table S2.
 SIG_SPECS: list[tuple[str, str, str]] = [
     # Family 1 (0..5): Pure exhaustion / TRM-selective TIL panels (low leak in resting blood)
-    ("TRTpred", "TRTpred", "90+/89− · Pétremand '25"),
-    ("NeoTCR4", "NeoTCR4", "40+ · Lowery '22"),
-    ("MANAscore", "MANAscore", "2+/1− · Zeng '25\n+CXCL13, ENTPD1 / −IL7R"),
-    ("Oliveira_TumorSpecific", "Oliveira", "72+/26− · Nature '21"),
-    (
-        "VanDerLeun_TRT",
-        "VanDerLeun_TRT",
-        "9+ · CXCL13, TNFRSF9, LAG3,\nPDCD1, HAVCR2, ITGAE, …",
-    ),
-    ("Duhen_CD39_CD103", "Duhen", "2+: ENTPD1, ITGAE\nNat Commun '18"),
+    ("TRTpred", "TRTpred", "Pétremand '25 (90+/89−)"),
+    ("NeoTCR4", "NeoTCR4", "Lowery '22 (40+)"),
+    ("MANAscore", "MANAscore", "Zeng '25 (2+/1−)"),
+    ("Oliveira_TumorSpecific", "Oliveira", "Oliveira '21 (72+/26−)"),
+    ("VanDerLeun_TRT", "VanDerLeun_TRT", "van der Leun '20 (9+)"),
+    ("Duhen_CD39_CD103", "Duhen", "Duhen '18 (2+)"),
     # Family 2 (6..9): Mixed exhaustion + effector-memory TIL panels (also fire on resting viral blood)
-    (
-        "TumorReactive",
-        "TumorReactive",
-        "9+ · CXCL13, ENTPD1, PDCD1,\nLAG3, HAVCR2, TIGIT, TOX, …",
-    ),
-    ("Hanada_CD8", "Hanada_CD8", "27+/5− · Cancer Cell '22"),
-    ("Meng_TR30", "Meng_TR30", "30+ · Sci Transl Med '23"),
-    ("NeoTCR8", "NeoTCR8", "243+ · Lowery '22"),
+    ("TumorReactive", "TumorReactive", "TCRsift core (9+)"),
+    ("Hanada_CD8", "Hanada_CD8", "Hanada '22 (27+/5−)"),
+    ("Meng_TR30", "Meng_TR30", "Meng '23 (30+)"),
+    ("NeoTCR8", "NeoTCR8", "Lowery '22 (243+)"),
     # Family 3 (10..12): TCR-activation / 4-1BB–OX40 panels (strong Treg signal; survive PD-1+ sort)
-    ("AIM", "AIM", "2+: TNFRSF9, TNFRSF4"),
-    ("AIMBroad", "AIMBroad", "5+: TNFRSF9, TNFRSF4,\nCD69, IL2RA, CD40LG"),
-    ("AcuteActivation", "AcuteActivation", "2+: TNFRSF9, MKI67"),
+    ("AIM", "AIM", "TCRsift core (2+)"),
+    ("AIMBroad", "AIMBroad", "TCRsift core (5+)"),
+    ("AcuteActivation", "AcuteActivation", "TCRsift core (2+)"),
     # Family 4 (13..17): Circulating effector / cytolytic / blood panels (avoid Tregs; lead in blood)
-    ("NeoTCR_PBL", "NeoTCR_PBL", "151+ blood · Yossef '23"),
-    ("Cytolytic", "Cytolytic", "2+: PRF1, GZMB"),
-    (
-        "Differentiated",
-        "Differentiated",
-        "5+/4−: +IFNG, GZMB, PRF1,\nGNLY, NKG7 / −TCF7, LEF1, …",
-    ),
-    ("AntigenExperienced", "AntigenExperienced", "5+: IFNG, GZMB, PRF1,\nGNLY, NKG7"),
-    ("CirculatingMemory", "CirculatingMemory", "2+/1−: +GZMK, IL7R / −CCR7"),
+    ("NeoTCR_PBL", "NeoTCR_PBL", "Yossef '23 (151+)"),
+    ("Cytolytic", "Cytolytic", "TCRsift core (2+)"),
+    ("Differentiated", "Differentiated", "TCRsift core (5+/4−)"),
+    ("AntigenExperienced", "AntigenExperienced", "TCRsift core (5+)"),
+    ("CirculatingMemory", "CirculatingMemory", "TCRsift core (2+/1−)"),
     # Family 5 (18..20): Sequence publicness & clonal expansion baselines
-    ("PRISM_legacy_4term", "Legacy PRISM", "4-term: −Ppost α/β, +Acute, +Diff."),
-    ("PRISM_ppost_only", "Sequence rarity", "−Ppost (α & β chains only)"),
-    ("clone_size", "Clone size", "cell count baseline"),
+    ("PRISM_legacy_4term", "Legacy PRISM", "4-term composite"),
+    ("PRISM_ppost_only", "Sequence rarity", "−Ppost (α & β)"),
+    ("clone_size", "Clone size", "cell count"),
 ]
 
 
@@ -163,20 +152,17 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
     for sp in ax.spines.values():
         sp.set_visible(False)
 
-    # Custom two-tier left row labels: bold signature name on top, compact wrapped details below
+    # Clean two-line left row labels: bold signature name + legible single-line citation/size
     for i, (r_name, r_det) in enumerate(zip(row_names, row_details)):
-        is_multiline_det = "\n" in r_det
-        y_name = i - (0.21 if is_multiline_det else 0.13)
-        y_det = i + (0.14 if is_multiline_det else 0.17)
         ax.text(
-            -0.60, y_name, r_name,
-            ha="right", va="center", fontsize=8.3, fontweight="bold",
+            -0.62, i - 0.14, r_name,
+            ha="right", va="center", fontsize=8.5, fontweight="bold",
             color=MPL_NAVY, clip_on=False,
         )
         ax.text(
-            -0.60, y_det, r_det,
-            ha="right", va="center", fontsize=5.75 if is_multiline_det else 6.3,
-            color="#5A646E", clip_on=False, linespacing=1.04,
+            -0.62, i + 0.19, r_det,
+            ha="right", va="center", fontsize=6.9,
+            color="#5A646E", clip_on=False,
         )
 
     # Fine cell grid

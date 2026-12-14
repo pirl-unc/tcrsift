@@ -8,6 +8,18 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.46.5
+
+Preprint and Technical Report figure redesign, signature composition/overlap companion figures, and Eberhardt 2021 mechanistic breakdown:
+
+- **Figure 2 cohort overview redesign (`scripts/technical_report/make_datasets_overview_figure.py`)**:
+  - Replaced filled/open species circles with self-labeling `Human` / `Mouse` pills, fixed `CD8/4` → `CD4/8`, replaced uniform colored antigen squares with rounded semantic antigen pills matching Figure 3's ribbon (`Tumor`, `Oncovirus`, `Self / Auto`, `Pathogen`, `State / Treg`), removed the cryptic `Control` diamond column in favor of solid gray (known/tested negatives) vs. hatched coral (untested TIL background) comparator bars, and standardized bar count labels to uniform numeric `pos / neg` format.
+- **Figure 3 label cleanup & new signature composition/overlap figures (`scripts/figures/make_signature_benchmark_16cohorts.py`, `scripts/figures/make_signature_overlap_figure.py`)**:
+  - Replaced cramped multiline gene lists in Figure 3 with clean single-line citation + gene-count subtitles.
+  - Added two standalone companion figures generated directly from `tcrsift.signature_methods`: `signature_gene_counts.svg` (diverging `+`/`−` gene counts on a signed square-root scale with full gene lists for compact panels $\le 12$ genes) and `signature_gene_overlap.svg` (18×18 lower-triangular overlap-coefficient matrix annotated with exact shared gene counts).
+- **Manuscript & Technical Report updates (`preprint/`, `docs/technical-report.md`)**:
+  - Expanded the Eberhardt 2021 (`GSE180268`) discussion with per-gene evidence showing why `TumorReactive` inverts on `PD-1+`-sorted HPV+ HNSCC TILs (high background `CXCL13`/`PDCD1`/`LAG3`/`ITGAE`, unlabeled E6/E7/neoantigen comparators, and `IL7R+` progenitor retention among HPV E2 tetramer+ clones), synced `VanDerLeun_TRT` in Table S2 (`MKI67`), and recompiled all preprint and Technical Report PDFs/DOCX.
+
 ## 3.46.4
 
 Medium-severity correctness fixes, dead-code & config cleanup, and sidecar/doc polish:
