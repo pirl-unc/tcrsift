@@ -8,6 +8,16 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.46.6
+
+Figure 2–3 visual simplification and palette harmonization:
+
+- **Figure 2 cohort overview (`scripts/technical_report/make_datasets_overview_figure.py`)**:
+  - Harmonized both negative comparator styles into a cohesive cool slate-gray palette (solid slate gray for `Negative controls` vs. hatched pale slate gray for `Other clones`), removing the red clash with `Tumor` pills.
+  - Simplified headers and labels: dropped redundant `(log scale)` (`Evaluated clonotypes`), shortened headers (`Species`, `Lineage`, `Antigen`) and assay brackets (`Functional TCR`, `Multimer`, `Restim`, `Tissue`), and replaced slash-paired labels with plain single phrases (`Autoimmune`, `Tissue state`, `Positive clones`, `Negative controls`, `Other clones`).
+- **Figure 3 & companion Figures S15–S16 (`scripts/figures/make_signature_benchmark_16cohorts.py`, `scripts/figures/make_signature_overlap_figure.py`)**:
+  - Synced clean single-phrase antigen legend (`Tumor`, `Oncovirus`, `Autoimmune`, `Pathogen`, `Tissue state`), regime headers (`Chronic non-tumor tissue`, `PD-1+ & other TILs`), and family brackets (`Exhaustion selective`, `TCR activation (Treg-prone)`, `Circulating effector`), and rebuilt all preprint and Technical Report PDFs/DOCX.
+
 ## 3.46.5
 
 Preprint and Technical Report figure redesign, signature composition/overlap companion figures, and Eberhardt 2021 mechanistic breakdown:

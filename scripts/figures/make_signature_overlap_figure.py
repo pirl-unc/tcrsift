@@ -68,10 +68,10 @@ PANEL_SPECS: list[tuple[str, str, str]] = [
 ]
 
 FAMILY_BRACKETS = [
-    (0, 5, "Exhaustion / TRM\nselective"),
+    (0, 5, "Exhaustion\nselective"),
     (6, 9, "Exhaustion +\nmemory"),
-    (10, 12, "TCR activation\n(AIM / Treg)"),
-    (13, 17, "Circulating\neffector / blood"),
+    (10, 12, "TCR activation\n(Treg-prone)"),
+    (13, 17, "Circulating\neffector"),
 ]
 
 FAMILY_SPLITS = (5.5, 9.5, 12.5)
@@ -241,7 +241,7 @@ def make_gene_counts_figure(out_svg: Path = OUT_COUNTS) -> None:
         color=INK,
     )
     ax.set_title(
-        "Gene counts (+/−) and marker composition of all 18 transcriptional panels",
+        "Gene counts and marker composition across all 18 transcriptional panels",
         fontsize=10.6,
         fontweight="bold",
         color=INK,

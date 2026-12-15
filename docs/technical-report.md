@@ -43,7 +43,7 @@ To test what single-cell TCR scoring rules actually measure across tissues, anti
 
 ![Overview of the 15 harmonized public human and mouse single-cell validation cohorts grouped by experimental labeling assay.](assets/technical-report/figures/public_datasets_ground_truth.svg)
 
-*Figure 1.  Overview of the 15 harmonized human and mouse single-cell validation cohorts, grouped by experimental labeling assay (left brackets), showing species, T-cell lineage, antigen class (matching Figure 2’s ribbon), and evaluated positive versus comparator clonotype counts on a log10 scale. Solid gray bars denote known/tested negatives; hatched coral bars mark untested TIL backgrounds containing unmeasured reactive clones (full accessions and caveats in Supplementary Table S1).*
+*Figure 1.  Overview of the 15 harmonized human and mouse single-cell validation cohorts, grouped by labeling assay (left brackets), showing species, T-cell lineage, antigen category (matching Figure 2’s ribbon), and evaluated positive versus comparator clonotype counts. Solid gray bars denote defined negative controls; hatched gray bars mark comparisons against all other clones in the sample when no explicit negatives were tested (full accessions and caveats in Supplementary Table S1).*
 
 We scored 21 rules under identical donor, sample, and lineage stratification across 16 contrasts from these cohorts (Figure 2; gene counts, full short-panel markers, and pairwise gene overlap in Supplementary Figures S9–S10 and Supplementary Table S2). The rules span ten published tumor-reactive signatures [11, 26–33], eight core state panels, legacy 4-term PRISM, sequence-only `−Ppost`, and clone size. Grouping rows by empirical functional axis and columns by immune regime exposes a clear block structure.
 
