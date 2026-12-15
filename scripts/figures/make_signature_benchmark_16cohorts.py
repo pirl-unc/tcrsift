@@ -33,11 +33,11 @@ SURFACE = "#ffffff"
 
 # Antigen class per column (matching Figure 1 & ColorBrewer/NPG palette)
 ANTIGEN_PALETTE: dict[str, tuple[str, str]] = {
-    "tumor":    ("#c84b31", "Tumor / neoantigen"),
-    "oncovir":  ("#d17a22", "Oncovirus tumor antigen"),
-    "self":     ("#756bb1", "Autoimmune / aberrant self"),
-    "pathogen": ("#2b5c8f", "Vaccine / pathogen"),
-    "state":    ("#6b7785", "Tissue / lineage state"),
+    "tumor":    ("#c84b31", "Tumor"),
+    "oncovir":  ("#d17a22", "Oncovirus"),
+    "self":     ("#756bb1", "Autoimmune"),
+    "pathogen": ("#2b5c8f", "Pathogen"),
+    "state":    ("#6b7785", "Tissue state"),
 }
 
 COHORT_SPECS: list[tuple[str, str, str, str]] = [
@@ -204,10 +204,10 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
     # Top biological regime brackets (above antigen ribbon)
     groups = [
         (0, 3, "Chronic solid-tumor TILs", "antigen-validated TILs"),
-        (4, 7, "Chronic non-tumor tissue / TRM", "colon TRM, colitis, normal lung, islets"),
+        (4, 7, "Chronic non-tumor tissue", "colon TRM, colitis, normal lung, islets"),
         (8, 11, "Active blood & 16h stim", "cancer blood, vax recall, MIS-C, Spike"),
         (12, 12, "Resting", "healthy"),
-        (13, 14, "Oncovirus TILs", "PD-1+ / unlab. bg"),
+        (13, 14, "Oncovirus TILs", "PD-1+ & other TILs"),
         (15, 15, "Treg", "Treg vs. Eff."),
     ]
     for x0, x1, title_g, hint_g in groups:
@@ -220,10 +220,10 @@ def make_figure(out_svg: Path = OUT_SVG) -> None:
 
     # Right-side functional row-family brackets (between col 15 and colorbar)
     row_families = [
-        (0, 5, "Exhaustion / TRM\nselective"),
+        (0, 5, "Exhaustion\nselective"),
         (6, 9, "Exhaustion +\nmemory"),
-        (10, 12, "TCR activation\n(AIM / Treg)"),
-        (13, 17, "Circulating\neffector / blood"),
+        (10, 12, "TCR activation\n(Treg-prone)"),
+        (13, 17, "Circulating\neffector"),
         (18, 20, "Sequence &\nclone size"),
     ]
     bx = len(col_labels) - 0.30

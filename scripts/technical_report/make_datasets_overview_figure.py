@@ -30,17 +30,17 @@ INK2 = "#4a4f55"
 GRID = "#eaecef"
 SPINE = "#222222"
 POS_COL = "#2b5c8f"
-NEG_COL = "#b4bcc4"
-UNLAB_EDGE = "#c84b31"
-UNLAB_FILL = "#fdf3f1"
+NEG_COL = "#9aa5b1"
+UNLAB_EDGE = "#7b8794"
+UNLAB_FILL = "#f1f3f6"
 
 # Exact antigen-class palette shared with Figure 3 (ColorBrewer/NPG)
 ANTIGEN_SPECS: dict[str, tuple[str, str]] = {
     "tumor": ("Tumor", "#c84b31"),
     "oncovir": ("Oncovirus", "#d17a22"),
-    "self": ("Self / Auto", "#756bb1"),
+    "self": ("Autoimmune", "#756bb1"),
     "pathogen": ("Pathogen", "#2b5c8f"),
-    "state": ("State / Treg", "#6b7785"),
+    "state": ("Tissue state", "#6b7785"),
 }
 
 SPECIES_STYLE: dict[str, tuple[str, str, str]] = {
@@ -61,7 +61,7 @@ COHORTS = [
     (2, "Pulliam 2024 · MCC blood & TIL", "Human", "CD8", "oncovir", True, 32, 14, "32 / 14"),
     (2, "10x Genomics · Healthy blood", "Human", "CD8", "pathogen", True, 2157, 161, "2,157 / 161"),
     (2, "Minervina 2022 · SARS-CoV-2", "Human", "CD8", "pathogen", True, 46, 603, "46 / 603"),
-    (2, "Kasmani 2022 · NOD islet/spleen", "Mouse", "CD8", "self", True, 59, 75, "59 / 75"),
+    (2, "Kasmani 2022 · NOD islet & spleen", "Mouse", "CD8", "self", True, 59, 75, "59 / 75"),
     (2, "Khatun 2021 · LCMV spleen CD4", "Mouse", "CD4", "pathogen", True, 693, 0, "693"),
     # Tier 3: Paired ex vivo restimulation (1)
     (3, "Fischer 2021 · 16 h Spike restim", "Human", "CD4/8", "pathogen", True, 121, 99, "121 / 99"),
@@ -74,9 +74,9 @@ COHORTS = [
 
 TIER_LABELS = {
     1: "Functional\nTCR",
-    2: "pMHC\nMultimer",
-    3: "Ex vivo\nRestim",
-    4: "State /\nTissue",
+    2: "Multimer",
+    3: "Restim",
+    4: "Tissue",
 }
 
 
@@ -166,7 +166,7 @@ def make_figure(out_svg: Path) -> None:
     ax_meta.tick_params(axis="both", length=0)
     ax_meta.set_xticks(col_x)
     ax_meta.set_xticklabels(
-        ["Species", "Lineage", "Antigen class"],
+        ["Species", "Lineage", "Antigen"],
         fontsize=8.3,
         fontweight="bold",
         color=INK,
@@ -325,7 +325,7 @@ def make_figure(out_svg: Path) -> None:
     ax_bar.xaxis.tick_top()
     ax_bar.xaxis.set_label_position("top")
     ax_bar.set_xlabel(
-        "Evaluated clonotypes (positive / comparator, log scale)",
+        "Evaluated clonotypes",
         fontsize=8.3,
         fontweight="bold",
         color=INK,
@@ -343,14 +343,14 @@ def make_figure(out_svg: Path) -> None:
 
     # ---- Clean single-row bottom legend (only bar encodings needed; pills are self-labeling) ----
     legend_handles = [
-        Patch(facecolor=POS_COL, edgecolor="none", label="Positive / target clones"),
-        Patch(facecolor=NEG_COL, edgecolor="none", label="Known / tested negative clones"),
+        Patch(facecolor=POS_COL, edgecolor="none", label="Positive clones"),
+        Patch(facecolor=NEG_COL, edgecolor="none", label="Negative controls"),
         Patch(
             facecolor=UNLAB_FILL,
             edgecolor=UNLAB_EDGE,
             linewidth=0.9,
             hatch="////",
-            label="Untested TIL background (contains unmeasured reactive clones)",
+            label="Other clones",
         ),
     ]
     fig.legend(
