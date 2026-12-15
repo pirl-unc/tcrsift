@@ -415,7 +415,7 @@ Every public benchmark suite, AUROC heatmap, and head-to-head comparison in the 
 - **VDJdb** (`vdjdb-2026-11-06` [34]): 280,894 total TRB rows (200,180 paired αβ entries) and 14,008 *Mus musculus* TRB rows (9,647 paired αβ entries).
 - **IMGT germline references** [37]: human (`TRAV`, `TRBV`, `TRAJ`, `TRBJ`) and mouse (`Mus_musculus` V, J, and `L-PART1+L-PART2` leaders).
 - **IEDB** [35] and **CEDAR** [36] public receptor tables cached via `tcrsift data download`.
-- **Harmonized `datacache` store** (`benchmarks/cohorts.py`): registers all 15 public cohorts and writes `cohorts.csv`, `cohorts_manifest.json`, `signature_aurocs.csv`, `labelled_clones.csv.gz`, and SQLite `tcrsift_benchmarks.db`. Full execution runs via `python benchmarks/run_all.py --bench-env /tmp/tcrsift-bench-env --figures`.
+- **Harmonized `datacache` store** (`benchmarks/cohorts.py`): registers all 15 public cohorts and writes `cohorts.csv`, `cohorts_manifest.json`, `signature_aurocs.csv`, and `labelled_clones.csv.gz`. Full execution runs via `python benchmarks/run_all.py --bench-env /tmp/tcrsift-bench-env --figures`.
 
 ### Mathematical definitions of scoring families and chain exclusivity
 
