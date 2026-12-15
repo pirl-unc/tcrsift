@@ -23,8 +23,8 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     "argcomplete>=3",
-    "datacache>=1.38.0,<2.0.0; python_version >= '3.12'",
-    "datacache>=1.12.0,<2.0.0; python_version < '3.12'",
+    "datacache>=1.38.0,<3.0.0; python_version >= '3.12'",
+    "datacache>=1.12.0,<3.0.0; python_version < '3.12'",
     "numpy>=2.0.0,<3.0.0",
     "pandas>=3.0.0,<4.0.0; python_version >= '3.12'",
     "pandas>=2.1.4,<3.0.0; python_version < '3.12'",
@@ -86,8 +86,6 @@ docs = [
     "mkdocstrings[python]>=0.24.0",
     "pymdown-extensions>=10.0.0",
 ]
-# Retained as an empty backward-compatible extra now that reportlab is a core dependency.
-reports = []
 # Optional N-way set-overlap (UpSet) and Venn plots (#208). Without them,
 # plot_set_overlap and plot_cross_donor_venn fall back to bar charts.
 plots = [

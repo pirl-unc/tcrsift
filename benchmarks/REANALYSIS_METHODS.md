@@ -21,7 +21,6 @@ All 15 distinct public single-cell TCR + GEX validation cohorts (spanning 16 bio
     - `cohorts.csv` and `cohorts_manifest.json` — 15-cohort metadata catalog (species, tissue, lineage, biological regime, antigen class, ground-truth tier, accession, PMID, circularity notes, and live cache status).
     - `signature_aurocs.csv` — unified long-form AUROC table across all 6 evaluation suites.
     - `labelled_clones.csv.gz` — harmonized clone-level ground-truth table across labeled TIL cohorts.
-    - `tcrsift_benchmarks.db` — indexed SQLite database built via `datacache.db_from_dataframes_with_absolute_path` (`cohorts`, `signature_aurocs`, `labelled_clones`, `head_to_head_prioritize`).
 
 Inspect or rebuild the harmonized store at any time:
 
@@ -70,7 +69,7 @@ Specifically, this executes:
 4. `benchmarks/public_mouse/run.py` (MC38 multi-organ, Kasmani NOD islet/spleen, Khatun LCMV GP66 CD4)
 5. `benchmarks/prism_evaluation/run_all_cohorts.py --force` + `run_trm_and_blood_cohorts.py` (16-contrast × 21-signature & abundance-weighted PRISM evaluation including Boland colon TRM/UC and Ramaswamy MIS-C blood)
 6. `benchmarks/head_to_head/run.py --stage all` (all 6 external comparator stages in `/tmp/tcrsift-bench-env`)
-7. `benchmarks/cohorts.py sync` (updates `datacache` harmonized CSV/JSON/SQLite catalog)
+7. `benchmarks/cohorts.py sync` (updates `datacache` harmonized CSV/JSON catalog)
 8. All six benchmark figure generators in `scripts/figures/` followed by `scripts/technical_report/build_all.py` (Technical Report SVG, ~300 DPI PNG, PDF, and DOCX builds) and `preprint/build_preprint.py` (frozen XeLaTeX preprint PDFs).
 
 ## 5. Audit of Differences vs. Historical `v3.40.1` / `v3.43.1` Archives

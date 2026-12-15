@@ -18,7 +18,6 @@ simple, inspectable location managed via ``datacache``:
         cohorts_manifest.json # versions, provenance, and cache verification
         signature_aurocs.csv  # unified clone-level AUROC table across all suites
         labelled_clones.csv.gz# harmonized clone-level ground-truth tables
-        tcrsift_benchmarks.db # SQLite database built via datacache.db_from_dataframes
 
 Usage:
     python benchmarks/cohorts.py status
@@ -556,7 +555,7 @@ def _load_harmonized_aurocs() -> pd.DataFrame:
 
 
 def sync_harmonized_store(cache_dir: Path | str | None = None) -> Path:
-    """Build harmonized CSV/JSON/SQLite benchmark catalog in ``datacache``."""
+    """Build harmonized CSV/JSON benchmark catalog in ``datacache``."""
     from tcrsift import __version__
 
     root = benchmark_cache_root(cache_dir)
@@ -567,9 +566,6 @@ def sync_harmonized_store(cache_dir: Path | str | None = None) -> Path:
     cohorts_df = cohort_catalog_df(root)
     aurocs_df = _load_harmonized_aurocs()
     clones_df = _load_labelled_clones_harmonized()
-
-    h2h_prio_path = BENCH_ROOT / "head_to_head" / "results" / "h2h_prioritize_baselines.csv"
-    h2h_prio_df = pd.read_csv(h2h_prio_path) if h2h_prio_path.exists() else pd.DataFrame()
 
     cohorts_df.to_csv(harm_dir / "cohorts.csv", index=False)
     aurocs_df.to_csv(harm_dir / "signature_aurocs.csv", index=False)
@@ -601,28 +597,6 @@ def sync_harmonized_store(cache_dir: Path | str | None = None) -> Path:
         "cohorts": cohorts_df.to_dict(orient="records"),
     }
     (harm_dir / "cohorts_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-
-    # Build a single queryable SQLite database via datacache.db_from_dataframes
-    db_path = harm_dir / "tcrsift_benchmarks.db"
-    if db_path.exists():
-        db_path.unlink()
-    tables: dict[str, pd.DataFrame] = {
-        "cohorts": cohorts_df.assign(raw_present=cohorts_df["raw_present"].astype(int)),
-        "signature_aurocs": aurocs_df,
-        "labelled_clones": clones_df,
-    }
-    if not h2h_prio_df.empty:
-        tables["head_to_head_prioritize"] = h2h_prio_df
-    datacache.db_from_dataframes_with_absolute_path(
-        db_path=str(db_path),
-        table_names_to_dataframes=tables,
-        table_names_to_indices={
-            "cohorts": [("cohort_id",), ("suite",), ("regime",), ("antigen_class",)],
-            "signature_aurocs": [("source_suite",), ("cohort",), ("signature",)],
-            "labelled_clones": [("cohort_id",), ("donor",), ("label",)],
-        },
-        overwrite=True,
-    )
     return harm_dir
 
 
