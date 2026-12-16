@@ -23,7 +23,7 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     "argcomplete>=3",
-    "datacache>=1.38.0,<3.0.0; python_version >= '3.12'",
+    "datacache>=1.42.3,<3.0.0; python_version >= '3.12'",
     "datacache>=1.12.0,<3.0.0; python_version < '3.12'",
     "numpy>=2.0.0,<3.0.0",
     "pandas>=3.0.0,<4.0.0; python_version >= '3.12'",
@@ -33,9 +33,10 @@ dependencies = [
     "scanpy>=1.10.2,<2.0.0",
     # concat_on_disk remains experimental; validate each new AnnData minor.
     # anndata>=0.13 (Python>=3.12) adds native pandas 3 ArrowStringArray support;
+    # anndata 0.14 (Python>=3.13) is validated against concat_on_disk;
     # Python 3.11 stays on pandas 2.x + anndata 0.12.x.
-    "anndata>=0.13.0,<0.14.0; python_version >= '3.12'",
-    "anndata>=0.10.0,<0.14.0; python_version < '3.12'",
+    "anndata>=0.13.0,<0.15.0; python_version >= '3.12'",
+    "anndata>=0.10.0,<0.15.0; python_version < '3.12'",
     "matplotlib>=3.7.0,<4.0.0",
     "seaborn>=0.13,<1.0.0",
     "pyyaml>=6.0,<7.0",
@@ -45,11 +46,13 @@ dependencies = [
     # when not installed — including on CI). pypdf concatenates the per-run
     # vector figure PDFs into the `tcrsift report bundle` cohort PDF (#123).
     "reportlab>=4.0.0,<6.0.0",
-    "pypdf>=4.0.0,<7.0.0",
+    "pypdf>=4.0.0,<8.0.0",
     # Core, not extras (one library, shared deps): pyensembl is the shared
     # Ensembl↔HGNC mapping behind tcrsift.genes (used by all expression
     # lookups); openpyxl reads SCT Excel (.xlsx) inputs. Both permissively licensed.
-    "pyensembl>=2.0.0,<3.0.0",
+    # pyensembl>=2.46 requires pandas 3 (Python>=3.12); Python 3.11 stays on pandas 2.x.
+    "pyensembl>=2.46.0,<3.0.0; python_version >= '3.12'",
+    "pyensembl>=2.0.0,<3.0.0; python_version < '3.12'",
     "openpyxl>=3.0.0,<4.0.0",
     # Cancer-testis-antigen panels for tumor typing. tcrsift owns the counting +
     # relabel MECHANISM (annotate_cells.tumor_override / MarkerCountOverride); the
@@ -57,7 +60,9 @@ dependencies = [
     # panel, so tumor typing works out of the box across cancer types rather than
     # requiring a hand-rolled panel. Light footprint (its only new transitive dep
     # is pyarrow; the panels are bundled, no network).
-    "oncoref>=1.8.81,<2.0",
+    # oncoref>=1.67 requires pandas 3 (Python>=3.12); Python 3.11 stays on pandas 2.x.
+    "oncoref>=1.67.9,<2.0; python_version >= '3.12'",
+    "oncoref>=1.8.81,<2.0; python_version < '3.12'",
 ]
 
 [project.optional-dependencies]
@@ -73,15 +78,15 @@ dev = [
     # Parallel test execution; CI runs `pytest -n auto` (~2.5x). Not in addopts
     # so single-file iteration stays fast (see [tool.pytest.ini_options]).
     "pytest-xdist>=3.0.0",
-    "ruff>=0.1.0",
-    "ty>=1.1,<2",
+    "ruff>=0.17.0",
+    "ty>=1.4,<2",
     "pandas-stubs>=3,<4",
     "pylint>=3.0.0,<4.0.0",
     "tcrpeg>=1.0.0",
     "torch>=2.0.0",
 ]
 docs = [
-    "mkdocs>=1.5.0",
+    "mkdocs>=1.5.0,<2.0",
     "mkdocs-material>=9.0.0",
     "mkdocstrings[python]>=0.24.0",
     "pymdown-extensions>=10.0.0",
