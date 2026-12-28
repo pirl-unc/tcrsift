@@ -4,7 +4,7 @@ Statistical clonotype selection and empirical evaluation across 15 harmonized pu
 
 *Personalized Immunotherapy Research Lab (PIRL), Lineberger Comprehensive Cancer Center, University of North Carolina at Chapel Hill, Chapel Hill, NC, USA*
 
-**December 2026** · [Download Technical Report PDF](assets/technical-report/tcrsift-technical-report.pdf) · [Download Word](assets/technical-report/tcrsift-technical-report.docx) · [Preprint Draft (WIP) PDF](https://github.com/pirl-unc/tcrsift/blob/main/preprint/tcrsift-preprint-main.pdf) · [Reanalysis methods](https://github.com/pirl-unc/tcrsift/blob/main/benchmarks/REANALYSIS_METHODS.md)
+**TCRsift v3.46.11 · December 28, 2026** · [Download Technical Report PDF](assets/technical-report/tcrsift-technical-report.pdf) · [Download Word](assets/technical-report/tcrsift-technical-report.docx) · [Preprint Draft (WIP) PDF](https://github.com/pirl-unc/tcrsift/blob/main/preprint/tcrsift-preprint-main.pdf) · [Reanalysis methods](https://github.com/pirl-unc/tcrsift/blob/main/benchmarks/REANALYSIS_METHODS.md)
 
 ### Abstract
 

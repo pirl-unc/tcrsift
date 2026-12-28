@@ -37,7 +37,7 @@ OUT_SUPP_PDF = PREPRINT_DIR / "tcrsift-preprint-supplement.pdf"
 OUT_COMBINED_PDF = PREPRINT_DIR / "tcrsift-preprint-combined.pdf"
 
 SUPPLEMENT_MARKER = "<!-- PART: SUPPLEMENT -->"
-TAG = "v3.46.6"
+TAG = "v3.46.11"
 TITLE_TEXT = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
 SUBTITLE_TEXT = "Statistical clonotype selection and empirical evaluation across 15 harmonized public single-cell cohorts"
 AUTHORS_TEXT = "Alex Rubinsteyn*, Sarah Bennett, Benjamin G. Vincent"
@@ -755,9 +755,9 @@ def main() -> None:
     # 1. Main Manuscript PDF
     main_tex = build_latex_document(
         eyebrow=r"WORK IN PROGRESS $\cdot$ DRAFT PREPRINT $\cdot$ BIOINFORMATICS / IMMUNOLOGY",
-        meta_tex=rf"WIP Draft (not yet submitted) $\cdot$ TCRsift {TAG} $\cdot$ December 2026 $\cdot$ Code \& harmonized public benchmarks: \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
+        meta_tex=rf"WIP Draft (not yet submitted) $\cdot$ TCRsift {TAG} $\cdot$ December 28, 2026 $\cdot$ Code \& harmonized public benchmarks: \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
         running_left=r"Rubinsteyn et al. $\cdot$ TCRsift",
-        running_right=r"Preprint (WIP Draft) $\cdot$ December 2026",
+        running_right=r"Preprint (WIP Draft) $\cdot$ December 28, 2026",
         abstract_tex=abstract_tex,
         main_body_tex=main_body_tex,
         supp_body_tex=None,
@@ -772,9 +772,9 @@ def main() -> None:
     # 2. Supplementary Information PDF
     supp_tex = build_latex_document(
         eyebrow=r"WORK IN PROGRESS $\cdot$ SUPPLEMENTARY INFORMATION $\cdot$ DRAFT PREPRINT",
-        meta_tex=rf"WIP Draft $\cdot$ Supplementary Methods, Tables S1--S4, and Figures S1--S14 $\cdot$ TCRsift {TAG} $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
+        meta_tex=rf"WIP Draft $\cdot$ Supplementary Methods, Tables S1--S4, and Figures S1--S16 $\cdot$ TCRsift {TAG} $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
         running_left=r"Rubinsteyn et al. $\cdot$ TCRsift (Supplementary Information)",
-        running_right=r"Supplement (WIP Draft) $\cdot$ December 2026",
+        running_right=r"Supplement (WIP Draft) $\cdot$ December 28, 2026",
         abstract_tex="",
         main_body_tex=supp_body_tex,
         supp_body_tex=None,
@@ -789,9 +789,9 @@ def main() -> None:
     # 3. Combined Main + Supplement PDF (single-file upload option)
     combined_tex = build_latex_document(
         eyebrow=r"WORK IN PROGRESS $\cdot$ DRAFT PREPRINT $\cdot$ BIOINFORMATICS / IMMUNOLOGY",
-        meta_tex=rf"WIP Draft (not yet submitted) $\cdot$ TCRsift {TAG} $\cdot$ December 2026 $\cdot$ Main Manuscript + Supplementary Information $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
+        meta_tex=rf"WIP Draft (not yet submitted) $\cdot$ TCRsift {TAG} $\cdot$ December 28, 2026 $\cdot$ Main Manuscript + Supplementary Information $\cdot$ \href{{https://github.com/pirl-unc/tcrsift}}{{github.com/pirl-unc/tcrsift}}",
         running_left=r"Rubinsteyn et al. $\cdot$ TCRsift",
-        running_right=r"Preprint (WIP Draft) $\cdot$ December 2026",
+        running_right=r"Preprint (WIP Draft) $\cdot$ December 28, 2026",
         abstract_tex=abstract_tex,
         main_body_tex=main_body_tex,
         supp_body_tex=supp_body_tex,

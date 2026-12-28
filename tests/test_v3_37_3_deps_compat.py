@@ -29,7 +29,8 @@ from tcrsift.pgen_models import _bundled_observed_beta, train_model
 
 
 def test_viral_species_matcher_works_on_pyarrow_string_dtype():
-    pytest.importorskip("pyarrow")
+    # Both supported oncoref versions require PyArrow. Constructing the
+    # array must fail the test if the installed wheel cannot load with NumPy.
     series = pd.Series(
         [
             "influenza a virus",

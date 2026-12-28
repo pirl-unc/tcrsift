@@ -8,6 +8,22 @@ release. Full release history is on
 [GitHub](https://github.com/pirl-unc/tcrsift/releases) and
 [PyPI](https://pypi.org/project/tcrsift/#history).
 
+## 3.46.11
+
+Updated the minimum versions of three dependencies. On Python 3.11 this
+prevents installs from pairing NumPy 2 with incompatible PyArrow 14 wheels.
+
+| Python | datacache | pyensembl | oncoref |
+| --- | --- | --- | --- |
+| 3.12 and newer | 2.1.0 | 2.48.6 | 1.67.38 |
+| 3.11 | 1.32.0 | 2.37.0 | 1.66.0 |
+
+Python 3.11 uses pandas 2 because AnnData 0.12 requires it. Use Python 3.12
+or newer for the latest OpenVax releases.
+
+`develop.sh` now excludes prereleases when installing with `uv`. This keeps
+Scanpy on a stable Numba release when a new NumPy version comes out.
+
 ## 3.46.6
 
 Figure 2–3 visual simplification and palette harmonization:

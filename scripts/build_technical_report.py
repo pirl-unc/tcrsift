@@ -49,7 +49,13 @@ REPORT_MD = DOCS / "technical-report.md"
 OUT_REPORT_PDF = DOCS / "assets" / "technical-report" / "tcrsift-technical-report.pdf"
 OUT_REPORT_DOCX = DOCS / "assets" / "technical-report" / "tcrsift-technical-report.docx"
 
-TAG = "v3.46.2"
+# Keep the PDF, Word document and linked source files on the same dated edition.
+REPORT_STAMP = next(
+    line.split("**")[1]
+    for line in REPORT_MD.read_text(encoding="utf-8").splitlines()
+    if line.startswith("**TCRsift v") and "[Download Technical Report PDF]" in line
+)
+TAG, REPORT_DATE = REPORT_STAMP.removeprefix("TCRsift ").split(" · ")
 GH_DOCS = f"https://github.com/pirl-unc/tcrsift/blob/{TAG}/docs/"
 AUTHORS_META = "Personalized Immunotherapy Research Lab (PIRL), UNC Lineberger"
 TITLE_META = "TCRsift: Prioritizing and assembling antigen-reactive T cell receptors from single-cell sequencing"
@@ -535,11 +541,7 @@ def render_markdown_to_pdf(
                     i += 1
             story.append(Paragraph(meta_line_html, styles["meta"]))
             story.append(HRFlowable(width="100%", thickness=0.6, color=RULE_DARK, spaceBefore=2, spaceAfter=10))
-            # Skip web-only download bar line ("**December 2026** · [Download ...]...")
-            if i < len(lines) and (
-                lines[i].strip().startswith("**December 2026**")
-                or lines[i].strip().startswith("**November 2026**")
-            ):
+            if i < len(lines) and lines[i].startswith(f"**{REPORT_STAMP}**"):
                 i += 1
             continue
 
@@ -1141,7 +1143,7 @@ def rebuild_docx_from_md(
 
         if line.startswith("# "):
             p_eye = make_p("Evidence")
-            append_text_run(p_eye, "Technical Report     /     December 2026")
+            append_text_run(p_eye, f"Technical Report     /     {REPORT_STAMP}")
             body.append(p_eye)
             p_title = make_p("Title")
             append_text_run(p_title, line[2:].strip())
@@ -1170,10 +1172,7 @@ def rebuild_docx_from_md(
                 i += 1
                 while i < len(lines) and not lines[i].strip():
                     i += 1
-            if i < len(lines) and (
-                lines[i].strip().startswith("**December 2026**")
-                or lines[i].strip().startswith("**November 2026**")
-            ):
+            if i < len(lines) and lines[i].startswith(f"**{REPORT_STAMP}**"):
                 i += 1
             continue
 
@@ -1306,11 +1305,11 @@ def main() -> None:
             png_map,
             eyebrow="TECHNICAL REPORT  ·  METHODS, BENCHMARKS & APPENDICES",
             meta_line_html=(
-                f'TCRsift {TAG}  ·  Living Technical Report (December 2026)  ·  Code &amp; benchmarks: '
+                f'TCRsift {TAG}  ·  Living Technical Report ({REPORT_DATE})  ·  Code &amp; benchmarks: '
                 '<a href="https://github.com/pirl-unc/tcrsift" color="#1B4F72">github.com/pirl-unc/tcrsift</a>'
             ),
             running_left="TCRsift Technical Report",
-            running_right=f"Technical Report ({TAG})  ·  December 2026",
+            running_right=f"Technical Report ({TAG})  ·  {REPORT_DATE}",
         )
         print(f"Wrote Technical Report PDF: {OUT_REPORT_PDF}")
         rebuild_docx_from_md(raw_md, OUT_REPORT_DOCX, png_map)
