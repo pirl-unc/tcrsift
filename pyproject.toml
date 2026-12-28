@@ -23,8 +23,10 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     "argcomplete>=3",
-    "datacache>=1.42.3,<3.0.0; python_version >= '3.12'",
-    "datacache>=1.12.0,<3.0.0; python_version < '3.12'",
+    # On Python 3.11 AnnData requires pandas 2, so use the newest compatible
+    # datacache, pyensembl and oncoref releases for that interpreter.
+    "datacache>=2.1.0,<3.0.0; python_version >= '3.12'",
+    "datacache>=1.32.0,<3.0.0; python_version < '3.12'",
     "numpy>=2.0.0,<3.0.0",
     "pandas>=3.0.0,<4.0.0; python_version >= '3.12'",
     "pandas>=2.1.4,<3.0.0; python_version < '3.12'",
@@ -50,19 +52,18 @@ dependencies = [
     # Core, not extras (one library, shared deps): pyensembl is the shared
     # Ensembl↔HGNC mapping behind tcrsift.genes (used by all expression
     # lookups); openpyxl reads SCT Excel (.xlsx) inputs. Both permissively licensed.
-    # pyensembl>=2.46 requires pandas 3 (Python>=3.12); Python 3.11 stays on pandas 2.x.
-    "pyensembl>=2.46.0,<3.0.0; python_version >= '3.12'",
-    "pyensembl>=2.0.0,<3.0.0; python_version < '3.12'",
+    # Older pyensembl releases can pull in gtfparse 2.1 and PyArrow 14,
+    # whose wheels cannot load with NumPy 2.
+    "pyensembl>=2.48.6,<3.0.0; python_version >= '3.12'",
+    "pyensembl>=2.37.0,<3.0.0; python_version < '3.12'",
     "openpyxl>=3.0.0,<4.0.0",
     # Cancer-testis-antigen panels for tumor typing. tcrsift owns the counting +
     # relabel MECHANISM (annotate_cells.tumor_override / MarkerCountOverride); the
     # curated, versioned CTA gene sets live in oncoref (#310) and are the default
     # panel, so tumor typing works out of the box across cancer types rather than
-    # requiring a hand-rolled panel. Light footprint (its only new transitive dep
-    # is pyarrow; the panels are bundled, no network).
-    # oncoref>=1.67 requires pandas 3 (Python>=3.12); Python 3.11 stays on pandas 2.x.
-    "oncoref>=1.67.11,<2.0; python_version >= '3.12'",
-    "oncoref>=1.8.81,<2.0; python_version < '3.12'",
+    # requiring a hand-rolled panel. The panels are bundled for offline use.
+    "oncoref>=1.67.38,<2.0; python_version >= '3.12'",
+    "oncoref>=1.66.0,<2.0; python_version < '3.12'",
 ]
 
 [project.optional-dependencies]

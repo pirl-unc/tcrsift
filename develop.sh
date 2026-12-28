@@ -68,7 +68,8 @@ activate_venv
 # Install in editable mode
 echo -e "${GREEN}Installing package in editable mode...${NC}"
 if command -v uv &> /dev/null; then
-    uv pip install -e .
+    # Otherwise uv can pair a new NumPy with an old Numba beta via Scanpy.
+    uv pip install --prerelease disallow -e .
 else
     pip install -e .
 fi
